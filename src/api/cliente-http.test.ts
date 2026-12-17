@@ -1,6 +1,8 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { iniciarSesion } from '@/auth/sesion';
 import { config } from '@/config';
+import { crearAuth } from '@/test/datos';
 import { servidor } from '@/test/servidor';
 import { clienteHttp } from './cliente-http';
 import { ErrorApi } from './error-api';
@@ -40,6 +42,35 @@ describe('clienteHttp (mutator de orval)', () => {
     const error = await errorDe(clienteHttp('/api/mesas', { method: 'POST', body: '{}' }));
     expect(error.status).toBe(409);
     expect(error.message).toBe('Ya existe una mesa con ese número.');
+  });
+
+  it('Con_sesion_envia_el_access_token_en_Authorization', async () => {
+    let autorizacion: string | null = null;
+    servidor.use(
+      http.get(url('/api/auth/me'), ({ request }) => {
+        autorizacion = request.headers.get('Authorization');
+        return HttpResponse.json({});
+      }),
+    );
+    iniciarSesion(crearAuth({ accessToken: 'TOKEN-1' }));
+
+    await clienteHttp('/api/auth/me');
+
+    expect(autorizacion).toBe('Bearer TOKEN-1');
+  });
+
+  it('Sin_sesion_no_envia_Authorization', async () => {
+    let autorizacion: string | null = 'sin leer';
+    servidor.use(
+      http.get(url('/api/carta'), ({ request }) => {
+        autorizacion = request.headers.get('Authorization');
+        return HttpResponse.json({});
+      }),
+    );
+
+    await clienteHttp('/api/carta');
+
+    expect(autorizacion).toBeNull();
   });
 
   it('Sin_conexion_lanza_ErrorApi_con_status_0', async () => {
