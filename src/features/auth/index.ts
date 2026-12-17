@@ -2,6 +2,7 @@
 // Fuera de features/auth nadie importa un archivo interno (lo impide ESLint).
 export { ElegirLocalPagina } from './paginas/elegir-local-pagina';
 export { LoginPagina } from './paginas/login-pagina';
+export { renovarSesion, type ResultadoRenovacion } from './renovacion';
 export {
   accessToken,
   cerrarSesion,

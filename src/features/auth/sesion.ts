@@ -46,14 +46,40 @@ export function iniciarSesion(auth: AuthResponse) {
   };
   localStorage.setItem(CLAVE_REFRESH, auth.refreshToken);
   avisar();
+  canal?.postMessage({ tipo: 'sesion', sesion: actual } satisfies MensajeSesion);
 }
 
-/** Borra todo rastro local de la sesión (PA-04 agrega el logout en el backend y la caché). */
+/** Borra todo rastro local de la sesión, en esta y en las otras pestañas (PA-04 agrega el logout en el backend). */
 export function cerrarSesion() {
   actual = null;
   localStorage.removeItem(CLAVE_REFRESH);
   avisar();
+  canal?.postMessage({ tipo: 'cerrada' } satisfies MensajeSesion);
 }
+
+// ---------- Pestañas (RF-02) ----------
+// Todas las pestañas comparten el refresh token (localStorage), pero cada una tiene su access token en memoria.
+// Cuando una inicia, renueva o cierra la sesión, avisa a las demás por BroadcastChannel (mismo origen, de memoria
+// a memoria: el access token no se guarda en ningún almacén, RF-01). Así otra pestaña usa el token recién obtenido
+// en lugar de gastar el refresh token viejo, que el backend ya revocó.
+
+type MensajeSesion = { tipo: 'sesion'; sesion: Sesion } | { tipo: 'cerrada' };
+
+export const NOMBRE_CANAL = 'restsistem.sesion';
+
+const canal = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(NOMBRE_CANAL);
+canal?.addEventListener('message', (evento: MessageEvent<MensajeSesion>) => {
+  const mensaje = evento.data;
+  if (mensaje?.tipo === 'sesion' && mensaje.sesion?.accessToken) {
+    actual = mensaje.sesion; // sin volver a avisar: el mensaje ya vino de otra pestaña
+    avisar();
+  } else if (mensaje?.tipo === 'cerrada') {
+    actual = null;
+    avisar();
+  }
+});
+// En Node (tests) un canal abierto mantiene vivo el proceso; en el navegador unref no existe.
+(canal as { unref?: () => void } | null)?.unref?.();
 
 export function sesionActual(): Sesion | null {
   return actual;

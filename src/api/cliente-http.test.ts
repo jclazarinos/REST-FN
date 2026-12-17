@@ -22,7 +22,7 @@ describe('clienteHttp (mutator de orval)', () => {
   let token: string | null;
   beforeEach(() => {
     token = null;
-    configurarClienteHttp({ obtenerToken: () => token });
+    configurarClienteHttp({ obtenerToken: () => token, renovarSesion: async () => 'fallida' });
   });
 
   it('Devuelve_el_cuerpo_JSON_de_una_respuesta_2xx', async () => {
@@ -82,5 +82,91 @@ describe('clienteHttp (mutator de orval)', () => {
     servidor.use(http.get(url('/api/carta'), () => HttpResponse.error()));
     const error = await errorDe(clienteHttp('/api/carta'));
     expect(error.status).toBe(0);
+  });
+
+  describe('RF-02: ante un 401', () => {
+    function conRenovacion(resultado: 'renovada' | 'fallida', tokenNuevo = 'NUEVO') {
+      const rechazados: string[] = [];
+      configurarClienteHttp({
+        obtenerToken: () => token,
+        renovarSesion: async (rechazado) => {
+          rechazados.push(rechazado);
+          if (resultado === 'renovada') token = tokenNuevo;
+          return resultado;
+        },
+      });
+      return rechazados;
+    }
+
+    it('Renueva_y_reintenta_una_vez_con_el_token_nuevo', async () => {
+      const vistos: (string | null)[] = [];
+      servidor.use(
+        http.get(url('/api/carta'), ({ request }) => {
+          vistos.push(request.headers.get('Authorization'));
+          return request.headers.get('Authorization') === 'Bearer NUEVO'
+            ? HttpResponse.json({ ok: true })
+            : new HttpResponse(null, { status: 401 });
+        }),
+      );
+      token = 'VIEJO';
+      const rechazados = conRenovacion('renovada');
+
+      await expect(clienteHttp('/api/carta')).resolves.toEqual({ ok: true });
+      expect(vistos).toEqual(['Bearer VIEJO', 'Bearer NUEVO']);
+      expect(rechazados).toEqual(['VIEJO']);
+    });
+
+    it('Si_el_reintento_vuelve_a_dar_401_no_hay_bucle', async () => {
+      let llamadas = 0;
+      servidor.use(
+        http.get(url('/api/carta'), () => {
+          llamadas++;
+          return new HttpResponse(null, { status: 401 });
+        }),
+      );
+      token = 'VIEJO';
+      const rechazados = conRenovacion('renovada');
+
+      expect((await errorDe(clienteHttp('/api/carta'))).status).toBe(401);
+      expect(llamadas).toBe(2);
+      expect(rechazados).toHaveLength(1);
+    });
+
+    it('Si_la_renovacion_falla_sube_el_401_sin_reintentar', async () => {
+      let llamadas = 0;
+      servidor.use(
+        http.get(url('/api/carta'), () => {
+          llamadas++;
+          return new HttpResponse(null, { status: 401 });
+        }),
+      );
+      token = 'VIEJO';
+      conRenovacion('fallida');
+
+      expect((await errorDe(clienteHttp('/api/carta'))).status).toBe(401);
+      expect(llamadas).toBe(1);
+    });
+
+    it.each([
+      '/api/auth/login',
+      '/api/auth/refresh',
+      '/api/auth/cambiar-local',
+      '/api/auth/logout',
+    ])('Un_401_de_%s_no_dispara_una_renovacion', async (ruta) => {
+      servidor.use(http.post(url(ruta), () => new HttpResponse(null, { status: 401 })));
+      token = 'VIEJO';
+      const rechazados = conRenovacion('renovada');
+
+      expect((await errorDe(clienteHttp(ruta, { method: 'POST', body: '{}' }))).status).toBe(401);
+      expect(rechazados).toEqual([]);
+    });
+
+    it('Sin_token_un_401_no_dispara_una_renovacion', async () => {
+      servidor.use(http.get(url('/api/carta'), () => new HttpResponse(null, { status: 401 })));
+      const rechazados = conRenovacion('renovada');
+
+      expect((await errorDe(clienteHttp('/api/carta'))).status).toBe(401);
+      expect(rechazados).toEqual([]);
+    });
   });
 });
