@@ -74,7 +74,7 @@ app/ ──▶ features/<modulo> (solo su index.ts) ──▶ compartido/, api/,
 api/, compartido/, components/ ──✗──▶ features/ o app/
 ```
 
-Para crear un módulo nuevo usa la skill `/nuevo-modulo`; las reglas visuales están en `/diseno-ui`.
+Para crear un módulo nuevo usa la skill `/nuevo-feature`; las reglas visuales están en `/diseno-ui`, y para cerrar una tarea `/verificar-front`.
 
 ## Decisiones de versiones
 
