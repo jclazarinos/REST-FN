@@ -1,10 +1,12 @@
-import { Navigate } from 'react-router';
 import { useSesion } from '../sesion';
 
-/** Provisional: PA-02 agrega la elección (POST /api/auth/cambiar-local) y el cambio de sede. */
+/**
+ * Provisional: PA-02 agrega la elección (POST /api/auth/cambiar-local) y el cambio de sede.
+ * El acceso lo decide <RutaProtegida requiereLocal={false}> en app/rutas.tsx.
+ */
 export function ElegirLocalPagina() {
   const sesion = useSesion();
-  if (!sesion) return <Navigate to="/login" replace />;
+  if (!sesion) return null; // fuera del guard no se muestra nada
 
   return (
     <main className="mx-auto max-w-md space-y-4 p-6">

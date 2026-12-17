@@ -1,11 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { UtensilsCrossed } from 'lucide-react';
 import { useForm, type UseFormSetError } from 'react-hook-form';
-import { Navigate } from 'react-router';
+import { Navigate, useLocation } from 'react-router';
 import { z } from 'zod';
 import { ErrorApi } from '@/api/error-api';
 import { usePostApiAuthLogin } from '@/api/generado/endpoints/auth/auth';
-import { iniciarSesion, useSesion } from '../sesion';
+import { iniciarSesion, refreshToken, useSesion } from '../sesion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,6 +24,7 @@ type Credenciales = z.infer<typeof esquema>;
 /** PA-01 · Ruta /login. POST /api/auth/login (CU-01). */
 export function LoginPagina() {
   const sesion = useSesion();
+  const desde = (useLocation().state as { desde?: string } | null)?.desde ?? '/';
   const form = useForm<Credenciales>({
     resolver: zodResolver(esquema),
     defaultValues: { email: '', password: '' },
@@ -31,9 +32,13 @@ export function LoginPagina() {
   const login = usePostApiAuthLogin({ mutation: { onSuccess: (auth) => iniciarSesion(auth) } });
 
   // Un solo camino de salida: al guardarse la sesión (o si ya había una), se redirige desde aquí.
-  // Con un local la sesión ya viene con él → inicio; con varios → elegir local (PA-02).
+  // Con un local vuelve a donde iba (o al inicio); con varios → elegir local (PA-02).
   if (sesion) {
-    return <Navigate to={sesion.local ? '/' : '/elegir-local'} replace />;
+    return <Navigate to={sesion.local ? desde : '/elegir-local'} replace />;
+  }
+  // Recargó /login con una sesión guardada: que la recupere el guard de la ruta (si falla, el token se borra y vuelve aquí).
+  if (refreshToken()) {
+    return <Navigate to={desde} replace />;
   }
 
   const enviar = form.handleSubmit((credenciales) =>

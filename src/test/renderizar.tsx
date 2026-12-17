@@ -1,11 +1,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
-import { createMemoryRouter } from 'react-router';
+import { createMemoryRouter, type RouteObject } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import { rutas } from '@/app/rutas';
+import { rutas as rutasDeLaApp } from '@/app/rutas';
 
 /** Monta la app real (rutas incluidas) en la ruta dada, con una caché nueva y sin reintentos. */
 export function renderizarApp(ruta: string) {
+  return renderizarRutas(rutasDeLaApp, ruta);
+}
+
+/** Monta rutas propias de un test (p. ej. una sección de prueba detrás de <RutaProtegida>). */
+export function renderizarRutas(rutas: RouteObject[], ruta: string) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
