@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router';
-import { useSesion } from '@/auth/sesion';
+import { useSesion } from '../sesion';
 
 /** Provisional: PA-02 agrega la elección (POST /api/auth/cambiar-local) y el cambio de sede. */
 export function ElegirLocalPagina() {

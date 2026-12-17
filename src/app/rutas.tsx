@@ -1,11 +1,11 @@
 import type { RouteObject } from 'react-router';
-import { ElegirLocalPagina } from '@/paginas/elegir-local-pagina';
-import { InicioPagina } from '@/paginas/inicio-pagina';
-import { LoginPagina } from '@/paginas/login-pagina';
-import { NoEncontradoPagina } from '@/paginas/no-encontrado-pagina';
+import { ElegirLocalPagina, LoginPagina } from '@/features/auth';
+import { InicioPagina } from './inicio-pagina';
+import { NoEncontradoPagina } from './no-encontrado-pagina';
 
 /**
  * Árbol de rutas. Se exporta como datos para que los tests lo monten en memoria.
+ * Cada módulo de features/ aporta sus páginas por su index.ts.
  * PA-03 agregará el layout, el guard compartido (sesión, local y permiso) y las secciones.
  */
 export const rutas: RouteObject[] = [

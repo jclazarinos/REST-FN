@@ -1,10 +1,8 @@
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
-import { iniciarSesion } from '@/auth/sesion';
-import { config } from '@/config';
-import { crearAuth } from '@/test/datos';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { config } from '@/compartido/config';
 import { servidor } from '@/test/servidor';
-import { clienteHttp } from './cliente-http';
+import { clienteHttp, configurarClienteHttp } from './cliente-http';
 import { ErrorApi } from './error-api';
 
 const url = (ruta: string) => `${config.apiUrl}${ruta}`;
@@ -20,6 +18,13 @@ async function errorDe(promesa: Promise<unknown>): Promise<ErrorApi> {
 }
 
 describe('clienteHttp (mutator de orval)', () => {
+  // El cliente no conoce el módulo auth: se le da un proveedor de token falso (lo real lo conecta app/).
+  let token: string | null;
+  beforeEach(() => {
+    token = null;
+    configurarClienteHttp({ obtenerToken: () => token });
+  });
+
   it('Devuelve_el_cuerpo_JSON_de_una_respuesta_2xx', async () => {
     servidor.use(http.get(url('/api/carta'), () => HttpResponse.json({ categorias: [] })));
     await expect(clienteHttp('/api/carta')).resolves.toEqual({ categorias: [] });
@@ -52,7 +57,7 @@ describe('clienteHttp (mutator de orval)', () => {
         return HttpResponse.json({});
       }),
     );
-    iniciarSesion(crearAuth({ accessToken: 'TOKEN-1' }));
+    token = 'TOKEN-1';
 
     await clienteHttp('/api/auth/me');
 

@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router';
-import { useSesion } from '@/auth/sesion';
+import { useSesion } from '@/features/auth';
 
 /**
  * Provisional: PA-03 trae el layout (cabecera, menú por permisos) y un guard de rutas compartido.

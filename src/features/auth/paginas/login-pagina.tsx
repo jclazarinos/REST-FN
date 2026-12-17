@@ -5,7 +5,7 @@ import { Navigate } from 'react-router';
 import { z } from 'zod';
 import { ErrorApi } from '@/api/error-api';
 import { usePostApiAuthLogin } from '@/api/generado/endpoints/auth/auth';
-import { iniciarSesion, useSesion } from '@/auth/sesion';
+import { iniciarSesion, useSesion } from '../sesion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

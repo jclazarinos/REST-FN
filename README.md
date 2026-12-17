@@ -51,17 +51,30 @@ backend /openapi/v1.json ──api:descargar──▶ openapi/restsistem.json �
 - Todas las llamadas generadas pasan por el _mutator_ [`src/api/cliente-http.ts`](src/api/cliente-http.ts): URL base, JSON y
   errores (`ErrorApi` con el ProblemDetails del backend). Ahí se agregan el token (RF-01) y el refresh (RF-02).
 
-## Estructura
+## Estructura (por features)
 
 ```
 src/
-  app/          router (rutas.tsx), QueryClient
-  api/          cliente-http (mutator), error-api, generado/ (orval: no editar)
-  components/ui componentes de shadcn/ui (se copian con `npx shadcn add <nombre>`; son código nuestro)
-  lib/          utilidades (cn)
-  paginas/      una pantalla por archivo
-  test/         setup de Vitest y servidor MSW
+  features/        un módulo de negocio por carpeta, espejo del backend (auth, categorias, pedidos…)
+    auth/
+      index.ts     la "puerta": lo único que otros módulos y app/ pueden importar
+      paginas/     pantallas (y sus tests al lado)
+      sesion.ts    lógica propia del módulo
+  compartido/      lo que usan varios módulos (config, utilidades; luego permisos, errores, formato)
+  app/             arranque: rutas, QueryClient, configurar.ts (conecta api/ con features/), páginas del armazón
+  components/ui/   componentes de shadcn/ui (se copian con `npx shadcn add <nombre>`; son código nuestro)
+  api/             cliente-http (mutator), error-api, generado/ (orval: no editar)
+  test/            setup de Vitest, servidor MSW, renderizarApp y datos de ejemplo
 ```
+
+Dependencias permitidas (ESLint las hace cumplir con `no-restricted-imports`):
+
+```
+app/ ──▶ features/<modulo> (solo su index.ts) ──▶ compartido/, api/, components/ui/
+api/, compartido/, components/ ──✗──▶ features/ o app/
+```
+
+Para crear un módulo nuevo usa la skill `/nuevo-modulo`; las reglas visuales están en `/diseno-ui`.
 
 ## Decisiones de versiones
 

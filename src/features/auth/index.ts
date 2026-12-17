@@ -1,0 +1,13 @@
+// Puerta pública del módulo auth: lo que otros módulos y app/ pueden usar.
+// Fuera de features/auth nadie importa un archivo interno (lo impide ESLint).
+export { ElegirLocalPagina } from './paginas/elegir-local-pagina';
+export { LoginPagina } from './paginas/login-pagina';
+export {
+  accessToken,
+  cerrarSesion,
+  iniciarSesion,
+  refreshToken,
+  sesionActual,
+  useSesion,
+  type Sesion,
+} from './sesion';

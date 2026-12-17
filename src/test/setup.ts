@@ -1,8 +1,11 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
-import { cerrarSesion } from '@/auth/sesion';
+import { configurarApp } from '@/app/configurar';
+import { cerrarSesion } from '@/features/auth';
 import { servidor } from './servidor';
+
+configurarApp(); // mismas conexiones que en main.tsx
 
 // 'error': una petición sin respuesta definida rompe el test (nunca sale a la red real).
 beforeAll(() => servidor.listen({ onUnhandledFrame: 'error' }));
