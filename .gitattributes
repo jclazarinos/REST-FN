@@ -1,0 +1,4 @@
+# Fin de línea LF para todo el repo, sin importar core.autocrlf de cada máquina (Prettier usa endOfLine: lf).
+* text=auto eol=lf
+*.png binary
+*.ico binary
