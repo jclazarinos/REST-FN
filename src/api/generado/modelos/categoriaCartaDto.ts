@@ -9,7 +9,6 @@ import type { ItemCartaDto } from './itemCartaDto';
 export interface CategoriaCartaDto {
   id: string;
   nombre: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  orden: number | string;
+  orden: number;
   productos: ItemCartaDto[];
 }

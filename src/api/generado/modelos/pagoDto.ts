@@ -9,8 +9,7 @@ import type { MetodoPago } from './metodoPago';
 export interface PagoDto {
   id: string;
   metodo: MetodoPago;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  monto: number | string;
+  monto: number;
   /** @nullable */
   referencia: string | null;
   turnoCajaId: string;

@@ -14,18 +14,13 @@ import type { TipoPedido } from './tipoPedido';
 export interface PlatoCocinaDto {
   id: string;
   pedidoId: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  pedidoNumero: number | string;
+  pedidoNumero: number;
   tipo: TipoPedido;
-  /**
-   * @nullable
-   * @pattern ^-?(?:0|[1-9]\d*)$
-   */
-  mesaNumero: number | string | null;
+  /** @nullable */
+  mesaNumero: number | null;
   productoId: string;
   producto: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  cantidad: number | string;
+  cantidad: number;
   /** @nullable */
   nota: string | null;
   estado: EstadoCocina;

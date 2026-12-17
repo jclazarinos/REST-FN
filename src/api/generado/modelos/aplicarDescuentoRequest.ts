@@ -14,7 +14,6 @@ export interface AplicarDescuentoRequest {
    * @minimum 0
    * @maximum 99999999.99
    * @nullable
-   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
    */
-  monto: number | string | null;
+  monto: number | null;
 }

@@ -9,21 +9,11 @@ import * as zod from 'zod';
 export const getApiProductosQueryBuscarMin = 0;
 export const getApiProductosQueryBuscarMax = 100;
 
-export const getApiProductosQueryPaginaMinOne = 1;
-export const getApiProductosQueryPaginaMaxOne = 2147483647;
+export const getApiProductosQueryPaginaMin = 1;
+export const getApiProductosQueryPaginaMax = 2147483647;
 
-export const getApiProductosQueryPaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiProductosQueryPaginaMinTwo = 1;
-export const getApiProductosQueryPaginaMaxTwo = 2147483647;
-
-export const getApiProductosQueryTamanoMinOne = 1;
-export const getApiProductosQueryTamanoMaxOne = 100;
-
-export const getApiProductosQueryTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiProductosQueryTamanoMinTwo = 1;
-export const getApiProductosQueryTamanoMaxTwo = 100;
+export const getApiProductosQueryTamanoMin = 1;
+export const getApiProductosQueryTamanoMax = 100;
 
 export const GetApiProductosQueryParams = zod.object({
   Buscar: zod
@@ -34,33 +24,16 @@ export const GetApiProductosQueryParams = zod.object({
   CategoriaId: zod.uuid().optional(),
   SoloActivos: zod.boolean().optional(),
   Pagina: zod
-    .union([
-      zod.int().min(getApiProductosQueryPaginaMinOne).max(getApiProductosQueryPaginaMaxOne),
-      zod
-        .stringFormat('int32', getApiProductosQueryPaginaRegExpTwo)
-        .min(getApiProductosQueryPaginaMinTwo)
-        .max(getApiProductosQueryPaginaMaxTwo),
-    ])
+    .int()
+    .min(getApiProductosQueryPaginaMin)
+    .max(getApiProductosQueryPaginaMax)
     .optional(),
   Tamano: zod
-    .union([
-      zod.int().min(getApiProductosQueryTamanoMinOne).max(getApiProductosQueryTamanoMaxOne),
-      zod
-        .stringFormat('int32', getApiProductosQueryTamanoRegExpTwo)
-        .min(getApiProductosQueryTamanoMinTwo)
-        .max(getApiProductosQueryTamanoMaxTwo),
-    ])
+    .int()
+    .min(getApiProductosQueryTamanoMin)
+    .max(getApiProductosQueryTamanoMax)
     .optional(),
 });
-
-export const getApiProductosResponseItemsItemPrecioBaseRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiProductosResponseItemsItemSedesRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiProductosResponsePaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiProductosResponseTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiProductosResponseTotalRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiProductosResponseTotalPaginasRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const GetApiProductosResponse = zod
   .object({
@@ -72,16 +45,10 @@ export const GetApiProductosResponse = zod
           categoria: zod.string(),
           nombre: zod.string(),
           descripcion: zod.string().nullable(),
-          precioBase: zod.union([
-            zod.number(),
-            zod.stringFormat('double', getApiProductosResponseItemsItemPrecioBaseRegExpTwo),
-          ]),
+          precioBase: zod.number(),
           requiereCocina: zod.boolean(),
           activo: zod.boolean(),
-          sedes: zod.union([
-            zod.int(),
-            zod.stringFormat('int32', getApiProductosResponseItemsItemSedesRegExpTwo),
-          ]),
+          sedes: zod.int(),
           creadoEn: zod.iso.datetime({ offset: true }),
           actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
         })
@@ -89,18 +56,10 @@ export const GetApiProductosResponse = zod
           'Fila del listado del catálogo maestro. Sedes = en cuántos locales está publicado.',
         ),
     ),
-    pagina: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiProductosResponsePaginaRegExpTwo),
-    ]),
-    tamano: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiProductosResponseTamanoRegExpTwo),
-    ]),
-    total: zod.union([zod.int(), zod.stringFormat('int32', getApiProductosResponseTotalRegExpTwo)]),
-    totalPaginas: zod
-      .union([zod.int(), zod.stringFormat('int32', getApiProductosResponseTotalPaginasRegExpTwo)])
-      .optional(),
+    pagina: zod.int(),
+    tamano: zod.int(),
+    total: zod.int(),
+    totalPaginas: zod.int().optional(),
   })
   .describe('Respuesta estándar de todos los listados paginados.');
 
@@ -110,15 +69,8 @@ export const postApiProductosBodyNombreMax = 100;
 export const postApiProductosBodyDescripcionMin = 0;
 export const postApiProductosBodyDescripcionMax = 500;
 
-export const postApiProductosBodyPrecioBaseMinOne = 0.01;
-export const postApiProductosBodyPrecioBaseMaxOne = 99999999.99;
-
-export const postApiProductosBodyPrecioBaseRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
-export const postApiProductosBodyPrecioBaseMinTwo = 0.01;
-export const postApiProductosBodyPrecioBaseMaxTwo = 99999999.99;
+export const postApiProductosBodyPrecioBaseMin = 0.01;
+export const postApiProductosBodyPrecioBaseMax = 99999999.99;
 
 export const PostApiProductosBody = zod
   .object({
@@ -130,22 +82,9 @@ export const PostApiProductosBody = zod
       .max(postApiProductosBodyDescripcionMax)
       .nullish(),
     precioBase: zod
-      .union([
-        zod
-          .number()
-          .min(postApiProductosBodyPrecioBaseMinOne)
-          .max(postApiProductosBodyPrecioBaseMaxOne)
-          .describe(
-            'Precio sugerido con IGV incluido. Lo toma una sede al publicarlo sin precio propio.',
-          ),
-        zod
-          .stringFormat('double', postApiProductosBodyPrecioBaseRegExpTwo)
-          .min(postApiProductosBodyPrecioBaseMinTwo)
-          .max(postApiProductosBodyPrecioBaseMaxTwo)
-          .describe(
-            'Precio sugerido con IGV incluido. Lo toma una sede al publicarlo sin precio propio.',
-          ),
-      ])
+      .number()
+      .min(postApiProductosBodyPrecioBaseMin)
+      .max(postApiProductosBodyPrecioBaseMax)
       .optional()
       .describe(
         'Precio sugerido con IGV incluido. Lo toma una sede al publicarlo sin precio propio.',
@@ -163,13 +102,6 @@ export const PostApiProductosBody = zod
     'Sirve para crear y para actualizar (se editan todos los campos a la vez, como en locales).',
   );
 
-export const postApiProductosResponsePrecioBaseRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiProductosResponseSedesItemPrecioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
 export const PostApiProductosResponse = zod
   .object({
     id: zod.uuid(),
@@ -177,10 +109,7 @@ export const PostApiProductosResponse = zod
     categoria: zod.string(),
     nombre: zod.string(),
     descripcion: zod.string().nullable(),
-    precioBase: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiProductosResponsePrecioBaseRegExpTwo),
-    ]),
+    precioBase: zod.number(),
     requiereCocina: zod.boolean(),
     activo: zod.boolean(),
     sedes: zod.array(
@@ -188,10 +117,7 @@ export const PostApiProductosResponse = zod
         .object({
           localId: zod.uuid(),
           local: zod.string(),
-          precio: zod.union([
-            zod.number(),
-            zod.stringFormat('double', postApiProductosResponseSedesItemPrecioRegExpTwo),
-          ]),
+          precio: zod.number(),
           visible: zod.boolean(),
         })
         .describe('Oferta del producto en una sede (precio y visibilidad de ese local).'),
@@ -205,13 +131,6 @@ export const ObtenerProductoParams = zod.object({
   id: zod.uuid(),
 });
 
-export const obtenerProductoResponsePrecioBaseRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const obtenerProductoResponseSedesItemPrecioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
 export const ObtenerProductoResponse = zod
   .object({
     id: zod.uuid(),
@@ -219,10 +138,7 @@ export const ObtenerProductoResponse = zod
     categoria: zod.string(),
     nombre: zod.string(),
     descripcion: zod.string().nullable(),
-    precioBase: zod.union([
-      zod.number(),
-      zod.stringFormat('double', obtenerProductoResponsePrecioBaseRegExpTwo),
-    ]),
+    precioBase: zod.number(),
     requiereCocina: zod.boolean(),
     activo: zod.boolean(),
     sedes: zod.array(
@@ -230,10 +146,7 @@ export const ObtenerProductoResponse = zod
         .object({
           localId: zod.uuid(),
           local: zod.string(),
-          precio: zod.union([
-            zod.number(),
-            zod.stringFormat('double', obtenerProductoResponseSedesItemPrecioRegExpTwo),
-          ]),
+          precio: zod.number(),
           visible: zod.boolean(),
         })
         .describe('Oferta del producto en una sede (precio y visibilidad de ese local).'),
@@ -253,15 +166,8 @@ export const putApiProductosIdBodyNombreMax = 100;
 export const putApiProductosIdBodyDescripcionMin = 0;
 export const putApiProductosIdBodyDescripcionMax = 500;
 
-export const putApiProductosIdBodyPrecioBaseMinOne = 0.01;
-export const putApiProductosIdBodyPrecioBaseMaxOne = 99999999.99;
-
-export const putApiProductosIdBodyPrecioBaseRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
-export const putApiProductosIdBodyPrecioBaseMinTwo = 0.01;
-export const putApiProductosIdBodyPrecioBaseMaxTwo = 99999999.99;
+export const putApiProductosIdBodyPrecioBaseMin = 0.01;
+export const putApiProductosIdBodyPrecioBaseMax = 99999999.99;
 
 export const PutApiProductosIdBody = zod
   .object({
@@ -273,22 +179,9 @@ export const PutApiProductosIdBody = zod
       .max(putApiProductosIdBodyDescripcionMax)
       .nullish(),
     precioBase: zod
-      .union([
-        zod
-          .number()
-          .min(putApiProductosIdBodyPrecioBaseMinOne)
-          .max(putApiProductosIdBodyPrecioBaseMaxOne)
-          .describe(
-            'Precio sugerido con IGV incluido. Lo toma una sede al publicarlo sin precio propio.',
-          ),
-        zod
-          .stringFormat('double', putApiProductosIdBodyPrecioBaseRegExpTwo)
-          .min(putApiProductosIdBodyPrecioBaseMinTwo)
-          .max(putApiProductosIdBodyPrecioBaseMaxTwo)
-          .describe(
-            'Precio sugerido con IGV incluido. Lo toma una sede al publicarlo sin precio propio.',
-          ),
-      ])
+      .number()
+      .min(putApiProductosIdBodyPrecioBaseMin)
+      .max(putApiProductosIdBodyPrecioBaseMax)
       .optional()
       .describe(
         'Precio sugerido con IGV incluido. Lo toma una sede al publicarlo sin precio propio.',
@@ -306,13 +199,6 @@ export const PutApiProductosIdBody = zod
     'Sirve para crear y para actualizar (se editan todos los campos a la vez, como en locales).',
   );
 
-export const putApiProductosIdResponsePrecioBaseRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const putApiProductosIdResponseSedesItemPrecioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
 export const PutApiProductosIdResponse = zod
   .object({
     id: zod.uuid(),
@@ -320,10 +206,7 @@ export const PutApiProductosIdResponse = zod
     categoria: zod.string(),
     nombre: zod.string(),
     descripcion: zod.string().nullable(),
-    precioBase: zod.union([
-      zod.number(),
-      zod.stringFormat('double', putApiProductosIdResponsePrecioBaseRegExpTwo),
-    ]),
+    precioBase: zod.number(),
     requiereCocina: zod.boolean(),
     activo: zod.boolean(),
     sedes: zod.array(
@@ -331,10 +214,7 @@ export const PutApiProductosIdResponse = zod
         .object({
           localId: zod.uuid(),
           local: zod.string(),
-          precio: zod.union([
-            zod.number(),
-            zod.stringFormat('double', putApiProductosIdResponseSedesItemPrecioRegExpTwo),
-          ]),
+          precio: zod.number(),
           visible: zod.boolean(),
         })
         .describe('Oferta del producto en una sede (precio y visibilidad de ese local).'),
@@ -352,42 +232,21 @@ export const PutApiProductosIdLocalesLocalIdParams = zod.object({
   localId: zod.uuid(),
 });
 
-export const putApiProductosIdLocalesLocalIdBodyPrecioMinOne = 0.01;
-export const putApiProductosIdLocalesLocalIdBodyPrecioMaxOne = 99999999.99;
-
-export const putApiProductosIdLocalesLocalIdBodyPrecioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
-export const putApiProductosIdLocalesLocalIdBodyPrecioMinTwo = 0.01;
-export const putApiProductosIdLocalesLocalIdBodyPrecioMaxTwo = 99999999.99;
+export const putApiProductosIdLocalesLocalIdBodyPrecioMin = 0.01;
+export const putApiProductosIdLocalesLocalIdBodyPrecioMax = 99999999.99;
 
 export const PutApiProductosIdLocalesLocalIdBody = zod
   .object({
     precio: zod
-      .union([
-        zod
-          .number()
-          .min(putApiProductosIdLocalesLocalIdBodyPrecioMinOne)
-          .max(putApiProductosIdLocalesLocalIdBodyPrecioMaxOne),
-        zod
-          .stringFormat('double', putApiProductosIdLocalesLocalIdBodyPrecioRegExpTwo)
-          .min(putApiProductosIdLocalesLocalIdBodyPrecioMinTwo)
-          .max(putApiProductosIdLocalesLocalIdBodyPrecioMaxTwo),
-      ])
+      .number()
+      .min(putApiProductosIdLocalesLocalIdBodyPrecioMin)
+      .max(putApiProductosIdLocalesLocalIdBodyPrecioMax)
       .nullish(),
     visible: zod.boolean().optional().describe('Si se muestra en la carta de esa sede.'),
   })
   .describe(
-    'Ofrecer un producto en una sede (PUT: crea o reemplaza la oferta).\r\nSin precio, la sede toma el precio base del producto (RN-59). "Agotado hoy" no se toca aquí: lo controla el local.',
+    'Ofrecer un producto en una sede (PUT: crea o reemplaza la oferta).\nSin precio, la sede toma el precio base del producto (RN-59). "Agotado hoy" no se toca aquí: lo controla el local.',
   );
-
-export const putApiProductosIdLocalesLocalIdResponsePrecioBaseRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const putApiProductosIdLocalesLocalIdResponseSedesItemPrecioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
 
 export const PutApiProductosIdLocalesLocalIdResponse = zod
   .object({
@@ -396,10 +255,7 @@ export const PutApiProductosIdLocalesLocalIdResponse = zod
     categoria: zod.string(),
     nombre: zod.string(),
     descripcion: zod.string().nullable(),
-    precioBase: zod.union([
-      zod.number(),
-      zod.stringFormat('double', putApiProductosIdLocalesLocalIdResponsePrecioBaseRegExpTwo),
-    ]),
+    precioBase: zod.number(),
     requiereCocina: zod.boolean(),
     activo: zod.boolean(),
     sedes: zod.array(
@@ -407,13 +263,7 @@ export const PutApiProductosIdLocalesLocalIdResponse = zod
         .object({
           localId: zod.uuid(),
           local: zod.string(),
-          precio: zod.union([
-            zod.number(),
-            zod.stringFormat(
-              'double',
-              putApiProductosIdLocalesLocalIdResponseSedesItemPrecioRegExpTwo,
-            ),
-          ]),
+          precio: zod.number(),
           visible: zod.boolean(),
         })
         .describe('Oferta del producto en una sede (precio y visibilidad de ese local).'),

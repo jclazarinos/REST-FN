@@ -8,8 +8,7 @@ import type { EstadoSunat } from './estadoSunat';
 import type { OperacionSunat } from './operacionSunat';
 
 export interface EnvioSunatDto {
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  intento: number | string;
+  intento: number;
   operacion: OperacionSunat;
   entorno: string;
   resultado: null | EstadoSunat;

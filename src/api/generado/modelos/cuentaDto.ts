@@ -9,16 +9,12 @@ import type { EstadoCuenta } from './estadoCuenta';
 import type { PagoDto } from './pagoDto';
 
 export interface CuentaDto {
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  numero: number | string;
+  numero: number;
   /** @nullable */
   etiqueta: string | null;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  monto: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  pagado: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  saldo: number | string;
+  monto: number;
+  pagado: number;
+  saldo: number;
   estado: EstadoCuenta;
   items: CuentaItemDto[];
   pagos: PagoDto[];

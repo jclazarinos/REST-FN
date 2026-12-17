@@ -9,4 +9,12 @@
  * RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.
  * Pendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales.
  */
-export type EstadoEntrega = number;
+export type EstadoEntrega = (typeof EstadoEntrega)[keyof typeof EstadoEntrega];
+
+export const EstadoEntrega = {
+  Pendiente: 'Pendiente',
+  EnCamino: 'EnCamino',
+  Entregado: 'Entregado',
+  Fallido: 'Fallido',
+  Cancelada: 'Cancelada',
+} as const;

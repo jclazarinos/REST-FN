@@ -13,8 +13,7 @@ export interface ItemCartaDto {
   nombre: string;
   /** @nullable */
   descripcion: string | null;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  precio: number | string;
+  precio: number;
   agotado: boolean;
   requiereCocina: boolean;
 }

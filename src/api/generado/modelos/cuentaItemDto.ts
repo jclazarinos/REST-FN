@@ -8,6 +8,5 @@
 export interface CuentaItemDto {
   detalleId: string;
   producto: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  cantidad: number | string;
+  cantidad: number;
 }

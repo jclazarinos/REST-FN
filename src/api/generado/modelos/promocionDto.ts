@@ -14,8 +14,7 @@ export interface PromocionDto {
   /** @nullable */
   descripcion: string | null;
   tipoDescuento: TipoDescuento;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  valor: number | string;
+  valor: number;
   vigenteDesde: string;
   /** @nullable */
   vigenteHasta: string | null;

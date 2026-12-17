@@ -8,4 +8,9 @@
 /**
  * Colaborador: personal de la empresa (promociones dirigidas); puede vincularse a un usuario (RN-100).
  */
-export type TipoCliente = number;
+export type TipoCliente = (typeof TipoCliente)[keyof typeof TipoCliente];
+
+export const TipoCliente = {
+  Cliente: 'Cliente',
+  Colaborador: 'Colaborador',
+} as const;

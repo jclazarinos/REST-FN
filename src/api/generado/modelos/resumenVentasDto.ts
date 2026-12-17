@@ -15,18 +15,12 @@ import type { VentaPorTipoDto } from './ventaPorTipoDto';
 export interface ResumenVentasDto {
   desde: string;
   hasta: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  total: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  pedidos: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  ticketPromedio: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  bruto: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  descuentos: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  cancelados: number | string;
+  total: number;
+  pedidos: number;
+  ticketPromedio: number;
+  bruto: number;
+  descuentos: number;
+  cancelados: number;
   porDia: VentaPorDiaDto[];
   porTipo: VentaPorTipoDto[];
   porMetodo: VentaPorMetodoDto[];

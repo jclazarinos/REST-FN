@@ -9,21 +9,11 @@ import * as zod from 'zod';
 export const getApiUsuariosQueryBuscarMin = 0;
 export const getApiUsuariosQueryBuscarMax = 100;
 
-export const getApiUsuariosQueryPaginaMinOne = 1;
-export const getApiUsuariosQueryPaginaMaxOne = 2147483647;
+export const getApiUsuariosQueryPaginaMin = 1;
+export const getApiUsuariosQueryPaginaMax = 2147483647;
 
-export const getApiUsuariosQueryPaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiUsuariosQueryPaginaMinTwo = 1;
-export const getApiUsuariosQueryPaginaMaxTwo = 2147483647;
-
-export const getApiUsuariosQueryTamanoMinOne = 1;
-export const getApiUsuariosQueryTamanoMaxOne = 100;
-
-export const getApiUsuariosQueryTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiUsuariosQueryTamanoMinTwo = 1;
-export const getApiUsuariosQueryTamanoMaxTwo = 100;
+export const getApiUsuariosQueryTamanoMin = 1;
+export const getApiUsuariosQueryTamanoMax = 100;
 
 export const GetApiUsuariosQueryParams = zod.object({
   Buscar: zod
@@ -32,30 +22,9 @@ export const GetApiUsuariosQueryParams = zod.object({
     .max(getApiUsuariosQueryBuscarMax)
     .optional(),
   LocalId: zod.uuid().optional().describe('Solo el personal de este local.'),
-  Pagina: zod
-    .union([
-      zod.int().min(getApiUsuariosQueryPaginaMinOne).max(getApiUsuariosQueryPaginaMaxOne),
-      zod
-        .stringFormat('int32', getApiUsuariosQueryPaginaRegExpTwo)
-        .min(getApiUsuariosQueryPaginaMinTwo)
-        .max(getApiUsuariosQueryPaginaMaxTwo),
-    ])
-    .optional(),
-  Tamano: zod
-    .union([
-      zod.int().min(getApiUsuariosQueryTamanoMinOne).max(getApiUsuariosQueryTamanoMaxOne),
-      zod
-        .stringFormat('int32', getApiUsuariosQueryTamanoRegExpTwo)
-        .min(getApiUsuariosQueryTamanoMinTwo)
-        .max(getApiUsuariosQueryTamanoMaxTwo),
-    ])
-    .optional(),
+  Pagina: zod.int().min(getApiUsuariosQueryPaginaMin).max(getApiUsuariosQueryPaginaMax).optional(),
+  Tamano: zod.int().min(getApiUsuariosQueryTamanoMin).max(getApiUsuariosQueryTamanoMax).optional(),
 });
-
-export const getApiUsuariosResponsePaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiUsuariosResponseTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiUsuariosResponseTotalRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiUsuariosResponseTotalPaginasRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const GetApiUsuariosResponse = zod
   .object({
@@ -71,18 +40,10 @@ export const GetApiUsuariosResponse = zod
         })
         .describe('Usuario visible por la API. NUNCA incluye PasswordHash.'),
     ),
-    pagina: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiUsuariosResponsePaginaRegExpTwo),
-    ]),
-    tamano: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiUsuariosResponseTamanoRegExpTwo),
-    ]),
-    total: zod.union([zod.int(), zod.stringFormat('int32', getApiUsuariosResponseTotalRegExpTwo)]),
-    totalPaginas: zod
-      .union([zod.int(), zod.stringFormat('int32', getApiUsuariosResponseTotalPaginasRegExpTwo)])
-      .optional(),
+    pagina: zod.int(),
+    tamano: zod.int(),
+    total: zod.int(),
+    totalPaginas: zod.int().optional(),
   })
   .describe('Respuesta estándar de todos los listados paginados.');
 

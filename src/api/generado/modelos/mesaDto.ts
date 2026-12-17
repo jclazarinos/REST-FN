@@ -11,10 +11,8 @@
  */
 export interface MesaDto {
   id: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  numero: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  capacidad: number | string;
+  numero: number;
+  capacidad: number;
   /** @nullable */
   zona: string | null;
   activa: boolean;

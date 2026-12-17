@@ -9,49 +9,18 @@ import * as zod from 'zod';
 export const getApiLocalesQueryBuscarMin = 0;
 export const getApiLocalesQueryBuscarMax = 100;
 
-export const getApiLocalesQueryPaginaMinOne = 1;
-export const getApiLocalesQueryPaginaMaxOne = 2147483647;
+export const getApiLocalesQueryPaginaMin = 1;
+export const getApiLocalesQueryPaginaMax = 2147483647;
 
-export const getApiLocalesQueryPaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiLocalesQueryPaginaMinTwo = 1;
-export const getApiLocalesQueryPaginaMaxTwo = 2147483647;
-
-export const getApiLocalesQueryTamanoMinOne = 1;
-export const getApiLocalesQueryTamanoMaxOne = 100;
-
-export const getApiLocalesQueryTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiLocalesQueryTamanoMinTwo = 1;
-export const getApiLocalesQueryTamanoMaxTwo = 100;
+export const getApiLocalesQueryTamanoMin = 1;
+export const getApiLocalesQueryTamanoMax = 100;
 
 export const GetApiLocalesQueryParams = zod.object({
   Buscar: zod.string().min(getApiLocalesQueryBuscarMin).max(getApiLocalesQueryBuscarMax).optional(),
   SoloActivos: zod.boolean().optional(),
-  Pagina: zod
-    .union([
-      zod.int().min(getApiLocalesQueryPaginaMinOne).max(getApiLocalesQueryPaginaMaxOne),
-      zod
-        .stringFormat('int32', getApiLocalesQueryPaginaRegExpTwo)
-        .min(getApiLocalesQueryPaginaMinTwo)
-        .max(getApiLocalesQueryPaginaMaxTwo),
-    ])
-    .optional(),
-  Tamano: zod
-    .union([
-      zod.int().min(getApiLocalesQueryTamanoMinOne).max(getApiLocalesQueryTamanoMaxOne),
-      zod
-        .stringFormat('int32', getApiLocalesQueryTamanoRegExpTwo)
-        .min(getApiLocalesQueryTamanoMinTwo)
-        .max(getApiLocalesQueryTamanoMaxTwo),
-    ])
-    .optional(),
+  Pagina: zod.int().min(getApiLocalesQueryPaginaMin).max(getApiLocalesQueryPaginaMax).optional(),
+  Tamano: zod.int().min(getApiLocalesQueryTamanoMin).max(getApiLocalesQueryTamanoMax).optional(),
 });
-
-export const getApiLocalesResponsePaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiLocalesResponseTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiLocalesResponseTotalRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiLocalesResponseTotalPaginasRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const GetApiLocalesResponse = zod
   .object({
@@ -69,12 +38,10 @@ export const GetApiLocalesResponse = zod
         actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
       }),
     ),
-    pagina: zod.union([zod.int(), zod.stringFormat('int32', getApiLocalesResponsePaginaRegExpTwo)]),
-    tamano: zod.union([zod.int(), zod.stringFormat('int32', getApiLocalesResponseTamanoRegExpTwo)]),
-    total: zod.union([zod.int(), zod.stringFormat('int32', getApiLocalesResponseTotalRegExpTwo)]),
-    totalPaginas: zod
-      .union([zod.int(), zod.stringFormat('int32', getApiLocalesResponseTotalPaginasRegExpTwo)])
-      .optional(),
+    pagina: zod.int(),
+    tamano: zod.int(),
+    total: zod.int(),
+    totalPaginas: zod.int().optional(),
   })
   .describe('Respuesta estándar de todos los listados paginados.');
 

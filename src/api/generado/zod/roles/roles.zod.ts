@@ -16,8 +16,6 @@ export const GetApiPermisosResponseItem = zod.object({
 });
 export const GetApiPermisosResponse = zod.array(GetApiPermisosResponseItem);
 
-export const getApiRolesResponseAsignacionesRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
 export const GetApiRolesResponseItem = zod
   .object({
     id: zod.uuid(),
@@ -26,13 +24,10 @@ export const GetApiRolesResponseItem = zod
     esSistema: zod.boolean(),
     codigo: zod.string().nullable(),
     permisos: zod.array(zod.string()),
-    asignaciones: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiRolesResponseAsignacionesRegExpTwo),
-    ]),
+    asignaciones: zod.int(),
   })
   .describe(
-    'Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\r\nrol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112).',
+    'Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\nrol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112).',
   );
 export const GetApiRolesResponse = zod.array(GetApiRolesResponseItem);
 
@@ -54,8 +49,6 @@ export const PostApiRolesBody = zod.object({
     .describe('Códigos de permiso (ver GET /api/permisos). La lista reemplaza a la anterior.'),
 });
 
-export const postApiRolesResponseAsignacionesRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
 export const PostApiRolesResponse = zod
   .object({
     id: zod.uuid(),
@@ -64,20 +57,15 @@ export const PostApiRolesResponse = zod
     esSistema: zod.boolean(),
     codigo: zod.string().nullable(),
     permisos: zod.array(zod.string()),
-    asignaciones: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', postApiRolesResponseAsignacionesRegExpTwo),
-    ]),
+    asignaciones: zod.int(),
   })
   .describe(
-    'Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\r\nrol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112).',
+    'Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\nrol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112).',
   );
 
 export const ObtenerRolParams = zod.object({
   id: zod.uuid(),
 });
-
-export const obtenerRolResponseAsignacionesRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const ObtenerRolResponse = zod
   .object({
@@ -87,13 +75,10 @@ export const ObtenerRolResponse = zod
     esSistema: zod.boolean(),
     codigo: zod.string().nullable(),
     permisos: zod.array(zod.string()),
-    asignaciones: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', obtenerRolResponseAsignacionesRegExpTwo),
-    ]),
+    asignaciones: zod.int(),
   })
   .describe(
-    'Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\r\nrol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112).',
+    'Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\nrol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112).',
   );
 
 /**
@@ -121,8 +106,6 @@ export const PutApiRolesIdBody = zod.object({
     .describe('Códigos de permiso (ver GET /api/permisos). La lista reemplaza a la anterior.'),
 });
 
-export const putApiRolesIdResponseAsignacionesRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
 export const PutApiRolesIdResponse = zod
   .object({
     id: zod.uuid(),
@@ -131,13 +114,10 @@ export const PutApiRolesIdResponse = zod
     esSistema: zod.boolean(),
     codigo: zod.string().nullable(),
     permisos: zod.array(zod.string()),
-    asignaciones: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', putApiRolesIdResponseAsignacionesRegExpTwo),
-    ]),
+    asignaciones: zod.int(),
   })
   .describe(
-    'Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\r\nrol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112).',
+    'Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\nrol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112).',
   );
 
 export const DeleteApiRolesIdParams = zod.object({

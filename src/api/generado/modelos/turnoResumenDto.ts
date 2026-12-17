@@ -13,26 +13,17 @@ export interface TurnoResumenDto {
   id: string;
   cajeroId: string;
   cajero: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  montoInicial: number | string;
+  montoInicial: number;
   abiertoEn: string;
   /** @nullable */
   cerradoEn: string | null;
   abierto: boolean;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  totalCobrado: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  efectivoEsperado: number | string;
-  /**
-   * @nullable
-   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
-   */
-  montoDeclarado: number | string | null;
-  /**
-   * @nullable
-   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
-   */
-  diferencia: number | string | null;
+  totalCobrado: number;
+  efectivoEsperado: number;
+  /** @nullable */
+  montoDeclarado: number | null;
+  /** @nullable */
+  diferencia: number | null;
   /** @nullable */
   observaciones: string | null;
 }

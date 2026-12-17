@@ -13,100 +13,42 @@ export const GetApiPedidosPedidoIdCuentasParams = zod.object({
   pedidoId: zod.uuid(),
 });
 
-export const getApiPedidosPedidoIdCuentasResponseTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiPedidosPedidoIdCuentasResponsePagadoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiPedidosPedidoIdCuentasResponseSaldoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiPedidosPedidoIdCuentasResponseCuentasItemNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const getApiPedidosPedidoIdCuentasResponseCuentasItemMontoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiPedidosPedidoIdCuentasResponseCuentasItemPagadoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiPedidosPedidoIdCuentasResponseCuentasItemSaldoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiPedidosPedidoIdCuentasResponseCuentasItemItemsItemCantidadRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const getApiPedidosPedidoIdCuentasResponseCuentasItemPagosItemMontoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
 export const GetApiPedidosPedidoIdCuentasResponse = zod
   .object({
     pedidoId: zod.uuid(),
     estado: zod
-      .int()
+      .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
       .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
-    modo: zod.int().describe('Cómo se repartirá la cuenta al cobrar (lo usa Caja).'),
-    total: zod.union([
-      zod.number(),
-      zod.stringFormat('double', getApiPedidosPedidoIdCuentasResponseTotalRegExpTwo),
-    ]),
-    pagado: zod.union([
-      zod.number(),
-      zod.stringFormat('double', getApiPedidosPedidoIdCuentasResponsePagadoRegExpTwo),
-    ]),
-    saldo: zod.union([
-      zod.number(),
-      zod.stringFormat('double', getApiPedidosPedidoIdCuentasResponseSaldoRegExpTwo),
-    ]),
+    modo: zod
+      .enum(['Unica', 'PorItems', 'PartesIguales', 'Montos'])
+      .describe('Cómo se repartirá la cuenta al cobrar (lo usa Caja).'),
+    total: zod.number(),
+    pagado: zod.number(),
+    saldo: zod.number(),
     cuentas: zod.array(
       zod.object({
-        numero: zod.union([
-          zod.int(),
-          zod.stringFormat('int16', getApiPedidosPedidoIdCuentasResponseCuentasItemNumeroRegExpTwo),
-        ]),
+        numero: zod.int(),
         etiqueta: zod.string().nullable(),
-        monto: zod.union([
-          zod.number(),
-          zod.stringFormat('double', getApiPedidosPedidoIdCuentasResponseCuentasItemMontoRegExpTwo),
-        ]),
-        pagado: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            getApiPedidosPedidoIdCuentasResponseCuentasItemPagadoRegExpTwo,
-          ),
-        ]),
-        saldo: zod.union([
-          zod.number(),
-          zod.stringFormat('double', getApiPedidosPedidoIdCuentasResponseCuentasItemSaldoRegExpTwo),
-        ]),
-        estado: zod.int().describe('RN-83: Pagada cuando sus pagos suman su monto.'),
+        monto: zod.number(),
+        pagado: zod.number(),
+        saldo: zod.number(),
+        estado: zod
+          .enum(['Pendiente', 'Pagada'])
+          .describe('RN-83: Pagada cuando sus pagos suman su monto.'),
         items: zod.array(
           zod.object({
             detalleId: zod.uuid(),
             producto: zod.string(),
-            cantidad: zod.union([
-              zod.int(),
-              zod.stringFormat(
-                'int32',
-                getApiPedidosPedidoIdCuentasResponseCuentasItemItemsItemCantidadRegExpTwo,
-              ),
-            ]),
+            cantidad: zod.int(),
           }),
         ),
         pagos: zod.array(
           zod.object({
             id: zod.uuid(),
-            metodo: zod.int().describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
-            monto: zod.union([
-              zod.number(),
-              zod.stringFormat(
-                'double',
-                getApiPedidosPedidoIdCuentasResponseCuentasItemPagosItemMontoRegExpTwo,
-              ),
-            ]),
+            metodo: zod
+              .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+              .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+            monto: zod.number(),
             referencia: zod.string().nullable(),
             turnoCajaId: zod.uuid(),
             creadoEn: zod.iso.datetime({ offset: true }),
@@ -116,7 +58,7 @@ export const GetApiPedidosPedidoIdCuentasResponse = zod
     ),
   })
   .describe(
-    'CU-47: cómo va el cobro de un pedido. Sin dividir no hay cuentas y Saldo = Total. Total sigue RN-31;\r\ncon cuentas, sus montos suman exactamente el total (RN-40).',
+    'CU-47: cómo va el cobro de un pedido. Sin dividir no hay cuentas y Saldo = Total. Total sigue RN-31;\ncon cuentas, sus montos suman exactamente el total (RN-40).',
   );
 
 /**
@@ -128,36 +70,17 @@ export const PutApiPedidosPedidoIdDivisionParams = zod.object({
   pedidoId: zod.uuid(),
 });
 
-export const putApiPedidosPedidoIdDivisionBodyPartesMinOne = 2;
-export const putApiPedidosPedidoIdDivisionBodyPartesMaxOne = 20;
-
-export const putApiPedidosPedidoIdDivisionBodyPartesRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const putApiPedidosPedidoIdDivisionBodyPartesMinTwo = 2;
-export const putApiPedidosPedidoIdDivisionBodyPartesMaxTwo = 20;
+export const putApiPedidosPedidoIdDivisionBodyPartesMin = 2;
+export const putApiPedidosPedidoIdDivisionBodyPartesMax = 20;
 
 export const putApiPedidosPedidoIdDivisionBodyCuentasItemEtiquetaMin = 0;
 export const putApiPedidosPedidoIdDivisionBodyCuentasItemEtiquetaMax = 50;
 
-export const putApiPedidosPedidoIdDivisionBodyCuentasItemMontoMinOne = 0;
-export const putApiPedidosPedidoIdDivisionBodyCuentasItemMontoMaxOne = 99999999.99;
+export const putApiPedidosPedidoIdDivisionBodyCuentasItemMontoMin = 0;
+export const putApiPedidosPedidoIdDivisionBodyCuentasItemMontoMax = 99999999.99;
 
-export const putApiPedidosPedidoIdDivisionBodyCuentasItemMontoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
-export const putApiPedidosPedidoIdDivisionBodyCuentasItemMontoMinTwo = 0;
-export const putApiPedidosPedidoIdDivisionBodyCuentasItemMontoMaxTwo = 99999999.99;
-
-export const putApiPedidosPedidoIdDivisionBodyCuentasItemItemsItemCantidadMinOne = 1;
-export const putApiPedidosPedidoIdDivisionBodyCuentasItemItemsItemCantidadMaxOne = 99;
-
-export const putApiPedidosPedidoIdDivisionBodyCuentasItemItemsItemCantidadRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-
-export const putApiPedidosPedidoIdDivisionBodyCuentasItemItemsItemCantidadMinTwo = 1;
-export const putApiPedidosPedidoIdDivisionBodyCuentasItemItemsItemCantidadMaxTwo = 99;
+export const putApiPedidosPedidoIdDivisionBodyCuentasItemItemsItemCantidadMin = 1;
+export const putApiPedidosPedidoIdDivisionBodyCuentasItemItemsItemCantidadMax = 99;
 
 export const putApiPedidosPedidoIdDivisionBodyCuentasItemItemsMax = 50;
 
@@ -167,19 +90,14 @@ export const PutApiPedidosPedidoIdDivisionBody = zod
   .object({
     modo: zod.union([
       zod.null(),
-      zod.int().describe('Cómo se repartirá la cuenta al cobrar (lo usa Caja).'),
+      zod
+        .enum(['Unica', 'PorItems', 'PartesIguales', 'Montos'])
+        .describe('Cómo se repartirá la cuenta al cobrar (lo usa Caja).'),
     ]),
     partes: zod
-      .union([
-        zod
-          .int()
-          .min(putApiPedidosPedidoIdDivisionBodyPartesMinOne)
-          .max(putApiPedidosPedidoIdDivisionBodyPartesMaxOne),
-        zod
-          .stringFormat('int32', putApiPedidosPedidoIdDivisionBodyPartesRegExpTwo)
-          .min(putApiPedidosPedidoIdDivisionBodyPartesMinTwo)
-          .max(putApiPedidosPedidoIdDivisionBodyPartesMaxTwo),
-      ])
+      .int()
+      .min(putApiPedidosPedidoIdDivisionBodyPartesMin)
+      .max(putApiPedidosPedidoIdDivisionBodyPartesMax)
       .nullish(),
     cuentas: zod
       .array(
@@ -190,18 +108,9 @@ export const PutApiPedidosPedidoIdDivisionBody = zod
             .max(putApiPedidosPedidoIdDivisionBodyCuentasItemEtiquetaMax)
             .nullish(),
           monto: zod
-            .union([
-              zod
-                .number()
-                .min(putApiPedidosPedidoIdDivisionBodyCuentasItemMontoMinOne)
-                .max(putApiPedidosPedidoIdDivisionBodyCuentasItemMontoMaxOne)
-                .describe('Solo en el modo Montos.'),
-              zod
-                .stringFormat('double', putApiPedidosPedidoIdDivisionBodyCuentasItemMontoRegExpTwo)
-                .min(putApiPedidosPedidoIdDivisionBodyCuentasItemMontoMinTwo)
-                .max(putApiPedidosPedidoIdDivisionBodyCuentasItemMontoMaxTwo)
-                .describe('Solo en el modo Montos.'),
-            ])
+            .number()
+            .min(putApiPedidosPedidoIdDivisionBodyCuentasItemMontoMin)
+            .max(putApiPedidosPedidoIdDivisionBodyCuentasItemMontoMax)
             .nullish()
             .describe('Solo en el modo Montos.'),
           items: zod
@@ -209,19 +118,9 @@ export const PutApiPedidosPedidoIdDivisionBody = zod
               zod.object({
                 detalleId: zod.uuid().nullable(),
                 cantidad: zod
-                  .union([
-                    zod
-                      .int()
-                      .min(putApiPedidosPedidoIdDivisionBodyCuentasItemItemsItemCantidadMinOne)
-                      .max(putApiPedidosPedidoIdDivisionBodyCuentasItemItemsItemCantidadMaxOne),
-                    zod
-                      .stringFormat(
-                        'int32',
-                        putApiPedidosPedidoIdDivisionBodyCuentasItemItemsItemCantidadRegExpTwo,
-                      )
-                      .min(putApiPedidosPedidoIdDivisionBodyCuentasItemItemsItemCantidadMinTwo)
-                      .max(putApiPedidosPedidoIdDivisionBodyCuentasItemItemsItemCantidadMaxTwo),
-                  ])
+                  .int()
+                  .min(putApiPedidosPedidoIdDivisionBodyCuentasItemItemsItemCantidadMin)
+                  .max(putApiPedidosPedidoIdDivisionBodyCuentasItemItemsItemCantidadMax)
                   .optional(),
               }),
             )
@@ -234,111 +133,45 @@ export const PutApiPedidosPedidoIdDivisionBody = zod
       .nullish(),
   })
   .describe(
-    'CU-28. La forma depende del modo (400 si no encaja): PartesIguales lleva "partes"; Montos, cuentas con monto;\r\nPorItems, cuentas con ítems; Unica, nada más. Que los montos sumen el total o que los platos se repartan completos\r\nson reglas de negocio (RN-40, RN-41: 422).',
+    'CU-28. La forma depende del modo (400 si no encaja): PartesIguales lleva "partes"; Montos, cuentas con monto;\nPorItems, cuentas con ítems; Unica, nada más. Que los montos sumen el total o que los platos se repartan completos\nson reglas de negocio (RN-40, RN-41: 422).',
   );
-
-export const putApiPedidosPedidoIdDivisionResponseTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const putApiPedidosPedidoIdDivisionResponsePagadoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const putApiPedidosPedidoIdDivisionResponseSaldoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const putApiPedidosPedidoIdDivisionResponseCuentasItemNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const putApiPedidosPedidoIdDivisionResponseCuentasItemMontoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const putApiPedidosPedidoIdDivisionResponseCuentasItemPagadoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const putApiPedidosPedidoIdDivisionResponseCuentasItemSaldoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const putApiPedidosPedidoIdDivisionResponseCuentasItemItemsItemCantidadRegExpTwo =
-  new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const putApiPedidosPedidoIdDivisionResponseCuentasItemPagosItemMontoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
 
 export const PutApiPedidosPedidoIdDivisionResponse = zod
   .object({
     pedidoId: zod.uuid(),
     estado: zod
-      .int()
+      .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
       .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
-    modo: zod.int().describe('Cómo se repartirá la cuenta al cobrar (lo usa Caja).'),
-    total: zod.union([
-      zod.number(),
-      zod.stringFormat('double', putApiPedidosPedidoIdDivisionResponseTotalRegExpTwo),
-    ]),
-    pagado: zod.union([
-      zod.number(),
-      zod.stringFormat('double', putApiPedidosPedidoIdDivisionResponsePagadoRegExpTwo),
-    ]),
-    saldo: zod.union([
-      zod.number(),
-      zod.stringFormat('double', putApiPedidosPedidoIdDivisionResponseSaldoRegExpTwo),
-    ]),
+    modo: zod
+      .enum(['Unica', 'PorItems', 'PartesIguales', 'Montos'])
+      .describe('Cómo se repartirá la cuenta al cobrar (lo usa Caja).'),
+    total: zod.number(),
+    pagado: zod.number(),
+    saldo: zod.number(),
     cuentas: zod.array(
       zod.object({
-        numero: zod.union([
-          zod.int(),
-          zod.stringFormat(
-            'int16',
-            putApiPedidosPedidoIdDivisionResponseCuentasItemNumeroRegExpTwo,
-          ),
-        ]),
+        numero: zod.int(),
         etiqueta: zod.string().nullable(),
-        monto: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            putApiPedidosPedidoIdDivisionResponseCuentasItemMontoRegExpTwo,
-          ),
-        ]),
-        pagado: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            putApiPedidosPedidoIdDivisionResponseCuentasItemPagadoRegExpTwo,
-          ),
-        ]),
-        saldo: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            putApiPedidosPedidoIdDivisionResponseCuentasItemSaldoRegExpTwo,
-          ),
-        ]),
-        estado: zod.int().describe('RN-83: Pagada cuando sus pagos suman su monto.'),
+        monto: zod.number(),
+        pagado: zod.number(),
+        saldo: zod.number(),
+        estado: zod
+          .enum(['Pendiente', 'Pagada'])
+          .describe('RN-83: Pagada cuando sus pagos suman su monto.'),
         items: zod.array(
           zod.object({
             detalleId: zod.uuid(),
             producto: zod.string(),
-            cantidad: zod.union([
-              zod.int(),
-              zod.stringFormat(
-                'int32',
-                putApiPedidosPedidoIdDivisionResponseCuentasItemItemsItemCantidadRegExpTwo,
-              ),
-            ]),
+            cantidad: zod.int(),
           }),
         ),
         pagos: zod.array(
           zod.object({
             id: zod.uuid(),
-            metodo: zod.int().describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
-            monto: zod.union([
-              zod.number(),
-              zod.stringFormat(
-                'double',
-                putApiPedidosPedidoIdDivisionResponseCuentasItemPagosItemMontoRegExpTwo,
-              ),
-            ]),
+            metodo: zod
+              .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+              .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+            monto: zod.number(),
             referencia: zod.string().nullable(),
             turnoCajaId: zod.uuid(),
             creadoEn: zod.iso.datetime({ offset: true }),
@@ -348,7 +181,7 @@ export const PutApiPedidosPedidoIdDivisionResponse = zod
     ),
   })
   .describe(
-    'CU-47: cómo va el cobro de un pedido. Sin dividir no hay cuentas y Saldo = Total. Total sigue RN-31;\r\ncon cuentas, sus montos suman exactamente el total (RN-40).',
+    'CU-47: cómo va el cobro de un pedido. Sin dividir no hay cuentas y Saldo = Total. Total sigue RN-31;\ncon cuentas, sus montos suman exactamente el total (RN-40).',
   );
 
 /**
@@ -358,107 +191,42 @@ export const DeleteApiPedidosPedidoIdDivisionParams = zod.object({
   pedidoId: zod.uuid(),
 });
 
-export const deleteApiPedidosPedidoIdDivisionResponseTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const deleteApiPedidosPedidoIdDivisionResponsePagadoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const deleteApiPedidosPedidoIdDivisionResponseSaldoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const deleteApiPedidosPedidoIdDivisionResponseCuentasItemNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const deleteApiPedidosPedidoIdDivisionResponseCuentasItemMontoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const deleteApiPedidosPedidoIdDivisionResponseCuentasItemPagadoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const deleteApiPedidosPedidoIdDivisionResponseCuentasItemSaldoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const deleteApiPedidosPedidoIdDivisionResponseCuentasItemItemsItemCantidadRegExpTwo =
-  new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const deleteApiPedidosPedidoIdDivisionResponseCuentasItemPagosItemMontoRegExpTwo =
-  new RegExp('^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$');
-
 export const DeleteApiPedidosPedidoIdDivisionResponse = zod
   .object({
     pedidoId: zod.uuid(),
     estado: zod
-      .int()
+      .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
       .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
-    modo: zod.int().describe('Cómo se repartirá la cuenta al cobrar (lo usa Caja).'),
-    total: zod.union([
-      zod.number(),
-      zod.stringFormat('double', deleteApiPedidosPedidoIdDivisionResponseTotalRegExpTwo),
-    ]),
-    pagado: zod.union([
-      zod.number(),
-      zod.stringFormat('double', deleteApiPedidosPedidoIdDivisionResponsePagadoRegExpTwo),
-    ]),
-    saldo: zod.union([
-      zod.number(),
-      zod.stringFormat('double', deleteApiPedidosPedidoIdDivisionResponseSaldoRegExpTwo),
-    ]),
+    modo: zod
+      .enum(['Unica', 'PorItems', 'PartesIguales', 'Montos'])
+      .describe('Cómo se repartirá la cuenta al cobrar (lo usa Caja).'),
+    total: zod.number(),
+    pagado: zod.number(),
+    saldo: zod.number(),
     cuentas: zod.array(
       zod.object({
-        numero: zod.union([
-          zod.int(),
-          zod.stringFormat(
-            'int16',
-            deleteApiPedidosPedidoIdDivisionResponseCuentasItemNumeroRegExpTwo,
-          ),
-        ]),
+        numero: zod.int(),
         etiqueta: zod.string().nullable(),
-        monto: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            deleteApiPedidosPedidoIdDivisionResponseCuentasItemMontoRegExpTwo,
-          ),
-        ]),
-        pagado: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            deleteApiPedidosPedidoIdDivisionResponseCuentasItemPagadoRegExpTwo,
-          ),
-        ]),
-        saldo: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            deleteApiPedidosPedidoIdDivisionResponseCuentasItemSaldoRegExpTwo,
-          ),
-        ]),
-        estado: zod.int().describe('RN-83: Pagada cuando sus pagos suman su monto.'),
+        monto: zod.number(),
+        pagado: zod.number(),
+        saldo: zod.number(),
+        estado: zod
+          .enum(['Pendiente', 'Pagada'])
+          .describe('RN-83: Pagada cuando sus pagos suman su monto.'),
         items: zod.array(
           zod.object({
             detalleId: zod.uuid(),
             producto: zod.string(),
-            cantidad: zod.union([
-              zod.int(),
-              zod.stringFormat(
-                'int32',
-                deleteApiPedidosPedidoIdDivisionResponseCuentasItemItemsItemCantidadRegExpTwo,
-              ),
-            ]),
+            cantidad: zod.int(),
           }),
         ),
         pagos: zod.array(
           zod.object({
             id: zod.uuid(),
-            metodo: zod.int().describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
-            monto: zod.union([
-              zod.number(),
-              zod.stringFormat(
-                'double',
-                deleteApiPedidosPedidoIdDivisionResponseCuentasItemPagosItemMontoRegExpTwo,
-              ),
-            ]),
+            metodo: zod
+              .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+              .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+            monto: zod.number(),
             referencia: zod.string().nullable(),
             turnoCajaId: zod.uuid(),
             creadoEn: zod.iso.datetime({ offset: true }),
@@ -468,7 +236,7 @@ export const DeleteApiPedidosPedidoIdDivisionResponse = zod
     ),
   })
   .describe(
-    'CU-47: cómo va el cobro de un pedido. Sin dividir no hay cuentas y Saldo = Total. Total sigue RN-31;\r\ncon cuentas, sus montos suman exactamente el total (RN-40).',
+    'CU-47: cómo va el cobro de un pedido. Sin dividir no hay cuentas y Saldo = Total. Total sigue RN-31;\ncon cuentas, sus montos suman exactamente el total (RN-40).',
   );
 
 /**
@@ -480,23 +248,11 @@ export const PostApiPedidosPedidoIdPagosParams = zod.object({
   pedidoId: zod.uuid(),
 });
 
-export const postApiPedidosPedidoIdPagosBodyCuentaMinOne = 1;
-export const postApiPedidosPedidoIdPagosBodyCuentaMaxOne = 20;
+export const postApiPedidosPedidoIdPagosBodyCuentaMin = 1;
+export const postApiPedidosPedidoIdPagosBodyCuentaMax = 20;
 
-export const postApiPedidosPedidoIdPagosBodyCuentaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const postApiPedidosPedidoIdPagosBodyCuentaMinTwo = 1;
-export const postApiPedidosPedidoIdPagosBodyCuentaMaxTwo = 20;
-
-export const postApiPedidosPedidoIdPagosBodyMontoMinOne = 0.01;
-export const postApiPedidosPedidoIdPagosBodyMontoMaxOne = 99999999.99;
-
-export const postApiPedidosPedidoIdPagosBodyMontoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
-export const postApiPedidosPedidoIdPagosBodyMontoMinTwo = 0.01;
-export const postApiPedidosPedidoIdPagosBodyMontoMaxTwo = 99999999.99;
+export const postApiPedidosPedidoIdPagosBodyMontoMin = 0.01;
+export const postApiPedidosPedidoIdPagosBodyMontoMax = 99999999.99;
 
 export const postApiPedidosPedidoIdPagosBodyReferenciaMin = 0;
 export const postApiPedidosPedidoIdPagosBodyReferenciaMax = 100;
@@ -504,32 +260,20 @@ export const postApiPedidosPedidoIdPagosBodyReferenciaMax = 100;
 export const PostApiPedidosPedidoIdPagosBody = zod
   .object({
     cuenta: zod
-      .union([
-        zod
-          .int()
-          .min(postApiPedidosPedidoIdPagosBodyCuentaMinOne)
-          .max(postApiPedidosPedidoIdPagosBodyCuentaMaxOne),
-        zod
-          .stringFormat('int16', postApiPedidosPedidoIdPagosBodyCuentaRegExpTwo)
-          .min(postApiPedidosPedidoIdPagosBodyCuentaMinTwo)
-          .max(postApiPedidosPedidoIdPagosBodyCuentaMaxTwo),
-      ])
+      .int()
+      .min(postApiPedidosPedidoIdPagosBodyCuentaMin)
+      .max(postApiPedidosPedidoIdPagosBodyCuentaMax)
       .nullish(),
     metodo: zod.union([
       zod.null(),
-      zod.int().describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+      zod
+        .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+        .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
     ]),
     monto: zod
-      .union([
-        zod
-          .number()
-          .min(postApiPedidosPedidoIdPagosBodyMontoMinOne)
-          .max(postApiPedidosPedidoIdPagosBodyMontoMaxOne),
-        zod
-          .stringFormat('double', postApiPedidosPedidoIdPagosBodyMontoRegExpTwo)
-          .min(postApiPedidosPedidoIdPagosBodyMontoMinTwo)
-          .max(postApiPedidosPedidoIdPagosBodyMontoMaxTwo),
-      ])
+      .number()
+      .min(postApiPedidosPedidoIdPagosBodyMontoMin)
+      .max(postApiPedidosPedidoIdPagosBodyMontoMax)
       .nullable(),
     referencia: zod
       .string()
@@ -538,100 +282,45 @@ export const PostApiPedidosPedidoIdPagosBody = zod
       .nullish(),
   })
   .describe(
-    'CU-32. Cuenta: su número; se puede omitir si el pedido tiene una sola o aún no está dividido (RN-39).\r\nEl vuelto del efectivo no viaja ni se guarda: lo calcula el frontend (RN-82).',
+    'CU-32. Cuenta: su número; se puede omitir si el pedido tiene una sola o aún no está dividido (RN-39).\nEl vuelto del efectivo no viaja ni se guarda: lo calcula el frontend (RN-82).',
   );
-
-export const postApiPedidosPedidoIdPagosResponseTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiPedidosPedidoIdPagosResponsePagadoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiPedidosPedidoIdPagosResponseSaldoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiPedidosPedidoIdPagosResponseCuentasItemNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiPedidosPedidoIdPagosResponseCuentasItemMontoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiPedidosPedidoIdPagosResponseCuentasItemPagadoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiPedidosPedidoIdPagosResponseCuentasItemSaldoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiPedidosPedidoIdPagosResponseCuentasItemItemsItemCantidadRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiPedidosPedidoIdPagosResponseCuentasItemPagosItemMontoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
 
 export const PostApiPedidosPedidoIdPagosResponse = zod
   .object({
     pedidoId: zod.uuid(),
     estado: zod
-      .int()
+      .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
       .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
-    modo: zod.int().describe('Cómo se repartirá la cuenta al cobrar (lo usa Caja).'),
-    total: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiPedidosPedidoIdPagosResponseTotalRegExpTwo),
-    ]),
-    pagado: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiPedidosPedidoIdPagosResponsePagadoRegExpTwo),
-    ]),
-    saldo: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiPedidosPedidoIdPagosResponseSaldoRegExpTwo),
-    ]),
+    modo: zod
+      .enum(['Unica', 'PorItems', 'PartesIguales', 'Montos'])
+      .describe('Cómo se repartirá la cuenta al cobrar (lo usa Caja).'),
+    total: zod.number(),
+    pagado: zod.number(),
+    saldo: zod.number(),
     cuentas: zod.array(
       zod.object({
-        numero: zod.union([
-          zod.int(),
-          zod.stringFormat('int16', postApiPedidosPedidoIdPagosResponseCuentasItemNumeroRegExpTwo),
-        ]),
+        numero: zod.int(),
         etiqueta: zod.string().nullable(),
-        monto: zod.union([
-          zod.number(),
-          zod.stringFormat('double', postApiPedidosPedidoIdPagosResponseCuentasItemMontoRegExpTwo),
-        ]),
-        pagado: zod.union([
-          zod.number(),
-          zod.stringFormat('double', postApiPedidosPedidoIdPagosResponseCuentasItemPagadoRegExpTwo),
-        ]),
-        saldo: zod.union([
-          zod.number(),
-          zod.stringFormat('double', postApiPedidosPedidoIdPagosResponseCuentasItemSaldoRegExpTwo),
-        ]),
-        estado: zod.int().describe('RN-83: Pagada cuando sus pagos suman su monto.'),
+        monto: zod.number(),
+        pagado: zod.number(),
+        saldo: zod.number(),
+        estado: zod
+          .enum(['Pendiente', 'Pagada'])
+          .describe('RN-83: Pagada cuando sus pagos suman su monto.'),
         items: zod.array(
           zod.object({
             detalleId: zod.uuid(),
             producto: zod.string(),
-            cantidad: zod.union([
-              zod.int(),
-              zod.stringFormat(
-                'int32',
-                postApiPedidosPedidoIdPagosResponseCuentasItemItemsItemCantidadRegExpTwo,
-              ),
-            ]),
+            cantidad: zod.int(),
           }),
         ),
         pagos: zod.array(
           zod.object({
             id: zod.uuid(),
-            metodo: zod.int().describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
-            monto: zod.union([
-              zod.number(),
-              zod.stringFormat(
-                'double',
-                postApiPedidosPedidoIdPagosResponseCuentasItemPagosItemMontoRegExpTwo,
-              ),
-            ]),
+            metodo: zod
+              .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+              .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+            monto: zod.number(),
             referencia: zod.string().nullable(),
             turnoCajaId: zod.uuid(),
             creadoEn: zod.iso.datetime({ offset: true }),
@@ -641,5 +330,5 @@ export const PostApiPedidosPedidoIdPagosResponse = zod
     ),
   })
   .describe(
-    'CU-47: cómo va el cobro de un pedido. Sin dividir no hay cuentas y Saldo = Total. Total sigue RN-31;\r\ncon cuentas, sus montos suman exactamente el total (RN-40).',
+    'CU-47: cómo va el cobro de un pedido. Sin dividir no hay cuentas y Saldo = Total. Total sigue RN-31;\ncon cuentas, sus montos suman exactamente el total (RN-40).',
   );

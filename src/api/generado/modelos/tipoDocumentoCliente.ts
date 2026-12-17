@@ -5,4 +5,11 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type TipoDocumentoCliente = number;
+export type TipoDocumentoCliente = (typeof TipoDocumentoCliente)[keyof typeof TipoDocumentoCliente];
+
+export const TipoDocumentoCliente = {
+  Ninguno: 'Ninguno',
+  DNI: 'DNI',
+  RUC: 'RUC',
+  CE: 'CE',
+} as const;

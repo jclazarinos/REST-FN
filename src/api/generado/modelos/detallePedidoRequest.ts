@@ -14,9 +14,8 @@ export interface DetallePedidoRequest {
   /**
    * @minimum 1
    * @maximum 99
-   * @pattern ^-?(?:0|[1-9]\d*)$
    */
-  cantidad?: number | string;
+  cantidad?: number;
   /**
    * @minLength 0
    * @maxLength 200

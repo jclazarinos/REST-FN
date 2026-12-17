@@ -17,7 +17,6 @@ export interface CrearSerieRequest {
   /**
    * @minimum 0
    * @maximum 2147483647
-   * @pattern ^-?(?:0|[1-9]\d*)$
    */
-  ultimoCorrelativo?: number | string;
+  ultimoCorrelativo?: number;
 }

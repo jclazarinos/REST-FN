@@ -8,8 +8,6 @@ import type { MetodoPago } from './metodoPago';
 
 export interface VentaPorMetodoDto {
   metodo: MetodoPago;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  pagos: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  total: number | string;
+  pagos: number;
+  total: number;
 }

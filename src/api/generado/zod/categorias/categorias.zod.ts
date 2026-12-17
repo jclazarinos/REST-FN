@@ -9,21 +9,11 @@ import * as zod from 'zod';
 export const getApiCategoriasQueryBuscarMin = 0;
 export const getApiCategoriasQueryBuscarMax = 80;
 
-export const getApiCategoriasQueryPaginaMinOne = 1;
-export const getApiCategoriasQueryPaginaMaxOne = 2147483647;
+export const getApiCategoriasQueryPaginaMin = 1;
+export const getApiCategoriasQueryPaginaMax = 2147483647;
 
-export const getApiCategoriasQueryPaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiCategoriasQueryPaginaMinTwo = 1;
-export const getApiCategoriasQueryPaginaMaxTwo = 2147483647;
-
-export const getApiCategoriasQueryTamanoMinOne = 1;
-export const getApiCategoriasQueryTamanoMaxOne = 100;
-
-export const getApiCategoriasQueryTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiCategoriasQueryTamanoMinTwo = 1;
-export const getApiCategoriasQueryTamanoMaxTwo = 100;
+export const getApiCategoriasQueryTamanoMin = 1;
+export const getApiCategoriasQueryTamanoMax = 100;
 
 export const GetApiCategoriasQueryParams = zod.object({
   Buscar: zod
@@ -33,30 +23,16 @@ export const GetApiCategoriasQueryParams = zod.object({
     .optional(),
   SoloActivas: zod.boolean().optional(),
   Pagina: zod
-    .union([
-      zod.int().min(getApiCategoriasQueryPaginaMinOne).max(getApiCategoriasQueryPaginaMaxOne),
-      zod
-        .stringFormat('int32', getApiCategoriasQueryPaginaRegExpTwo)
-        .min(getApiCategoriasQueryPaginaMinTwo)
-        .max(getApiCategoriasQueryPaginaMaxTwo),
-    ])
+    .int()
+    .min(getApiCategoriasQueryPaginaMin)
+    .max(getApiCategoriasQueryPaginaMax)
     .optional(),
   Tamano: zod
-    .union([
-      zod.int().min(getApiCategoriasQueryTamanoMinOne).max(getApiCategoriasQueryTamanoMaxOne),
-      zod
-        .stringFormat('int32', getApiCategoriasQueryTamanoRegExpTwo)
-        .min(getApiCategoriasQueryTamanoMinTwo)
-        .max(getApiCategoriasQueryTamanoMaxTwo),
-    ])
+    .int()
+    .min(getApiCategoriasQueryTamanoMin)
+    .max(getApiCategoriasQueryTamanoMax)
     .optional(),
 });
-
-export const getApiCategoriasResponseItemsItemOrdenRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiCategoriasResponsePaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiCategoriasResponseTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiCategoriasResponseTotalRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiCategoriasResponseTotalPaginasRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const GetApiCategoriasResponse = zod
   .object({
@@ -66,31 +42,17 @@ export const GetApiCategoriasResponse = zod
           id: zod.uuid(),
           nombre: zod.string(),
           descripcion: zod.string().nullable(),
-          orden: zod.union([
-            zod.int(),
-            zod.stringFormat('int32', getApiCategoriasResponseItemsItemOrdenRegExpTwo),
-          ]),
+          orden: zod.int(),
           activa: zod.boolean(),
           creadoEn: zod.iso.datetime({ offset: true }),
           actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
         })
         .describe('Lo que la API devuelve. Nunca exponer entidades directamente.'),
     ),
-    pagina: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiCategoriasResponsePaginaRegExpTwo),
-    ]),
-    tamano: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiCategoriasResponseTamanoRegExpTwo),
-    ]),
-    total: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiCategoriasResponseTotalRegExpTwo),
-    ]),
-    totalPaginas: zod
-      .union([zod.int(), zod.stringFormat('int32', getApiCategoriasResponseTotalPaginasRegExpTwo)])
-      .optional(),
+    pagina: zod.int(),
+    tamano: zod.int(),
+    total: zod.int(),
+    totalPaginas: zod.int().optional(),
   })
   .describe('Respuesta estándar de todos los listados paginados.');
 
@@ -100,13 +62,8 @@ export const postApiCategoriasBodyNombreMax = 80;
 export const postApiCategoriasBodyDescripcionMin = 0;
 export const postApiCategoriasBodyDescripcionMax = 300;
 
-export const postApiCategoriasBodyOrdenMinOne = 0;
-export const postApiCategoriasBodyOrdenMaxOne = 1000;
-
-export const postApiCategoriasBodyOrdenRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const postApiCategoriasBodyOrdenMinTwo = 0;
-export const postApiCategoriasBodyOrdenMaxTwo = 1000;
+export const postApiCategoriasBodyOrdenMin = 0;
+export const postApiCategoriasBodyOrdenMax = 1000;
 
 export const PostApiCategoriasBody = zod.object({
   nombre: zod.string().min(postApiCategoriasBodyNombreMin).max(postApiCategoriasBodyNombreMax),
@@ -115,28 +72,15 @@ export const PostApiCategoriasBody = zod.object({
     .min(postApiCategoriasBodyDescripcionMin)
     .max(postApiCategoriasBodyDescripcionMax)
     .nullish(),
-  orden: zod
-    .union([
-      zod.int().min(postApiCategoriasBodyOrdenMinOne).max(postApiCategoriasBodyOrdenMaxOne),
-      zod
-        .stringFormat('int32', postApiCategoriasBodyOrdenRegExpTwo)
-        .min(postApiCategoriasBodyOrdenMinTwo)
-        .max(postApiCategoriasBodyOrdenMaxTwo),
-    ])
-    .optional(),
+  orden: zod.int().min(postApiCategoriasBodyOrdenMin).max(postApiCategoriasBodyOrdenMax).optional(),
 });
-
-export const postApiCategoriasResponseOrdenRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const PostApiCategoriasResponse = zod
   .object({
     id: zod.uuid(),
     nombre: zod.string(),
     descripcion: zod.string().nullable(),
-    orden: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', postApiCategoriasResponseOrdenRegExpTwo),
-    ]),
+    orden: zod.int(),
     activa: zod.boolean(),
     creadoEn: zod.iso.datetime({ offset: true }),
     actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
@@ -147,17 +91,12 @@ export const ObtenerCategoriaParams = zod.object({
   id: zod.uuid(),
 });
 
-export const obtenerCategoriaResponseOrdenRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
 export const ObtenerCategoriaResponse = zod
   .object({
     id: zod.uuid(),
     nombre: zod.string(),
     descripcion: zod.string().nullable(),
-    orden: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', obtenerCategoriaResponseOrdenRegExpTwo),
-    ]),
+    orden: zod.int(),
     activa: zod.boolean(),
     creadoEn: zod.iso.datetime({ offset: true }),
     actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
@@ -174,13 +113,8 @@ export const putApiCategoriasIdBodyNombreMax = 80;
 export const putApiCategoriasIdBodyDescripcionMin = 0;
 export const putApiCategoriasIdBodyDescripcionMax = 300;
 
-export const putApiCategoriasIdBodyOrdenMinOne = 0;
-export const putApiCategoriasIdBodyOrdenMaxOne = 1000;
-
-export const putApiCategoriasIdBodyOrdenRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const putApiCategoriasIdBodyOrdenMinTwo = 0;
-export const putApiCategoriasIdBodyOrdenMaxTwo = 1000;
+export const putApiCategoriasIdBodyOrdenMin = 0;
+export const putApiCategoriasIdBodyOrdenMax = 1000;
 
 export const PutApiCategoriasIdBody = zod.object({
   nombre: zod.string().min(putApiCategoriasIdBodyNombreMin).max(putApiCategoriasIdBodyNombreMax),
@@ -190,28 +124,19 @@ export const PutApiCategoriasIdBody = zod.object({
     .max(putApiCategoriasIdBodyDescripcionMax)
     .nullish(),
   orden: zod
-    .union([
-      zod.int().min(putApiCategoriasIdBodyOrdenMinOne).max(putApiCategoriasIdBodyOrdenMaxOne),
-      zod
-        .stringFormat('int32', putApiCategoriasIdBodyOrdenRegExpTwo)
-        .min(putApiCategoriasIdBodyOrdenMinTwo)
-        .max(putApiCategoriasIdBodyOrdenMaxTwo),
-    ])
+    .int()
+    .min(putApiCategoriasIdBodyOrdenMin)
+    .max(putApiCategoriasIdBodyOrdenMax)
     .optional(),
   activa: zod.boolean().optional(),
 });
-
-export const putApiCategoriasIdResponseOrdenRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const PutApiCategoriasIdResponse = zod
   .object({
     id: zod.uuid(),
     nombre: zod.string(),
     descripcion: zod.string().nullable(),
-    orden: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', putApiCategoriasIdResponseOrdenRegExpTwo),
-    ]),
+    orden: zod.int(),
     activa: zod.boolean(),
     creadoEn: zod.iso.datetime({ offset: true }),
     actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),

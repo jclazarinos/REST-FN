@@ -8,4 +8,11 @@
 /**
  * Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.
  */
-export type EstadoPedido = number;
+export type EstadoPedido = (typeof EstadoPedido)[keyof typeof EstadoPedido];
+
+export const EstadoPedido = {
+  Abierto: 'Abierto',
+  PorCobrar: 'PorCobrar',
+  Pagado: 'Pagado',
+  Cancelado: 'Cancelado',
+} as const;

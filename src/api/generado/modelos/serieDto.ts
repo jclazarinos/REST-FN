@@ -10,6 +10,5 @@ export interface SerieDto {
   id: string;
   tipo: TipoComprobante;
   serie: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  ultimoCorrelativo: number | string;
+  ultimoCorrelativo: number;
 }

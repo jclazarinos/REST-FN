@@ -11,12 +11,8 @@ import type { PromocionDto } from './promocionDto';
  */
 export interface ResultadoPaginadoOfPromocionDto {
   items: PromocionDto[];
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  pagina: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  tamano: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  total: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  totalPaginas?: number | string;
+  pagina: number;
+  tamano: number;
+  total: number;
+  totalPaginas?: number;
 }

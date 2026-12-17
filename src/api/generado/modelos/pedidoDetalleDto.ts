@@ -10,12 +10,9 @@ export interface PedidoDetalleDto {
   id: string;
   productoId: string;
   producto: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  cantidad: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  precioUnitario: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  importe: number | string;
+  cantidad: number;
+  precioUnitario: number;
+  importe: number;
   /** @nullable */
   nota: string | null;
   estadoCocina: EstadoCocina;

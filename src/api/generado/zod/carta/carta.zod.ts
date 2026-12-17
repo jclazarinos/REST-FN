@@ -6,11 +6,6 @@
  */
 import * as zod from 'zod';
 
-export const getApiCartaResponseCategoriasItemOrdenRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiCartaResponseCategoriasItemProductosItemPrecioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
 export const GetApiCartaResponse = zod
   .object({
     localId: zod.uuid(),
@@ -19,23 +14,14 @@ export const GetApiCartaResponse = zod
       zod.object({
         id: zod.uuid(),
         nombre: zod.string(),
-        orden: zod.union([
-          zod.int(),
-          zod.stringFormat('int32', getApiCartaResponseCategoriasItemOrdenRegExpTwo),
-        ]),
+        orden: zod.int(),
         productos: zod.array(
           zod
             .object({
               productoId: zod.uuid(),
               nombre: zod.string(),
               descripcion: zod.string().nullable(),
-              precio: zod.union([
-                zod.number(),
-                zod.stringFormat(
-                  'double',
-                  getApiCartaResponseCategoriasItemProductosItemPrecioRegExpTwo,
-                ),
-              ]),
+              precio: zod.number(),
               agotado: zod.boolean(),
               requiereCocina: zod.boolean(),
             })
@@ -60,22 +46,15 @@ export const PatchApiCartaProductoIdDisponibilidadBody = zod
     agotado: zod.boolean().nullable(),
   })
   .describe(
-    '"Agotado hoy" en la sede de la sesión (CU-13). Es bool? + [Required] a propósito: con bool, un cuerpo vacío\r\nllegaría como false y repondría el plato sin que nadie lo pidiera.',
+    '"Agotado hoy" en la sede de la sesión (CU-13). Es bool? + [Required] a propósito: con bool, un cuerpo vacío\nllegaría como false y repondría el plato sin que nadie lo pidiera.',
   );
-
-export const patchApiCartaProductoIdDisponibilidadResponsePrecioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
 
 export const PatchApiCartaProductoIdDisponibilidadResponse = zod
   .object({
     productoId: zod.uuid(),
     nombre: zod.string(),
     descripcion: zod.string().nullable(),
-    precio: zod.union([
-      zod.number(),
-      zod.stringFormat('double', patchApiCartaProductoIdDisponibilidadResponsePrecioRegExpTwo),
-    ]),
+    precio: zod.number(),
     agotado: zod.boolean(),
     requiereCocina: zod.boolean(),
   })

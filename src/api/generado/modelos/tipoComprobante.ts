@@ -8,4 +8,10 @@
 /**
  * NotaVenta es interna (no va a SUNAT, RN-49); Boleta y Factura son electrónicas.
  */
-export type TipoComprobante = number;
+export type TipoComprobante = (typeof TipoComprobante)[keyof typeof TipoComprobante];
+
+export const TipoComprobante = {
+  NotaVenta: 'NotaVenta',
+  Boleta: 'Boleta',
+  Factura: 'Factura',
+} as const;

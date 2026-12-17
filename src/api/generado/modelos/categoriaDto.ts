@@ -13,8 +13,7 @@ export interface CategoriaDto {
   nombre: string;
   /** @nullable */
   descripcion: string | null;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  orden: number | string;
+  orden: number;
   activa: boolean;
   creadoEn: string;
   /** @nullable */

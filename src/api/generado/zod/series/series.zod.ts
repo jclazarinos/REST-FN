@@ -10,20 +10,13 @@ export const GetApiLocalesLocalIdSeriesParams = zod.object({
   localId: zod.uuid(),
 });
 
-export const getApiLocalesLocalIdSeriesResponseUltimoCorrelativoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-
 export const GetApiLocalesLocalIdSeriesResponseItem = zod.object({
   id: zod.uuid(),
   tipo: zod
-    .int()
+    .enum(['NotaVenta', 'Boleta', 'Factura'])
     .describe('NotaVenta es interna (no va a SUNAT, RN-49); Boleta y Factura son electrónicas.'),
   serie: zod.string(),
-  ultimoCorrelativo: zod.union([
-    zod.int(),
-    zod.stringFormat('int32', getApiLocalesLocalIdSeriesResponseUltimoCorrelativoRegExpTwo),
-  ]),
+  ultimoCorrelativo: zod.int(),
 });
 export const GetApiLocalesLocalIdSeriesResponse = zod.array(GetApiLocalesLocalIdSeriesResponseItem);
 
@@ -35,56 +28,35 @@ export const PostApiLocalesLocalIdSeriesParams = zod.object({
 });
 
 export const postApiLocalesLocalIdSeriesBodySerieRegExp = new RegExp('^[A-Za-z0-9]{4}$');
-export const postApiLocalesLocalIdSeriesBodyUltimoCorrelativoMinOne = 0;
-export const postApiLocalesLocalIdSeriesBodyUltimoCorrelativoMaxOne = 2147483647;
-
-export const postApiLocalesLocalIdSeriesBodyUltimoCorrelativoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-
-export const postApiLocalesLocalIdSeriesBodyUltimoCorrelativoMinTwo = 0;
-export const postApiLocalesLocalIdSeriesBodyUltimoCorrelativoMaxTwo = 2147483647;
+export const postApiLocalesLocalIdSeriesBodyUltimoCorrelativoMin = 0;
+export const postApiLocalesLocalIdSeriesBodyUltimoCorrelativoMax = 2147483647;
 
 export const PostApiLocalesLocalIdSeriesBody = zod
   .object({
     tipo: zod.union([
       zod.null(),
       zod
-        .int()
+        .enum(['NotaVenta', 'Boleta', 'Factura'])
         .describe(
           'NotaVenta es interna (no va a SUNAT, RN-49); Boleta y Factura son electrónicas.',
         ),
     ]),
     serie: zod.string().regex(postApiLocalesLocalIdSeriesBodySerieRegExp),
     ultimoCorrelativo: zod
-      .union([
-        zod
-          .int()
-          .min(postApiLocalesLocalIdSeriesBodyUltimoCorrelativoMinOne)
-          .max(postApiLocalesLocalIdSeriesBodyUltimoCorrelativoMaxOne),
-        zod
-          .stringFormat('int32', postApiLocalesLocalIdSeriesBodyUltimoCorrelativoRegExpTwo)
-          .min(postApiLocalesLocalIdSeriesBodyUltimoCorrelativoMinTwo)
-          .max(postApiLocalesLocalIdSeriesBodyUltimoCorrelativoMaxTwo),
-      ])
+      .int()
+      .min(postApiLocalesLocalIdSeriesBodyUltimoCorrelativoMin)
+      .max(postApiLocalesLocalIdSeriesBodyUltimoCorrelativoMax)
       .optional(),
   })
   .describe(
-    'CU-48 y RN-89. El formato y el prefijo (B para Boleta, F para Factura) son de forma: 400. Que la serie o el tipo ya\r\nexistan es un conflicto: 409. UltimoCorrelativo: para continuar la numeración de otro sistema (0 por defecto).',
+    'CU-48 y RN-89. El formato y el prefijo (B para Boleta, F para Factura) son de forma: 400. Que la serie o el tipo ya\nexistan es un conflicto: 409. UltimoCorrelativo: para continuar la numeración de otro sistema (0 por defecto).',
   );
-
-export const postApiLocalesLocalIdSeriesResponseUltimoCorrelativoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
 
 export const PostApiLocalesLocalIdSeriesResponse = zod.object({
   id: zod.uuid(),
   tipo: zod
-    .int()
+    .enum(['NotaVenta', 'Boleta', 'Factura'])
     .describe('NotaVenta es interna (no va a SUNAT, RN-49); Boleta y Factura son electrónicas.'),
   serie: zod.string(),
-  ultimoCorrelativo: zod.union([
-    zod.int(),
-    zod.stringFormat('int32', postApiLocalesLocalIdSeriesResponseUltimoCorrelativoRegExpTwo),
-  ]),
+  ultimoCorrelativo: zod.int(),
 });

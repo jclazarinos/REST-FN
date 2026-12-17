@@ -18,17 +18,13 @@ export interface ReservaDto {
   clienteTelefono: string | null;
   /** @nullable */
   mesaId: string | null;
-  /**
-   * @nullable
-   * @pattern ^-?(?:0|[1-9]\d*)$
-   */
-  mesaNumero: number | string | null;
+  /** @nullable */
+  mesaNumero: number | null;
   fecha: string;
   hora: string;
   inicio: string;
   fin: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  personas: number | string;
+  personas: number;
   estado: EstadoReserva;
   /** @nullable */
   nota: string | null;

@@ -31,12 +31,12 @@ export const PostApiPedidosPedidoIdCuentasNumeroComprobantesBody = zod
     tipo: zod.union([
       zod.null(),
       zod
-        .int()
+        .enum(['NotaVenta', 'Boleta', 'Factura'])
         .describe(
           'NotaVenta es interna (no va a SUNAT, RN-49); Boleta y Factura son electrónicas.',
         ),
     ]),
-    clienteTipoDoc: zod.int().optional(),
+    clienteTipoDoc: zod.enum(['Ninguno', 'DNI', 'RUC', 'CE']).optional(),
     clienteNumDoc: zod
       .string()
       .min(postApiPedidosPedidoIdCuentasNumeroComprobantesBodyClienteNumDocMin)
@@ -54,92 +54,33 @@ export const PostApiPedidosPedidoIdCuentasNumeroComprobantesBody = zod
       .nullish(),
   })
   .describe(
-    'CU-33. El formato del documento es de forma (400): DNI 8 dígitos, RUC 11 con su dígito verificador (RN-92), CE hasta\r\n12 letras o dígitos; sin documento no se envía número. Con DNI o RUC y sin nombre, el servicio lo autocompleta (RN-93). Una Factura sin documento también es 400. Que una Factura tenga\r\nDNI, o una boleta de S/ 700 vaya sin documento, son reglas de negocio (RN-46, RN-88: 422).',
+    'CU-33. El formato del documento es de forma (400): DNI 8 dígitos, RUC 11 con su dígito verificador (RN-92), CE hasta\n12 letras o dígitos; sin documento no se envía número. Con DNI o RUC y sin nombre, el servicio lo autocompleta (RN-93). Una Factura sin documento también es 400. Que una Factura tenga\nDNI, o una boleta de S/ 700 vaya sin documento, son reglas de negocio (RN-46, RN-88: 422).',
   );
-
-export const postApiPedidosPedidoIdCuentasNumeroComprobantesResponseCorrelativoRegExpTwo =
-  new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const postApiPedidosPedidoIdCuentasNumeroComprobantesResponseCuentaNumeroRegExpTwo =
-  new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const postApiPedidosPedidoIdCuentasNumeroComprobantesResponseDescuentoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiPedidosPedidoIdCuentasNumeroComprobantesResponseOpGravadaRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiPedidosPedidoIdCuentasNumeroComprobantesResponseIgvRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiPedidosPedidoIdCuentasNumeroComprobantesResponseTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiPedidosPedidoIdCuentasNumeroComprobantesResponseLineasItemCantidadRegExpTwo =
-  new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const postApiPedidosPedidoIdCuentasNumeroComprobantesResponseLineasItemPrecioUnitarioRegExpTwo =
-  new RegExp('^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$');
-export const postApiPedidosPedidoIdCuentasNumeroComprobantesResponseLineasItemTotalRegExpTwo =
-  new RegExp('^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$');
-export const postApiPedidosPedidoIdCuentasNumeroComprobantesResponseEnviosItemIntentoRegExpTwo =
-  new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const PostApiPedidosPedidoIdCuentasNumeroComprobantesResponse = zod
   .object({
     id: zod.uuid(),
     tipo: zod
-      .int()
+      .enum(['NotaVenta', 'Boleta', 'Factura'])
       .describe('NotaVenta es interna (no va a SUNAT, RN-49); Boleta y Factura son electrónicas.'),
     serie: zod.string(),
-    correlativo: zod.union([
-      zod.int(),
-      zod.stringFormat(
-        'int32',
-        postApiPedidosPedidoIdCuentasNumeroComprobantesResponseCorrelativoRegExpTwo,
-      ),
-    ]),
+    correlativo: zod.int(),
     numero: zod.string(),
     pedidoId: zod.uuid(),
-    cuentaNumero: zod.union([
-      zod.int(),
-      zod.stringFormat(
-        'int16',
-        postApiPedidosPedidoIdCuentasNumeroComprobantesResponseCuentaNumeroRegExpTwo,
-      ),
-    ]),
-    clienteTipoDoc: zod.int(),
+    cuentaNumero: zod.int(),
+    clienteTipoDoc: zod.enum(['Ninguno', 'DNI', 'RUC', 'CE']),
     clienteNumDoc: zod.string().nullable(),
     clienteNombre: zod.string().nullable(),
     clienteDireccion: zod.string().nullable(),
-    descuento: zod.union([
-      zod.number(),
-      zod.stringFormat(
-        'double',
-        postApiPedidosPedidoIdCuentasNumeroComprobantesResponseDescuentoRegExpTwo,
-      ),
-    ]),
-    opGravada: zod.union([
-      zod.number(),
-      zod.stringFormat(
-        'double',
-        postApiPedidosPedidoIdCuentasNumeroComprobantesResponseOpGravadaRegExpTwo,
-      ),
-    ]),
-    igv: zod.union([
-      zod.number(),
-      zod.stringFormat(
-        'double',
-        postApiPedidosPedidoIdCuentasNumeroComprobantesResponseIgvRegExpTwo,
-      ),
-    ]),
-    total: zod.union([
-      zod.number(),
-      zod.stringFormat(
-        'double',
-        postApiPedidosPedidoIdCuentasNumeroComprobantesResponseTotalRegExpTwo,
-      ),
-    ]),
-    estado: zod.int().describe('RN-48: un comprobante solo pasa de Emitido a Anulado.'),
+    descuento: zod.number(),
+    opGravada: zod.number(),
+    igv: zod.number(),
+    total: zod.number(),
+    estado: zod
+      .enum(['Emitido', 'Anulado'])
+      .describe('RN-48: un comprobante solo pasa de Emitido a Anulado.'),
     motivoAnulacion: zod.string().nullable(),
-    estadoSunat: zod.union([zod.null(), zod.int()]),
+    estadoSunat: zod.union([zod.null(), zod.enum(['Pendiente', 'Aceptado', 'Rechazado'])]),
     entornoSunat: zod.string().nullable(),
     enlacePdf: zod.string().nullable(),
     hash: zod.string().nullable(),
@@ -147,41 +88,17 @@ export const PostApiPedidosPedidoIdCuentasNumeroComprobantesResponse = zod
     lineas: zod.array(
       zod.object({
         descripcion: zod.string(),
-        cantidad: zod.union([
-          zod.int(),
-          zod.stringFormat(
-            'int32',
-            postApiPedidosPedidoIdCuentasNumeroComprobantesResponseLineasItemCantidadRegExpTwo,
-          ),
-        ]),
-        precioUnitario: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            postApiPedidosPedidoIdCuentasNumeroComprobantesResponseLineasItemPrecioUnitarioRegExpTwo,
-          ),
-        ]),
-        total: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            postApiPedidosPedidoIdCuentasNumeroComprobantesResponseLineasItemTotalRegExpTwo,
-          ),
-        ]),
+        cantidad: zod.int(),
+        precioUnitario: zod.number(),
+        total: zod.number(),
       }),
     ),
     envios: zod.array(
       zod.object({
-        intento: zod.union([
-          zod.int(),
-          zod.stringFormat(
-            'int16',
-            postApiPedidosPedidoIdCuentasNumeroComprobantesResponseEnviosItemIntentoRegExpTwo,
-          ),
-        ]),
-        operacion: zod.int().describe('Qué se envió en un intento (RN-50).'),
+        intento: zod.int(),
+        operacion: zod.enum(['Emision', 'Baja']).describe('Qué se envió en un intento (RN-50).'),
         entorno: zod.string(),
-        resultado: zod.union([zod.null(), zod.int()]),
+        resultado: zod.union([zod.null(), zod.enum(['Pendiente', 'Aceptado', 'Rechazado'])]),
         codigo: zod.string().nullable(),
         mensaje: zod.string().nullable(),
         enviadoEn: zod.iso.datetime({ offset: true }),
@@ -196,55 +113,29 @@ export const PostApiPedidosPedidoIdCuentasNumeroComprobantesResponse = zod
  * @summary CU-49: comprobantes del local, del más reciente al más antiguo (filtros: fecha, tipo, estado, estadoSunat, numero).
  */
 export const getApiComprobantesQueryNumeroRegExp = new RegExp('^[A-Za-z0-9]{4}-\\d{1,9}$');
-export const getApiComprobantesQueryPaginaMinOne = 1;
-export const getApiComprobantesQueryPaginaMaxOne = 2147483647;
+export const getApiComprobantesQueryPaginaMin = 1;
+export const getApiComprobantesQueryPaginaMax = 2147483647;
 
-export const getApiComprobantesQueryPaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiComprobantesQueryPaginaMinTwo = 1;
-export const getApiComprobantesQueryPaginaMaxTwo = 2147483647;
-
-export const getApiComprobantesQueryTamanoMinOne = 1;
-export const getApiComprobantesQueryTamanoMaxOne = 100;
-
-export const getApiComprobantesQueryTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiComprobantesQueryTamanoMinTwo = 1;
-export const getApiComprobantesQueryTamanoMaxTwo = 100;
+export const getApiComprobantesQueryTamanoMin = 1;
+export const getApiComprobantesQueryTamanoMax = 100;
 
 export const GetApiComprobantesQueryParams = zod.object({
   Fecha: zod.iso.date().optional(),
-  Tipo: zod.int().optional(),
-  Estado: zod.int().optional(),
-  EstadoSunat: zod.int().optional(),
+  Tipo: zod.enum(['NotaVenta', 'Boleta', 'Factura']).optional(),
+  Estado: zod.enum(['Emitido', 'Anulado']).optional(),
+  EstadoSunat: zod.enum(['Pendiente', 'Aceptado', 'Rechazado']).optional(),
   Numero: zod.string().regex(getApiComprobantesQueryNumeroRegExp).optional(),
   Pagina: zod
-    .union([
-      zod.int().min(getApiComprobantesQueryPaginaMinOne).max(getApiComprobantesQueryPaginaMaxOne),
-      zod
-        .stringFormat('int32', getApiComprobantesQueryPaginaRegExpTwo)
-        .min(getApiComprobantesQueryPaginaMinTwo)
-        .max(getApiComprobantesQueryPaginaMaxTwo),
-    ])
+    .int()
+    .min(getApiComprobantesQueryPaginaMin)
+    .max(getApiComprobantesQueryPaginaMax)
     .optional(),
   Tamano: zod
-    .union([
-      zod.int().min(getApiComprobantesQueryTamanoMinOne).max(getApiComprobantesQueryTamanoMaxOne),
-      zod
-        .stringFormat('int32', getApiComprobantesQueryTamanoRegExpTwo)
-        .min(getApiComprobantesQueryTamanoMinTwo)
-        .max(getApiComprobantesQueryTamanoMaxTwo),
-    ])
+    .int()
+    .min(getApiComprobantesQueryTamanoMin)
+    .max(getApiComprobantesQueryTamanoMax)
     .optional(),
 });
-
-export const getApiComprobantesResponseItemsItemTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiComprobantesResponsePaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiComprobantesResponseTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiComprobantesResponseTotalRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiComprobantesResponseTotalPaginasRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const GetApiComprobantesResponse = zod
   .object({
@@ -253,42 +144,27 @@ export const GetApiComprobantesResponse = zod
         .object({
           id: zod.uuid(),
           tipo: zod
-            .int()
+            .enum(['NotaVenta', 'Boleta', 'Factura'])
             .describe(
               'NotaVenta es interna (no va a SUNAT, RN-49); Boleta y Factura son electrónicas.',
             ),
           numero: zod.string(),
-          clienteTipoDoc: zod.int(),
+          clienteTipoDoc: zod.enum(['Ninguno', 'DNI', 'RUC', 'CE']),
           clienteNumDoc: zod.string().nullable(),
           clienteNombre: zod.string().nullable(),
-          total: zod.union([
-            zod.number(),
-            zod.stringFormat('double', getApiComprobantesResponseItemsItemTotalRegExpTwo),
-          ]),
-          estado: zod.int().describe('RN-48: un comprobante solo pasa de Emitido a Anulado.'),
-          estadoSunat: zod.union([zod.null(), zod.int()]),
+          total: zod.number(),
+          estado: zod
+            .enum(['Emitido', 'Anulado'])
+            .describe('RN-48: un comprobante solo pasa de Emitido a Anulado.'),
+          estadoSunat: zod.union([zod.null(), zod.enum(['Pendiente', 'Aceptado', 'Rechazado'])]),
           creadoEn: zod.iso.datetime({ offset: true }),
         })
         .describe('Una fila del listado (CU-49).'),
     ),
-    pagina: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiComprobantesResponsePaginaRegExpTwo),
-    ]),
-    tamano: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiComprobantesResponseTamanoRegExpTwo),
-    ]),
-    total: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiComprobantesResponseTotalRegExpTwo),
-    ]),
-    totalPaginas: zod
-      .union([
-        zod.int(),
-        zod.stringFormat('int32', getApiComprobantesResponseTotalPaginasRegExpTwo),
-      ])
-      .optional(),
+    pagina: zod.int(),
+    tamano: zod.int(),
+    total: zod.int(),
+    totalPaginas: zod.int().optional(),
   })
   .describe('Respuesta estándar de todos los listados paginados.');
 
@@ -299,71 +175,30 @@ export const ObtenerComprobanteParams = zod.object({
   id: zod.uuid(),
 });
 
-export const obtenerComprobanteResponseCorrelativoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const obtenerComprobanteResponseCuentaNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const obtenerComprobanteResponseDescuentoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const obtenerComprobanteResponseOpGravadaRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const obtenerComprobanteResponseIgvRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$');
-export const obtenerComprobanteResponseTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const obtenerComprobanteResponseLineasItemCantidadRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const obtenerComprobanteResponseLineasItemPrecioUnitarioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const obtenerComprobanteResponseLineasItemTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const obtenerComprobanteResponseEnviosItemIntentoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-
 export const ObtenerComprobanteResponse = zod
   .object({
     id: zod.uuid(),
     tipo: zod
-      .int()
+      .enum(['NotaVenta', 'Boleta', 'Factura'])
       .describe('NotaVenta es interna (no va a SUNAT, RN-49); Boleta y Factura son electrónicas.'),
     serie: zod.string(),
-    correlativo: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', obtenerComprobanteResponseCorrelativoRegExpTwo),
-    ]),
+    correlativo: zod.int(),
     numero: zod.string(),
     pedidoId: zod.uuid(),
-    cuentaNumero: zod.union([
-      zod.int(),
-      zod.stringFormat('int16', obtenerComprobanteResponseCuentaNumeroRegExpTwo),
-    ]),
-    clienteTipoDoc: zod.int(),
+    cuentaNumero: zod.int(),
+    clienteTipoDoc: zod.enum(['Ninguno', 'DNI', 'RUC', 'CE']),
     clienteNumDoc: zod.string().nullable(),
     clienteNombre: zod.string().nullable(),
     clienteDireccion: zod.string().nullable(),
-    descuento: zod.union([
-      zod.number(),
-      zod.stringFormat('double', obtenerComprobanteResponseDescuentoRegExpTwo),
-    ]),
-    opGravada: zod.union([
-      zod.number(),
-      zod.stringFormat('double', obtenerComprobanteResponseOpGravadaRegExpTwo),
-    ]),
-    igv: zod.union([
-      zod.number(),
-      zod.stringFormat('double', obtenerComprobanteResponseIgvRegExpTwo),
-    ]),
-    total: zod.union([
-      zod.number(),
-      zod.stringFormat('double', obtenerComprobanteResponseTotalRegExpTwo),
-    ]),
-    estado: zod.int().describe('RN-48: un comprobante solo pasa de Emitido a Anulado.'),
+    descuento: zod.number(),
+    opGravada: zod.number(),
+    igv: zod.number(),
+    total: zod.number(),
+    estado: zod
+      .enum(['Emitido', 'Anulado'])
+      .describe('RN-48: un comprobante solo pasa de Emitido a Anulado.'),
     motivoAnulacion: zod.string().nullable(),
-    estadoSunat: zod.union([zod.null(), zod.int()]),
+    estadoSunat: zod.union([zod.null(), zod.enum(['Pendiente', 'Aceptado', 'Rechazado'])]),
     entornoSunat: zod.string().nullable(),
     enlacePdf: zod.string().nullable(),
     hash: zod.string().nullable(),
@@ -371,29 +206,17 @@ export const ObtenerComprobanteResponse = zod
     lineas: zod.array(
       zod.object({
         descripcion: zod.string(),
-        cantidad: zod.union([
-          zod.int(),
-          zod.stringFormat('int32', obtenerComprobanteResponseLineasItemCantidadRegExpTwo),
-        ]),
-        precioUnitario: zod.union([
-          zod.number(),
-          zod.stringFormat('double', obtenerComprobanteResponseLineasItemPrecioUnitarioRegExpTwo),
-        ]),
-        total: zod.union([
-          zod.number(),
-          zod.stringFormat('double', obtenerComprobanteResponseLineasItemTotalRegExpTwo),
-        ]),
+        cantidad: zod.int(),
+        precioUnitario: zod.number(),
+        total: zod.number(),
       }),
     ),
     envios: zod.array(
       zod.object({
-        intento: zod.union([
-          zod.int(),
-          zod.stringFormat('int16', obtenerComprobanteResponseEnviosItemIntentoRegExpTwo),
-        ]),
-        operacion: zod.int().describe('Qué se envió en un intento (RN-50).'),
+        intento: zod.int(),
+        operacion: zod.enum(['Emision', 'Baja']).describe('Qué se envió en un intento (RN-50).'),
         entorno: zod.string(),
-        resultado: zod.union([zod.null(), zod.int()]),
+        resultado: zod.union([zod.null(), zod.enum(['Pendiente', 'Aceptado', 'Rechazado'])]),
         codigo: zod.string().nullable(),
         mensaje: zod.string().nullable(),
         enviadoEn: zod.iso.datetime({ offset: true }),
@@ -425,77 +248,30 @@ export const PostApiComprobantesIdAnularBody = zod
     'CU-34: motivo obligatorio (400 si falta o está en blanco; la BD lo exige además con un CHECK).',
   );
 
-export const postApiComprobantesIdAnularResponseCorrelativoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiComprobantesIdAnularResponseCuentaNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiComprobantesIdAnularResponseDescuentoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiComprobantesIdAnularResponseOpGravadaRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiComprobantesIdAnularResponseIgvRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiComprobantesIdAnularResponseTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiComprobantesIdAnularResponseLineasItemCantidadRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiComprobantesIdAnularResponseLineasItemPrecioUnitarioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiComprobantesIdAnularResponseLineasItemTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiComprobantesIdAnularResponseEnviosItemIntentoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-
 export const PostApiComprobantesIdAnularResponse = zod
   .object({
     id: zod.uuid(),
     tipo: zod
-      .int()
+      .enum(['NotaVenta', 'Boleta', 'Factura'])
       .describe('NotaVenta es interna (no va a SUNAT, RN-49); Boleta y Factura son electrónicas.'),
     serie: zod.string(),
-    correlativo: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', postApiComprobantesIdAnularResponseCorrelativoRegExpTwo),
-    ]),
+    correlativo: zod.int(),
     numero: zod.string(),
     pedidoId: zod.uuid(),
-    cuentaNumero: zod.union([
-      zod.int(),
-      zod.stringFormat('int16', postApiComprobantesIdAnularResponseCuentaNumeroRegExpTwo),
-    ]),
-    clienteTipoDoc: zod.int(),
+    cuentaNumero: zod.int(),
+    clienteTipoDoc: zod.enum(['Ninguno', 'DNI', 'RUC', 'CE']),
     clienteNumDoc: zod.string().nullable(),
     clienteNombre: zod.string().nullable(),
     clienteDireccion: zod.string().nullable(),
-    descuento: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiComprobantesIdAnularResponseDescuentoRegExpTwo),
-    ]),
-    opGravada: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiComprobantesIdAnularResponseOpGravadaRegExpTwo),
-    ]),
-    igv: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiComprobantesIdAnularResponseIgvRegExpTwo),
-    ]),
-    total: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiComprobantesIdAnularResponseTotalRegExpTwo),
-    ]),
-    estado: zod.int().describe('RN-48: un comprobante solo pasa de Emitido a Anulado.'),
+    descuento: zod.number(),
+    opGravada: zod.number(),
+    igv: zod.number(),
+    total: zod.number(),
+    estado: zod
+      .enum(['Emitido', 'Anulado'])
+      .describe('RN-48: un comprobante solo pasa de Emitido a Anulado.'),
     motivoAnulacion: zod.string().nullable(),
-    estadoSunat: zod.union([zod.null(), zod.int()]),
+    estadoSunat: zod.union([zod.null(), zod.enum(['Pendiente', 'Aceptado', 'Rechazado'])]),
     entornoSunat: zod.string().nullable(),
     enlacePdf: zod.string().nullable(),
     hash: zod.string().nullable(),
@@ -503,32 +279,17 @@ export const PostApiComprobantesIdAnularResponse = zod
     lineas: zod.array(
       zod.object({
         descripcion: zod.string(),
-        cantidad: zod.union([
-          zod.int(),
-          zod.stringFormat('int32', postApiComprobantesIdAnularResponseLineasItemCantidadRegExpTwo),
-        ]),
-        precioUnitario: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            postApiComprobantesIdAnularResponseLineasItemPrecioUnitarioRegExpTwo,
-          ),
-        ]),
-        total: zod.union([
-          zod.number(),
-          zod.stringFormat('double', postApiComprobantesIdAnularResponseLineasItemTotalRegExpTwo),
-        ]),
+        cantidad: zod.int(),
+        precioUnitario: zod.number(),
+        total: zod.number(),
       }),
     ),
     envios: zod.array(
       zod.object({
-        intento: zod.union([
-          zod.int(),
-          zod.stringFormat('int16', postApiComprobantesIdAnularResponseEnviosItemIntentoRegExpTwo),
-        ]),
-        operacion: zod.int().describe('Qué se envió en un intento (RN-50).'),
+        intento: zod.int(),
+        operacion: zod.enum(['Emision', 'Baja']).describe('Qué se envió en un intento (RN-50).'),
         entorno: zod.string(),
-        resultado: zod.union([zod.null(), zod.int()]),
+        resultado: zod.union([zod.null(), zod.enum(['Pendiente', 'Aceptado', 'Rechazado'])]),
         codigo: zod.string().nullable(),
         mensaje: zod.string().nullable(),
         enviadoEn: zod.iso.datetime({ offset: true }),
@@ -546,77 +307,30 @@ export const PostApiComprobantesIdReenviarParams = zod.object({
   id: zod.uuid(),
 });
 
-export const postApiComprobantesIdReenviarResponseCorrelativoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiComprobantesIdReenviarResponseCuentaNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiComprobantesIdReenviarResponseDescuentoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiComprobantesIdReenviarResponseOpGravadaRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiComprobantesIdReenviarResponseIgvRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiComprobantesIdReenviarResponseTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiComprobantesIdReenviarResponseLineasItemCantidadRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiComprobantesIdReenviarResponseLineasItemPrecioUnitarioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiComprobantesIdReenviarResponseLineasItemTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiComprobantesIdReenviarResponseEnviosItemIntentoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-
 export const PostApiComprobantesIdReenviarResponse = zod
   .object({
     id: zod.uuid(),
     tipo: zod
-      .int()
+      .enum(['NotaVenta', 'Boleta', 'Factura'])
       .describe('NotaVenta es interna (no va a SUNAT, RN-49); Boleta y Factura son electrónicas.'),
     serie: zod.string(),
-    correlativo: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', postApiComprobantesIdReenviarResponseCorrelativoRegExpTwo),
-    ]),
+    correlativo: zod.int(),
     numero: zod.string(),
     pedidoId: zod.uuid(),
-    cuentaNumero: zod.union([
-      zod.int(),
-      zod.stringFormat('int16', postApiComprobantesIdReenviarResponseCuentaNumeroRegExpTwo),
-    ]),
-    clienteTipoDoc: zod.int(),
+    cuentaNumero: zod.int(),
+    clienteTipoDoc: zod.enum(['Ninguno', 'DNI', 'RUC', 'CE']),
     clienteNumDoc: zod.string().nullable(),
     clienteNombre: zod.string().nullable(),
     clienteDireccion: zod.string().nullable(),
-    descuento: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiComprobantesIdReenviarResponseDescuentoRegExpTwo),
-    ]),
-    opGravada: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiComprobantesIdReenviarResponseOpGravadaRegExpTwo),
-    ]),
-    igv: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiComprobantesIdReenviarResponseIgvRegExpTwo),
-    ]),
-    total: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiComprobantesIdReenviarResponseTotalRegExpTwo),
-    ]),
-    estado: zod.int().describe('RN-48: un comprobante solo pasa de Emitido a Anulado.'),
+    descuento: zod.number(),
+    opGravada: zod.number(),
+    igv: zod.number(),
+    total: zod.number(),
+    estado: zod
+      .enum(['Emitido', 'Anulado'])
+      .describe('RN-48: un comprobante solo pasa de Emitido a Anulado.'),
     motivoAnulacion: zod.string().nullable(),
-    estadoSunat: zod.union([zod.null(), zod.int()]),
+    estadoSunat: zod.union([zod.null(), zod.enum(['Pendiente', 'Aceptado', 'Rechazado'])]),
     entornoSunat: zod.string().nullable(),
     enlacePdf: zod.string().nullable(),
     hash: zod.string().nullable(),
@@ -624,38 +338,17 @@ export const PostApiComprobantesIdReenviarResponse = zod
     lineas: zod.array(
       zod.object({
         descripcion: zod.string(),
-        cantidad: zod.union([
-          zod.int(),
-          zod.stringFormat(
-            'int32',
-            postApiComprobantesIdReenviarResponseLineasItemCantidadRegExpTwo,
-          ),
-        ]),
-        precioUnitario: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            postApiComprobantesIdReenviarResponseLineasItemPrecioUnitarioRegExpTwo,
-          ),
-        ]),
-        total: zod.union([
-          zod.number(),
-          zod.stringFormat('double', postApiComprobantesIdReenviarResponseLineasItemTotalRegExpTwo),
-        ]),
+        cantidad: zod.int(),
+        precioUnitario: zod.number(),
+        total: zod.number(),
       }),
     ),
     envios: zod.array(
       zod.object({
-        intento: zod.union([
-          zod.int(),
-          zod.stringFormat(
-            'int16',
-            postApiComprobantesIdReenviarResponseEnviosItemIntentoRegExpTwo,
-          ),
-        ]),
-        operacion: zod.int().describe('Qué se envió en un intento (RN-50).'),
+        intento: zod.int(),
+        operacion: zod.enum(['Emision', 'Baja']).describe('Qué se envió en un intento (RN-50).'),
         entorno: zod.string(),
-        resultado: zod.union([zod.null(), zod.int()]),
+        resultado: zod.union([zod.null(), zod.enum(['Pendiente', 'Aceptado', 'Rechazado'])]),
         codigo: zod.string().nullable(),
         mensaje: zod.string().nullable(),
         enviadoEn: zod.iso.datetime({ offset: true }),

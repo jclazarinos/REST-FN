@@ -14,26 +14,18 @@ import type { TipoPedido } from './tipoPedido';
 export interface PedidoResumenDto {
   id: string;
   fecha: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  numero: number | string;
+  numero: number;
   tipo: TipoPedido;
   estado: EstadoPedido;
   /** @nullable */
   mesaId: string | null;
-  /**
-   * @nullable
-   * @pattern ^-?(?:0|[1-9]\d*)$
-   */
-  mesaNumero: number | string | null;
+  /** @nullable */
+  mesaNumero: number | null;
   meseroId: string;
   mesero: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  cantidadPlatos: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  subtotal: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  descuento: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  total: number | string;
+  cantidadPlatos: number;
+  subtotal: number;
+  descuento: number;
+  total: number;
   creadoEn: string;
 }

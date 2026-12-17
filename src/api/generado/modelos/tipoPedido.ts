@@ -5,4 +5,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type TipoPedido = number;
+export type TipoPedido = (typeof TipoPedido)[keyof typeof TipoPedido];
+
+export const TipoPedido = {
+  Salon: 'Salon',
+  ParaLlevar: 'ParaLlevar',
+  Delivery: 'Delivery',
+} as const;

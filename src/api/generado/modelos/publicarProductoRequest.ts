@@ -14,9 +14,8 @@ export interface PublicarProductoRequest {
    * @minimum 0.01
    * @maximum 99999999.99
    * @nullable
-   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
    */
-  precio?: number | string | null;
+  precio?: number | null;
   /** Si se muestra en la carta de esa sede. */
   visible?: boolean;
 }

@@ -11,12 +11,8 @@ import type { ComprobanteResumenDto } from './comprobanteResumenDto';
  */
 export interface ResultadoPaginadoOfComprobanteResumenDto {
   items: ComprobanteResumenDto[];
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  pagina: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  tamano: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  total: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  totalPaginas?: number | string;
+  pagina: number;
+  tamano: number;
+  total: number;
+  totalPaginas?: number;
 }

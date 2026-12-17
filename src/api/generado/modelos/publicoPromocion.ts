@@ -8,4 +8,10 @@
 /**
  * RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.
  */
-export type PublicoPromocion = number;
+export type PublicoPromocion = (typeof PublicoPromocion)[keyof typeof PublicoPromocion];
+
+export const PublicoPromocion = {
+  Todos: 'Todos',
+  Clientes: 'Clientes',
+  Colaboradores: 'Colaboradores',
+} as const;

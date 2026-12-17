@@ -15,17 +15,15 @@ export interface RegistrarPagoRequest {
    * @minimum 1
    * @maximum 20
    * @nullable
-   * @pattern ^-?(?:0|[1-9]\d*)$
    */
-  cuenta?: number | string | null;
+  cuenta?: number | null;
   metodo: null | MetodoPago;
   /**
    * @minimum 0.01
    * @maximum 99999999.99
    * @nullable
-   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
    */
-  monto: number | string | null;
+  monto: number | null;
   /**
    * @minLength 0
    * @maxLength 100

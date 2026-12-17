@@ -12,15 +12,13 @@ export interface GuardarMesaRequest {
   /**
    * @minimum 1
    * @maximum 9999
-   * @pattern ^-?(?:0|[1-9]\d*)$
    */
-  numero?: number | string;
+  numero?: number;
   /**
    * @minimum 1
    * @maximum 50
-   * @pattern ^-?(?:0|[1-9]\d*)$
    */
-  capacidad?: number | string;
+  capacidad?: number;
   /**
    * @minLength 0
    * @maxLength 50

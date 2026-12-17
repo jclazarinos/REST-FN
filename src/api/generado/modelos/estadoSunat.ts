@@ -5,4 +5,10 @@
  * OpenAPI spec version: 1.0.0
  */
 
-export type EstadoSunat = number;
+export type EstadoSunat = (typeof EstadoSunat)[keyof typeof EstadoSunat];
+
+export const EstadoSunat = {
+  Pendiente: 'Pendiente',
+  Aceptado: 'Aceptado',
+  Rechazado: 'Rechazado',
+} as const;

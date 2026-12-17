@@ -6,7 +6,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:55480/"
+      "url": "http://localhost:8080/"
     }
   ],
   "paths": {
@@ -115,7 +115,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Cambia el local de trabajo de la sesión. Usa el refresh token como credencial\r\n(lo rota) y devuelve tokens nuevos con los permisos del rol en ese local.",
+        "summary": "Cambia el local de trabajo de la sesión. Usa el refresh token como credencial\n(lo rota) y devuelve tokens nuevos con los permisos del rol en ese local.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -330,11 +330,7 @@
             "schema": {
               "maximum": 2147483647,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           },
@@ -344,11 +340,7 @@
             "schema": {
               "maximum": 100,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           }
@@ -432,7 +424,7 @@
         "tags": [
           "Caja"
         ],
-        "summary": "CU-30: cierra mi turno con el efectivo contado; guarda esperado (inicial + efectivo), declarado y diferencia.\r\nSin turno abierto: 404. Si se guarda un cobro a la vez: 409.",
+        "summary": "CU-30: cierra mi turno con el efectivo contado; guarda esperado (inicial + efectivo), declarado y diferencia.\nSin turno abierto: 404. Si se guarda un cobro a la vez: 409.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -697,11 +689,7 @@
             "schema": {
               "maximum": 2147483647,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           },
@@ -711,11 +699,7 @@
             "schema": {
               "maximum": 100,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           }
@@ -991,11 +975,7 @@
             "schema": {
               "maximum": 2147483647,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           },
@@ -1005,11 +985,7 @@
             "schema": {
               "maximum": 100,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           }
@@ -1403,7 +1379,7 @@
         "tags": [
           "Cobros"
         ],
-        "summary": "CU-28: divide (o vuelve a dividir) un pedido PorCobrar sin pagos: Unica, PartesIguales (partes), Montos\r\n(cuentas con monto) o PorItems (cuentas con platos). Forma inválida: 400. Montos que no suman o platos mal\r\nrepartidos, pedido no PorCobrar o con pagos: 422.",
+        "summary": "CU-28: divide (o vuelve a dividir) un pedido PorCobrar sin pagos: Unica, PartesIguales (partes), Montos\n(cuentas con monto) o PorItems (cuentas con platos). Forma inválida: 400. Montos que no suman o platos mal\nrepartidos, pedido no PorCobrar o con pagos: 422.",
         "parameters": [
           {
             "name": "pedidoId",
@@ -1573,7 +1549,7 @@
         "tags": [
           "Cobros"
         ],
-        "summary": "CU-32: registra un pago en mi turno abierto. Sin dividir se cobra la cuenta Unica; dividido, se indica la cuenta.\r\nAl saldar todas, el pedido pasa a Pagado. Sin turno, pedido no PorCobrar, monto mayor que el saldo o cuenta sin\r\nindicar: 422. Cuenta inexistente: 404. Otro cobro o un cierre a la vez: 409.",
+        "summary": "CU-32: registra un pago en mi turno abierto. Sin dividir se cobra la cuenta Unica; dividido, se indica la cuenta.\nAl saldar todas, el pedido pasa a Pagado. Sin turno, pedido no PorCobrar, monto mayor que el saldo o cuenta sin\nindicar: 422. Cuenta inexistente: 404. Otro cobro o un cierre a la vez: 409.",
         "parameters": [
           {
             "name": "pedidoId",
@@ -1674,7 +1650,7 @@
         "tags": [
           "Cocina"
         ],
-        "summary": "CU-23: sin estado, la cola (Pendiente y EnPreparacion); con estado=Listo, el pase. Por orden de llegada.\r\nEntregado o Cancelado: 400 (no son trabajo pendiente). Sin local en la sesión: 403.",
+        "summary": "CU-23: sin estado, la cola (Pendiente y EnPreparacion); con estado=Listo, el pase. Por orden de llegada.\nEntregado o Cancelado: 400 (no son trabajo pendiente). Sin local en la sesión: 403.",
         "parameters": [
           {
             "name": "Estado",
@@ -1726,7 +1702,7 @@
         "tags": [
           "Cocina"
         ],
-        "summary": "CU-24: marca un plato EnPreparacion o Listo (otro valor: 400). Solo hacia adelante (RN-33: si no, 422).\r\nPlato de otro local: 404. Alguien editó el mismo pedido a la vez: 409 (RN-73).",
+        "summary": "CU-24: marca un plato EnPreparacion o Listo (otro valor: 400). Solo hacia adelante (RN-33: si no, 422).\nPlato de otro local: 404. Alguien editó el mismo pedido a la vez: 409 (RN-73).",
         "parameters": [
           {
             "name": "detalleId",
@@ -1827,7 +1803,7 @@
         "tags": [
           "Comprobantes"
         ],
-        "summary": "CU-33: emite una nota de venta, boleta o factura para una cuenta PAGADA, con el siguiente correlativo de la serie\r\ndel local (sin huecos). Boleta y factura se envían a SUNAT; si no responde, quedan Pendiente y la venta se guarda.\r\nDocumento mal formado o factura sin RUC: 400. Cuenta no pagada, local sin serie, factura a un DNI o boleta de\r\nS/ 700 sin documento: 422. Ya tiene boleta o factura vigente: 409.",
+        "summary": "CU-33: emite una nota de venta, boleta o factura para una cuenta PAGADA, con el siguiente correlativo de la serie\ndel local (sin huecos). Boleta y factura se envían a SUNAT; si no responde, quedan Pendiente y la venta se guarda.\nDocumento mal formado o factura sin RUC: 400. Cuenta no pagada, local sin serie, factura a un DNI o boleta de\nS/ 700 sin documento: 422. Ya tiene boleta o factura vigente: 409.",
         "parameters": [
           {
             "name": "pedidoId",
@@ -1843,7 +1819,6 @@
             "in": "path",
             "required": true,
             "schema": {
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
               "type": "integer",
               "format": "int32"
             }
@@ -1983,11 +1958,7 @@
             "schema": {
               "maximum": 2147483647,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           },
@@ -1997,11 +1968,7 @@
             "schema": {
               "maximum": 100,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           }
@@ -2259,7 +2226,7 @@
         "tags": [
           "Delivery"
         ],
-        "summary": "CU-44: el panel de delivery, del más reciente al más antiguo, con cuántos platos siguen en cocina.\r\nFiltros opcionales: estado de la entrega y fecha (de Lima; si no se manda, no se asume hoy).",
+        "summary": "CU-44: el panel de delivery, del más reciente al más antiguo, con cuántos platos siguen en cocina.\nFiltros opcionales: estado de la entrega y fecha (de Lima; si no se manda, no se asume hoy).",
         "parameters": [
           {
             "name": "Estado",
@@ -2283,11 +2250,7 @@
             "schema": {
               "maximum": 2147483647,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           },
@@ -2297,11 +2260,7 @@
             "schema": {
               "maximum": 100,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           }
@@ -2343,7 +2302,7 @@
         "tags": [
           "Delivery"
         ],
-        "summary": "CU-25: registra el pedido Delivery con su entrega Pendiente (al menos un plato). Recibe el número del día.\r\nSede sin delivery o producto no disponible hoy: 422.",
+        "summary": "CU-25: registra el pedido Delivery con su entrega Pendiente (al menos un plato). Recibe el número del día.\nSede sin delivery o producto no disponible hoy: 422.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -2465,7 +2424,7 @@
         "tags": [
           "Delivery"
         ],
-        "summary": "CU-26: Pendiente → EnCamino y los platos pasan a Entregado. Exige todo Listo (422). Puede fijar el proveedor y el\r\ncosto que cotizó el repartidor; el cuerpo puede ir vacío.",
+        "summary": "CU-26: Pendiente → EnCamino y los platos pasan a Entregado. Exige todo Listo (422). Puede fijar el proveedor y el\ncosto que cotizó el repartidor; el cuerpo puede ir vacío.",
         "parameters": [
           {
             "name": "pedidoId",
@@ -2859,10 +2818,10 @@
         "tags": [
           "Documentos"
         ],
-        "summary": "GET /api/documentos/RUC/20131312955. Formato inválido (o verificador del RUC incorrecto) o tipo que no es DNI ni\r\nRUC: 400. No existe: 404. El proveedor no responde y no hay nada guardado: 503 (si hay una consulta vencida, se\r\ndevuelve con desactualizado = true).",
+        "summary": "GET /api/documentos/RUC/20131312955. Formato inválido (o verificador del RUC incorrecto) o tipo que no es DNI ni\nRUC: 400. No existe: 404. El proveedor no responde y no hay nada guardado: 503 (si hay una consulta vencida, se\ndevuelve con desactualizado = true).",
         "parameters": [
           {
-            "name": "Tipo",
+            "name": "tipo",
             "in": "path",
             "required": true,
             "schema": {
@@ -2870,7 +2829,7 @@
             }
           },
           {
-            "name": "Numero",
+            "name": "numero",
             "in": "path",
             "required": true,
             "schema": {
@@ -2960,11 +2919,7 @@
             "schema": {
               "maximum": 2147483647,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           },
@@ -2974,11 +2929,7 @@
             "schema": {
               "maximum": 100,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           }
@@ -3574,7 +3525,7 @@
         "tags": [
           "PedidoPromociones"
         ],
-        "summary": "CU-54: aplica la promoción; reemplaza el descuento manual (RN-104) y se recalcula con los platos (RN-105).\r\nNo vigente, de otra sede, de otro público, pedido cerrado o dividido: 422.",
+        "summary": "CU-54: aplica la promoción; reemplaza el descuento manual (RN-104) y se recalcula con los platos (RN-105).\nNo vigente, de otra sede, de otro público, pedido cerrado o dividido: 422.",
         "parameters": [
           {
             "name": "pedidoId",
@@ -3744,7 +3695,7 @@
         "tags": [
           "Pedidos"
         ],
-        "summary": "CU-19: pedidos del local, del más reciente al más antiguo, sin sus platos (el detalle es GET {id}).\r\nFiltros opcionales: estado, mesaId y fecha (de Lima; si no se manda, no se asume hoy).\r\nSin pedidos.ver_todos, solo los propios. Sin pedidos.crear ni pedidos.ver_todos: 403.",
+        "summary": "CU-19: pedidos del local, del más reciente al más antiguo, sin sus platos (el detalle es GET {id}).\nFiltros opcionales: estado, mesaId y fecha (de Lima; si no se manda, no se asume hoy).\nSin pedidos.ver_todos, solo los propios. Sin pedidos.crear ni pedidos.ver_todos: 403.",
         "parameters": [
           {
             "name": "Estado",
@@ -3776,11 +3727,7 @@
             "schema": {
               "maximum": 2147483647,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           },
@@ -3790,11 +3737,7 @@
             "schema": {
               "maximum": 100,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           }
@@ -3836,7 +3779,7 @@
         "tags": [
           "Pedidos"
         ],
-        "summary": "CU-17: abre un pedido Salon (con mesaId) o ParaLlevar, con o sin platos. Recibe el número del día en la sede.\r\nDelivery no se crea aquí (422). Mesa ocupada: 409; mesa inactiva o producto no disponible hoy: 422.",
+        "summary": "CU-17: abre un pedido Salon (con mesaId) o ParaLlevar, con o sin platos. Recibe el número del día en la sede.\nDelivery no se crea aquí (422). Mesa ocupada: 409; mesa inactiva o producto no disponible hoy: 422.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -4150,7 +4093,7 @@
         "tags": [
           "Pedidos"
         ],
-        "summary": "CU-21: Abierto o PorCobrar → Cancelado, con motivo obligatorio (400). Cancela los platos no entregados\r\ny libera la mesa. Si ya está Pagado o Cancelado: 422.",
+        "summary": "CU-21: Abierto o PorCobrar → Cancelado, con motivo obligatorio (400). Cancela los platos no entregados\ny libera la mesa. Si ya está Pagado o Cancelado: 422.",
         "parameters": [
           {
             "name": "id",
@@ -4251,7 +4194,7 @@
         "tags": [
           "Pedidos"
         ],
-        "summary": "CU-42: quita un plato. Pendiente: basta pedidos.crear y no pide motivo. EnPreparacion o Listo: exige\r\npedidos.cancelar (403) y motivo (422). Entregado o ya cancelado: 422. El cuerpo puede ir vacío.\r\nEl permiso depende del estado del plato, por eso lo decide el servicio y no una policy.",
+        "summary": "CU-42: quita un plato. Pendiente: basta pedidos.crear y no pide motivo. EnPreparacion o Listo: exige\npedidos.cancelar (403) y motivo (422). Entregado o ya cancelado: 422. El cuerpo puede ir vacío.\nEl permiso depende del estado del plato, por eso lo decide el servicio y no una policy.",
         "parameters": [
           {
             "name": "id",
@@ -4593,11 +4536,7 @@
             "schema": {
               "maximum": 2147483647,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           },
@@ -4607,11 +4546,7 @@
             "schema": {
               "maximum": 100,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           }
@@ -5016,11 +4951,7 @@
             "schema": {
               "maximum": 2147483647,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           },
@@ -5030,11 +4961,7 @@
             "schema": {
               "maximum": 100,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           }
@@ -5396,11 +5323,7 @@
             "schema": {
               "maximum": 100,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           },
@@ -5580,7 +5503,7 @@
         "tags": [
           "Reservas"
         ],
-        "summary": "CU-41. Sede sin reservas, en el pasado, más personas que la mesa o cliente anonimizado: 422. Mesa ya reservada\r\nen ese horario: 409 (RN-108).",
+        "summary": "CU-41. Sede sin reservas, en el pasado, más personas que la mesa o cliente anonimizado: 422. Mesa ya reservada\nen ese horario: 409 (RN-108).",
         "requestBody": {
           "content": {
             "application/json": {
@@ -6063,7 +5986,7 @@
         "tags": [
           "Reservas"
         ],
-        "summary": "CU-56: el cliente llegó. Abre el pedido de salón de la mesa (la de la reserva o mesaId) con el cliente y deja la\r\nreserva Atendida con su pedidoId. Exige además pedidos.crear (403). Mesa ocupada: 409.",
+        "summary": "CU-56: el cliente llegó. Abre el pedido de salón de la mesa (la de la reserva o mesaId) con el cliente y deja la\nreserva Atendida con su pedidoId. Exige además pedidos.crear (403). Mesa ocupada: 409.",
         "parameters": [
           {
             "name": "id",
@@ -6607,11 +6530,7 @@
             "schema": {
               "maximum": 2147483647,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           },
@@ -6621,11 +6540,7 @@
             "schema": {
               "maximum": 100,
               "minimum": 1,
-              "pattern": "^-?(?:0|[1-9]\\d*)$",
-              "type": [
-                "integer",
-                "string"
-              ],
+              "type": "integer",
               "format": "int32"
             }
           }
@@ -6919,11 +6834,9 @@
           "montoInicial": {
             "maximum": 99999999.99,
             "minimum": 0,
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",
-              "number",
-              "string"
+              "number"
             ],
             "format": "double"
           }
@@ -6952,11 +6865,7 @@
           "orden": {
             "maximum": 1000,
             "minimum": 0,
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "activa": {
@@ -7004,16 +6913,14 @@
           "monto": {
             "maximum": 99999999.99,
             "minimum": 0,
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",
-              "number",
-              "string"
+              "number"
             ],
             "format": "double"
           }
         },
-        "description": "CU-22. Monto fijo en soles; 0 quita el descuento. decimal? + [Required]: sin el \"?\", un cuerpo vacío\r\nllegaría como 0 y quitaría el descuento en silencio. El tope (no superar el subtotal) es RN-67 (422)."
+        "description": "CU-22. Monto fijo en soles; 0 quita el descuento. decimal? + [Required]: sin el \"?\", un cuerpo vacío\nllegaría como 0 y quitaría el descuento en silencio. El tope (no superar el subtotal) es RN-67 (422)."
       },
       "AplicarPromocionRequest": {
         "required": [
@@ -7159,7 +7066,7 @@
             ]
           }
         },
-        "description": "\"Agotado hoy\" en la sede de la sesión (CU-13). Es bool? + [Required] a propósito: con bool, un cuerpo vacío\r\nllegaría como false y repondría el plato sin que nadie lo pidiera."
+        "description": "\"Agotado hoy\" en la sede de la sesión (CU-13). Es bool? + [Required] a propósito: con bool, un cuerpo vacío\nllegaría como false y repondría el plato sin que nadie lo pidiera."
       },
       "CambiarEstadoPlatoRequest": {
         "required": [
@@ -7178,7 +7085,7 @@
             ]
           }
         },
-        "description": "CU-24. La cocina solo marca EnPreparacion o Listo: cualquier otro valor es un error de forma (400).\r\nEstadoCocina? + [Required]: sin el \"?\", un cuerpo vacío llegaría como Pendiente (el primer valor del enum).\r\nSi la transición no corresponde al estado actual del plato, es regla de negocio (RN-33, 422)."
+        "description": "CU-24. La cocina solo marca EnPreparacion o Listo: cualquier otro valor es un error de forma (400).\nEstadoCocina? + [Required]: sin el \"?\", un cuerpo vacío llegaría como Pendiente (el primer valor del enum).\nSi la transición no corresponde al estado actual del plato, es regla de negocio (RN-33, 422)."
       },
       "CambiarLocalRequest": {
         "required": [
@@ -7208,7 +7115,7 @@
             ]
           }
         },
-        "description": "CU-42. El motivo es opcional en la forma: si el plato sigue Pendiente no hace falta;\r\nsi cocina ya lo empezó, lo exige la regla de negocio (RN-71, 422)."
+        "description": "CU-42. El motivo es opcional en la forma: si el plato sigue Pendiente no hace falta;\nsi cocina ya lo empezó, lo exige la regla de negocio (RN-71, 422)."
       },
       "CancelarPedidoRequest": {
         "required": [
@@ -7279,11 +7186,7 @@
             "type": "string"
           },
           "orden": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "productos": {
@@ -7320,11 +7223,7 @@
             ]
           },
           "orden": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "activa": {
@@ -7353,11 +7252,9 @@
           "montoDeclarado": {
             "maximum": 99999999.99,
             "minimum": 0,
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",
-              "number",
-              "string"
+              "number"
             ],
             "format": "double"
           },
@@ -7523,11 +7420,7 @@
             "type": "string"
           },
           "correlativo": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "numero": {
@@ -7538,11 +7431,7 @@
             "format": "uuid"
           },
           "cuentaNumero": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int16"
           },
           "clienteTipoDoc": {
@@ -7567,35 +7456,19 @@
             ]
           },
           "descuento": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "opGravada": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "igv": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "estado": {
@@ -7695,11 +7568,7 @@
             ]
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "estado": {
@@ -7779,11 +7648,7 @@
           "orden": {
             "maximum": 1000,
             "minimum": 0,
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           }
         }
@@ -7832,11 +7697,9 @@
           "costoEnvio": {
             "maximum": 99999999.99,
             "minimum": 0,
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",
-              "number",
-              "string"
+              "number"
             ],
             "description": "RN-79: opcional, &gt;= 0 y con 2 decimales. Informativo: no suma al total.",
             "format": "double"
@@ -7858,7 +7721,7 @@
             }
           }
         },
-        "description": "CU-25: el pedido Delivery y su entrega en una sola petición (RN-36). Al menos un plato: un delivery vacío no tiene\r\nsentido (a diferencia de una mesa, que se abre al sentar a los clientes). Proveedor por defecto: InDrive."
+        "description": "CU-25: el pedido Delivery y su entrega en una sola petición (RN-36). Al menos un plato: un delivery vacío no tiene\nsentido (a diferencia de una mesa, que se abre al sentar a los clientes). Proveedor por defecto: InDrive."
       },
       "CrearPedidoRequest": {
         "required": [
@@ -7900,7 +7763,7 @@
             }
           }
         },
-        "description": "CU-17. Tipo es TipoPedido? + [Required]: sin el \"?\", un cuerpo sin tipo llegaría como Salon (el primer valor del enum).\r\nDetalles puede ir vacío: se abre la mesa al sentar a los clientes y se pide después."
+        "description": "CU-17. Tipo es TipoPedido? + [Required]: sin el \"?\", un cuerpo sin tipo llegaría como Salon (el primer valor del enum).\nDetalles puede ir vacío: se abre la mesa al sentar a los clientes y se pide después."
       },
       "CrearSerieRequest": {
         "required": [
@@ -7926,15 +7789,11 @@
           "ultimoCorrelativo": {
             "maximum": 2147483647,
             "minimum": 0,
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           }
         },
-        "description": "CU-48 y RN-89. El formato y el prefijo (B para Boleta, F para Factura) son de forma: 400. Que la serie o el tipo ya\r\nexistan es un conflicto: 409. UltimoCorrelativo: para continuar la numeración de otro sistema (0 por defecto)."
+        "description": "CU-48 y RN-89. El formato y el prefijo (B para Boleta, F para Factura) son de forma: 400. Que la serie o el tipo ya\nexistan es un conflicto: 409. UltimoCorrelativo: para continuar la numeración de otro sistema (0 por defecto)."
       },
       "CrearUsuarioRequest": {
         "required": [
@@ -7991,11 +7850,7 @@
         "type": "object",
         "properties": {
           "numero": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int16"
           },
           "etiqueta": {
@@ -8005,27 +7860,15 @@
             ]
           },
           "monto": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "pagado": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "saldo": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "estado": {
@@ -8061,11 +7904,7 @@
             "type": "string"
           },
           "cantidad": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           }
         }
@@ -8084,11 +7923,9 @@
           "monto": {
             "maximum": 99999999.99,
             "minimum": 0,
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",
-              "number",
-              "string"
+              "number"
             ],
             "description": "Solo en el modo Montos.",
             "format": "double"
@@ -8129,27 +7966,15 @@
             "$ref": "#/components/schemas/ModoDivision"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "pagado": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "saldo": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "cuentas": {
@@ -8159,7 +7984,7 @@
             }
           }
         },
-        "description": "CU-47: cómo va el cobro de un pedido. Sin dividir no hay cuentas y Saldo = Total. Total sigue RN-31;\r\ncon cuentas, sus montos suman exactamente el total (RN-40)."
+        "description": "CU-47: cómo va el cobro de un pedido. Sin dividir no hay cuentas y Saldo = Total. Total sigue RN-31;\ncon cuentas, sus montos suman exactamente el total (RN-40)."
       },
       "DespacharRequest": {
         "type": "object",
@@ -8175,11 +8000,9 @@
           "costoEnvio": {
             "maximum": 99999999.99,
             "minimum": 0,
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",
-              "number",
-              "string"
+              "number"
             ],
             "format": "double"
           }
@@ -8202,11 +8025,7 @@
           "cantidad": {
             "maximum": 99,
             "minimum": 1,
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "nota": {
@@ -8239,11 +8058,9 @@
           "partes": {
             "maximum": 20,
             "minimum": 2,
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
-              "integer",
-              "string"
+              "integer"
             ],
             "format": "int32"
           },
@@ -8258,7 +8075,7 @@
             }
           }
         },
-        "description": "CU-28. La forma depende del modo (400 si no encaja): PartesIguales lleva \"partes\"; Montos, cuentas con monto;\r\nPorItems, cuentas con ítems; Unica, nada más. Que los montos sumen el total o que los platos se repartan completos\r\nson reglas de negocio (RN-40, RN-41: 422)."
+        "description": "CU-28. La forma depende del modo (400 si no encaja): PartesIguales lleva \"partes\"; Montos, cuentas con monto;\nPorItems, cuentas con ítems; Unica, nada más. Que los montos sumen el total o que los platos se repartan completos\nson reglas de negocio (RN-40, RN-41: 422)."
       },
       "DocumentoConsultadoDto": {
         "required": [
@@ -8319,7 +8136,7 @@
             "format": "date-time"
           }
         },
-        "description": "CU-38. Alertas: RUC no activo o no habido (RN-52, no bloquea). DesdeCache: no se llamó al proveedor.\r\nDesactualizado: el proveedor no respondió y se devolvió una consulta vencida (RN-94)."
+        "description": "CU-38. Alertas: RUC no activo o no habido (RN-52, no bloquea). DesdeCache: no se llamó al proveedor.\nDesactualizado: el proveedor no respondió y se devolvió una consulta vencida (RN-94)."
       },
       "EmitirComprobanteRequest": {
         "required": [
@@ -8365,7 +8182,7 @@
             ]
           }
         },
-        "description": "CU-33. El formato del documento es de forma (400): DNI 8 dígitos, RUC 11 con su dígito verificador (RN-92), CE hasta\r\n12 letras o dígitos; sin documento no se envía número. Con DNI o RUC y sin nombre, el servicio lo autocompleta (RN-93). Una Factura sin documento también es 400. Que una Factura tenga\r\nDNI, o una boleta de S/ 700 vaya sin documento, son reglas de negocio (RN-46, RN-88: 422)."
+        "description": "CU-33. El formato del documento es de forma (400): DNI 8 dígitos, RUC 11 con su dígito verificador (RN-92), CE hasta\n12 letras o dígitos; sin documento no se envía número. Con DNI o RUC y sin nombre, el servicio lo autocompleta (RN-93). Una Factura sin documento también es 400. Que una Factura tenga\nDNI, o una boleta de S/ 700 vaya sin documento, son reglas de negocio (RN-46, RN-88: 422)."
       },
       "EntregaDto": {
         "required": [
@@ -8409,11 +8226,9 @@
             "type": "string"
           },
           "costoEnvio": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",
-              "number",
-              "string"
+              "number"
             ],
             "format": "double"
           },
@@ -8469,11 +8284,7 @@
             "format": "date"
           },
           "numero": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "estadoPedido": {
@@ -8495,28 +8306,18 @@
             "type": "string"
           },
           "costoEnvio": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",
-              "number",
-              "string"
+              "number"
             ],
             "format": "double"
           },
           "platosEnCocina": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "creadoEn": {
@@ -8538,7 +8339,7 @@
             "format": "date-time"
           }
         },
-        "description": "Una fila del panel de delivery (CU-44): el pedido sin sus platos, con su entrega y cuántos platos siguen en cocina\r\n(Pendiente o EnPreparacion): cuando llega a 0, se puede despachar (RN-75). Total sigue RN-31; el costo de envío\r\nNO lo incluye (RN-79)."
+        "description": "Una fila del panel de delivery (CU-44): el pedido sin sus platos, con su entrega y cuántos platos siguen en cocina\n(Pendiente o EnPreparacion): cuando llega a 0, se puede despachar (RN-75). Total sigue RN-31; el costo de envío\nNO lo incluye (RN-79)."
       },
       "EnvioSunatDto": {
         "required": [
@@ -8553,11 +8354,7 @@
         "type": "object",
         "properties": {
           "intento": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int16"
           },
           "operacion": {
@@ -8595,31 +8392,71 @@
         }
       },
       "EstadoCocina": {
-        "type": "integer",
+        "enum": [
+          "Pendiente",
+          "EnPreparacion",
+          "Listo",
+          "Entregado",
+          "Cancelado"
+        ],
+        "type": "string",
         "description": "Pendiente → EnPreparacion → Listo → Entregado · Cancelado."
       },
       "EstadoComprobante": {
-        "type": "integer",
+        "enum": [
+          "Emitido",
+          "Anulado"
+        ],
+        "type": "string",
         "description": "RN-48: un comprobante solo pasa de Emitido a Anulado."
       },
       "EstadoCuenta": {
-        "type": "integer",
+        "enum": [
+          "Pendiente",
+          "Pagada"
+        ],
+        "type": "string",
         "description": "RN-83: Pagada cuando sus pagos suman su monto."
       },
       "EstadoEntrega": {
-        "type": "integer",
-        "description": "RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\r\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales."
+        "enum": [
+          "Pendiente",
+          "EnCamino",
+          "Entregado",
+          "Fallido",
+          "Cancelada"
+        ],
+        "type": "string",
+        "description": "RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales."
       },
       "EstadoPedido": {
-        "type": "integer",
+        "enum": [
+          "Abierto",
+          "PorCobrar",
+          "Pagado",
+          "Cancelado"
+        ],
+        "type": "string",
         "description": "Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja."
       },
       "EstadoReserva": {
-        "type": "integer",
-        "description": "RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\r\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108)."
+        "enum": [
+          "Pendiente",
+          "Confirmada",
+          "Atendida",
+          "Cancelada",
+          "NoAsistio"
+        ],
+        "type": "string",
+        "description": "RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108)."
       },
       "EstadoSunat": {
-        "type": "integer"
+        "enum": [
+          "Pendiente",
+          "Aceptado",
+          "Rechazado"
+        ],
+        "type": "string"
       },
       "GuardarClienteRequest": {
         "type": "object",
@@ -8692,7 +8529,7 @@
             "format": "uuid"
           }
         },
-        "description": "POST y PUT (el PUT reemplaza la ficha completa). Forma (400): el documento con el formato de su tipo (RN-54) y el\r\nnombre, que solo puede faltar con DNI o RUC porque entonces se autocompleta (RN-102). Las reglas de negocio\r\n(consentimiento, colaborador) son 422 y las decide la entidad."
+        "description": "POST y PUT (el PUT reemplaza la ficha completa). Forma (400): el documento con el formato de su tipo (RN-54) y el\nnombre, que solo puede faltar con DNI o RUC porque entonces se autocompleta (RN-102). Las reglas de negocio\n(consentimiento, colaborador) son 422 y las decide la entidad."
       },
       "GuardarLocalRequest": {
         "required": [
@@ -8746,21 +8583,13 @@
           "numero": {
             "maximum": 9999,
             "minimum": 1,
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "capacidad": {
             "maximum": 50,
             "minimum": 1,
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "zona": {
@@ -8807,11 +8636,7 @@
           "precioBase": {
             "maximum": 99999999.99,
             "minimum": 0.01,
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "description": "Precio sugerido con IGV incluido. Lo toma una sede al publicarlo sin precio propio.",
             "format": "double"
           },
@@ -8865,11 +8690,9 @@
           "valor": {
             "maximum": 99999999.99,
             "minimum": 0.01,
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",
-              "number",
-              "string"
+              "number"
             ],
             "description": "Porcentaje (hasta 100) o soles.",
             "format": "double"
@@ -8908,7 +8731,7 @@
             "description": "Sedes donde aplica (al menos una)."
           }
         },
-        "description": "POST y PUT (el PUT reemplaza todo, sedes incluidas). RN-103 de forma (400): valor &gt; 0 con 2 decimales, porcentaje\r\nhasta 100, fin no anterior al inicio y al menos una sede. Fechas del calendario de Lima, ambas incluidas."
+        "description": "POST y PUT (el PUT reemplaza todo, sedes incluidas). RN-103 de forma (400): valor &gt; 0 con 2 decimales, porcentaje\nhasta 100, fin no anterior al inicio y al menos una sede. Fechas del calendario de Lima, ambas incluidas."
       },
       "GuardarReservaRequest": {
         "required": [
@@ -8943,11 +8766,9 @@
           "personas": {
             "maximum": 50,
             "minimum": 1,
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
-              "integer",
-              "string"
+              "integer"
             ],
             "format": "int32"
           },
@@ -8962,11 +8783,9 @@
           "duracionMinutos": {
             "maximum": 360,
             "minimum": 30,
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
-              "integer",
-              "string"
+              "integer"
             ],
             "format": "int32"
           },
@@ -8979,7 +8798,7 @@
             ]
           }
         },
-        "description": "POST y PUT (el PUT reemplaza los datos). Fecha y hora de LIMA. Sin duración: la configurada (Reservas:DuracionMinutos).\r\nForma (400) aquí; que sea futura, quepa en la mesa y no se cruce (RN-108, RN-110) lo ven el servicio y la entidad."
+        "description": "POST y PUT (el PUT reemplaza los datos). Fecha y hora de LIMA. Sin duración: la configurada (Reservas:DuracionMinutos).\nForma (400) aquí; que sea futura, quepa en la mesa y no se cruce (RN-108, RN-110) lo ven el servicio y la entidad."
       },
       "GuardarRolRequest": {
         "required": [
@@ -9035,11 +8854,7 @@
             ]
           },
           "precio": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "agotado": {
@@ -9067,11 +8882,7 @@
           "cantidad": {
             "maximum": 99,
             "minimum": 1,
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           }
         }
@@ -9089,27 +8900,15 @@
             "type": "string"
           },
           "cantidad": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "precioUnitario": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           }
         }
@@ -9249,19 +9048,11 @@
             "format": "uuid"
           },
           "numero": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "capacidad": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "zona": {
@@ -9284,18 +9075,35 @@
             "type": "boolean"
           }
         },
-        "description": "Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\r\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón)."
+        "description": "Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón)."
       },
       "MetodoPago": {
-        "type": "integer",
+        "enum": [
+          "Efectivo",
+          "Tarjeta",
+          "Yape",
+          "Plin",
+          "Transferencia"
+        ],
+        "type": "string",
         "description": "Solo Efectivo entra al cuadre de la caja física (RN-44)."
       },
       "ModoDivision": {
-        "type": "integer",
+        "enum": [
+          "Unica",
+          "PorItems",
+          "PartesIguales",
+          "Montos"
+        ],
+        "type": "string",
         "description": "Cómo se repartirá la cuenta al cobrar (lo usa Caja)."
       },
       "OperacionSunat": {
-        "type": "integer",
+        "enum": [
+          "Emision",
+          "Baja"
+        ],
+        "type": "string",
         "description": "Qué se envió en un intento (RN-50)."
       },
       "PagoDto": {
@@ -9317,11 +9125,7 @@
             "$ref": "#/components/schemas/MetodoPago"
           },
           "monto": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "referencia": {
@@ -9366,27 +9170,15 @@
             "type": "string"
           },
           "cantidad": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "precioUnitario": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "importe": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "nota": {
@@ -9438,11 +9230,7 @@
             "format": "date"
           },
           "numero": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "tipo": {
@@ -9459,11 +9247,9 @@
             "format": "uuid"
           },
           "mesaNumero": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
-              "integer",
-              "string"
+              "integer"
             ],
             "format": "int32"
           },
@@ -9481,27 +9267,15 @@
             ]
           },
           "subtotal": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "descuento": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "creadoEn": {
@@ -9545,7 +9319,7 @@
             ]
           }
         },
-        "description": "Un pedido con sus platos. Subtotal y Total no se guardan (RN-31): se calculan con los platos no cancelados.\r\nNumero es el del día en la sede: \"#12\" junto con Fecha. Entrega solo viene en los pedidos Delivery (RN-36)."
+        "description": "Un pedido con sus platos. Subtotal y Total no se guardan (RN-31): se calculan con los platos no cancelados.\nNumero es el del día en la sede: \"#12\" junto con Fecha. Entrega solo viene en los pedidos Delivery (RN-36)."
       },
       "PedidoResumenDto": {
         "required": [
@@ -9575,11 +9349,7 @@
             "format": "date"
           },
           "numero": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "tipo": {
@@ -9596,11 +9366,9 @@
             "format": "uuid"
           },
           "mesaNumero": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
-              "integer",
-              "string"
+              "integer"
             ],
             "format": "int32"
           },
@@ -9612,35 +9380,19 @@
             "type": "string"
           },
           "cantidadPlatos": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "subtotal": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "descuento": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "creadoEn": {
@@ -9648,7 +9400,7 @@
             "format": "date-time"
           }
         },
-        "description": "Una fila del listado: el pedido sin sus platos (el detalle completo es GET /api/pedidos/{id}).\r\nCantidadPlatos suma las cantidades de los platos no cancelados; Subtotal y Total siguen RN-31."
+        "description": "Una fila del listado: el pedido sin sus platos (el detalle completo es GET /api/pedidos/{id}).\nCantidadPlatos suma las cantidades de los platos no cancelados; Subtotal y Total siguen RN-31."
       },
       "PermisoDto": {
         "required": [
@@ -9696,22 +9448,16 @@
             "format": "uuid"
           },
           "pedidoNumero": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "tipo": {
             "$ref": "#/components/schemas/TipoPedido"
           },
           "mesaNumero": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
-              "integer",
-              "string"
+              "integer"
             ],
             "format": "int32"
           },
@@ -9723,11 +9469,7 @@
             "type": "string"
           },
           "cantidad": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "nota": {
@@ -9758,7 +9500,7 @@
             "format": "date-time"
           }
         },
-        "description": "Un plato visto desde la cocina o el pase: qué preparar (producto, cantidad, nota) y para quién\r\n(#pedido del día, mesa o \"Para llevar\"). Los tiempos sirven para ver cuánto lleva esperando."
+        "description": "Un plato visto desde la cocina o el pase: qué preparar (producto, cantidad, nota) y para quién\n(#pedido del día, mesa o \"Para llevar\"). Los tiempos sirven para ver cuánto lleva esperando."
       },
       "ProblemDetails": {
         "type": "object",
@@ -9776,11 +9518,9 @@
             ]
           },
           "status": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
-              "integer",
-              "string"
+              "integer"
             ],
             "format": "int32"
           },
@@ -9835,11 +9575,7 @@
             ]
           },
           "precioBase": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "requiereCocina": {
@@ -9905,11 +9641,7 @@
             ]
           },
           "precioBase": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "requiereCocina": {
@@ -9919,11 +9651,7 @@
             "type": "boolean"
           },
           "sedes": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "creadoEn": {
@@ -9957,11 +9685,7 @@
             "type": "string"
           },
           "precio": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "visible": {
@@ -10000,11 +9724,7 @@
             "$ref": "#/components/schemas/TipoDescuento"
           },
           "valor": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "dirigidaA": {
@@ -10018,11 +9738,7 @@
             "format": "date"
           },
           "descuento": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           }
         },
@@ -10061,11 +9777,7 @@
             "$ref": "#/components/schemas/TipoDescuento"
           },
           "valor": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "vigenteDesde": {
@@ -10118,18 +9830,14 @@
             "$ref": "#/components/schemas/TipoDescuento"
           },
           "valor": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "dirigidaA": {
             "$ref": "#/components/schemas/PublicoPromocion"
           }
         },
-        "description": "CU-54: la promoción aplicada. Tipo, valor y público son la copia congelada en el pedido (RN-105), no los de hoy de la\r\npromoción; el nombre sí es el actual."
+        "description": "CU-54: la promoción aplicada. Tipo, valor y público son la copia congelada en el pedido (RN-105), no los de hoy de la\npromoción; el nombre sí es el actual."
       },
       "PublicarProductoRequest": {
         "type": "object",
@@ -10137,11 +9845,9 @@
           "precio": {
             "maximum": 99999999.99,
             "minimum": 0.01,
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",
-              "number",
-              "string"
+              "number"
             ],
             "format": "double"
           },
@@ -10150,10 +9856,15 @@
             "description": "Si se muestra en la carta de esa sede."
           }
         },
-        "description": "Ofrecer un producto en una sede (PUT: crea o reemplaza la oferta).\r\nSin precio, la sede toma el precio base del producto (RN-59). \"Agotado hoy\" no se toca aquí: lo controla el local."
+        "description": "Ofrecer un producto en una sede (PUT: crea o reemplaza la oferta).\nSin precio, la sede toma el precio base del producto (RN-59). \"Agotado hoy\" no se toca aquí: lo controla el local."
       },
       "PublicoPromocion": {
-        "type": "integer",
+        "enum": [
+          "Todos",
+          "Clientes",
+          "Colaboradores"
+        ],
+        "type": "string",
         "description": "RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos."
       },
       "RefreshRequest": {
@@ -10191,11 +9902,9 @@
           "cuenta": {
             "maximum": 20,
             "minimum": 1,
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
-              "integer",
-              "string"
+              "integer"
             ],
             "format": "int16"
           },
@@ -10212,11 +9921,9 @@
           "monto": {
             "maximum": 99999999.99,
             "minimum": 0.01,
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",
-              "number",
-              "string"
+              "number"
             ],
             "format": "double"
           },
@@ -10229,7 +9936,7 @@
             ]
           }
         },
-        "description": "CU-32. Cuenta: su número; se puede omitir si el pedido tiene una sola o aún no está dividido (RN-39).\r\nEl vuelto del efectivo no viaja ni se guarda: lo calcula el frontend (RN-82)."
+        "description": "CU-32. Cuenta: su número; se puede omitir si el pedido tiene una sola o aún no está dividido (RN-39).\nEl vuelto del efectivo no viaja ni se guarda: lo calcula el frontend (RN-82)."
       },
       "ReservaDto": {
         "required": [
@@ -10277,11 +9984,9 @@
             "format": "uuid"
           },
           "mesaNumero": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
-              "integer",
-              "string"
+              "integer"
             ],
             "format": "int32"
           },
@@ -10302,11 +10007,7 @@
             "format": "date-time"
           },
           "personas": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "estado": {
@@ -10336,7 +10037,7 @@
             "format": "date-time"
           }
         },
-        "description": "Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\r\npedido que abrió la llegada (solo Atendida)."
+        "description": "Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida)."
       },
       "ResultadoPaginadoOfCategoriaDto": {
         "required": [
@@ -10354,35 +10055,19 @@
             }
           },
           "pagina": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "tamano": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "totalPaginas": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           }
         },
@@ -10404,35 +10089,19 @@
             }
           },
           "pagina": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "tamano": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "totalPaginas": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           }
         },
@@ -10454,35 +10123,19 @@
             }
           },
           "pagina": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "tamano": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "totalPaginas": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           }
         },
@@ -10504,35 +10157,19 @@
             }
           },
           "pagina": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "tamano": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "totalPaginas": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           }
         },
@@ -10554,35 +10191,19 @@
             }
           },
           "pagina": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "tamano": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "totalPaginas": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           }
         },
@@ -10604,35 +10225,19 @@
             }
           },
           "pagina": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "tamano": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "totalPaginas": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           }
         },
@@ -10654,35 +10259,19 @@
             }
           },
           "pagina": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "tamano": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "totalPaginas": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           }
         },
@@ -10704,35 +10293,19 @@
             }
           },
           "pagina": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "tamano": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "totalPaginas": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           }
         },
@@ -10754,35 +10327,19 @@
             }
           },
           "pagina": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "tamano": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "totalPaginas": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           }
         },
@@ -10804,35 +10361,19 @@
             }
           },
           "pagina": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "tamano": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "totalPaginas": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           }
         },
@@ -10863,51 +10404,27 @@
             "format": "date"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "pedidos": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "ticketPromedio": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "bruto": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "descuentos": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "cancelados": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "porDia": {
@@ -10929,7 +10446,7 @@
             }
           }
         },
-        "description": "CU-35. Solo pedidos Pagado (RN-95), por la fecha del pedido. Total = Bruto − Descuentos, y cuadra con la suma de\r\nPorDia, PorTipo y PorMetodo (RN-98). PorDia solo trae los días con ventas. Cancelados: cuántos se cancelaron."
+        "description": "CU-35. Solo pedidos Pagado (RN-95), por la fecha del pedido. Total = Bruto − Descuentos, y cuadra con la suma de\nPorDia, PorTipo y PorMetodo (RN-98). PorDia solo trae los días con ventas. Cancelados: cuántos se cancelaron."
       },
       "RolDto": {
         "required": [
@@ -10972,15 +10489,11 @@
             }
           },
           "asignaciones": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           }
         },
-        "description": "Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\r\nrol base (\"cajero\"), aunque lo renombren; null en los roles propios (RN-112)."
+        "description": "Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\nrol base (\"cajero\"), aunque lo renombren; null en los roles propios (RN-112)."
       },
       "SedePromocionDto": {
         "required": [
@@ -11018,32 +10531,52 @@
             "type": "string"
           },
           "ultimoCorrelativo": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           }
         }
       },
       "TipoCliente": {
-        "type": "integer",
+        "enum": [
+          "Cliente",
+          "Colaborador"
+        ],
+        "type": "string",
         "description": "Colaborador: personal de la empresa (promociones dirigidas); puede vincularse a un usuario (RN-100)."
       },
       "TipoComprobante": {
-        "type": "integer",
+        "enum": [
+          "NotaVenta",
+          "Boleta",
+          "Factura"
+        ],
+        "type": "string",
         "description": "NotaVenta es interna (no va a SUNAT, RN-49); Boleta y Factura son electrónicas."
       },
       "TipoDescuento": {
-        "type": "integer",
+        "enum": [
+          "Porcentaje",
+          "MontoFijo"
+        ],
+        "type": "string",
         "description": "Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105)."
       },
       "TipoDocumentoCliente": {
-        "type": "integer"
+        "enum": [
+          "Ninguno",
+          "DNI",
+          "RUC",
+          "CE"
+        ],
+        "type": "string"
       },
       "TipoPedido": {
-        "type": "integer"
+        "enum": [
+          "Salon",
+          "ParaLlevar",
+          "Delivery"
+        ],
+        "type": "string"
       },
       "TotalPorMetodoDto": {
         "required": [
@@ -11057,19 +10590,11 @@
             "$ref": "#/components/schemas/MetodoPago"
           },
           "pagos": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           }
         }
@@ -11104,11 +10629,7 @@
             "type": "string"
           },
           "montoInicial": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "abiertoEn": {
@@ -11126,36 +10647,24 @@
             "type": "boolean"
           },
           "totalCobrado": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "efectivoEsperado": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "montoDeclarado": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",
-              "number",
-              "string"
+              "number"
             ],
             "format": "double"
           },
           "diferencia": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",
-              "number",
-              "string"
+              "number"
             ],
             "format": "double"
           },
@@ -11203,11 +10712,7 @@
             "type": "string"
           },
           "montoInicial": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "abiertoEn": {
@@ -11225,36 +10730,24 @@
             "type": "boolean"
           },
           "totalCobrado": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "efectivoEsperado": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "montoDeclarado": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",
-              "number",
-              "string"
+              "number"
             ],
             "format": "double"
           },
           "diferencia": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
             "type": [
               "null",
-              "number",
-              "string"
+              "number"
             ],
             "format": "double"
           },
@@ -11265,7 +10758,7 @@
             ]
           }
         },
-        "description": "Una fila de los cierres (CU-31). EfectivoEsperado: abierto, se calcula ahora (inicial + efectivo cobrado);\r\ncerrado, es el snapshot del cierre (RN-44). AbiertoEn es cuándo se abrió (creado_en)."
+        "description": "Una fila de los cierres (CU-31). EfectivoEsperado: abierto, se calcula ahora (inicial + efectivo cobrado);\ncerrado, es el snapshot del cierre (RN-44). AbiertoEn es cuándo se abrió (creado_en)."
       },
       "UsuarioDetalleDto": {
         "required": [
@@ -11357,11 +10850,9 @@
             ]
           },
           "status": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
               "null",
-              "integer",
-              "string"
+              "integer"
             ],
             "format": "int32"
           },
@@ -11406,27 +10897,15 @@
             "type": "string"
           },
           "pedidos": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           },
           "ticketPromedio": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           }
         },
@@ -11445,19 +10924,11 @@
             "format": "date"
           },
           "pedidos": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           }
         }
@@ -11474,19 +10945,11 @@
             "$ref": "#/components/schemas/MetodoPago"
           },
           "pagos": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           }
         }
@@ -11503,19 +10966,11 @@
             "$ref": "#/components/schemas/TipoPedido"
           },
           "pedidos": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "total": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           }
         }
@@ -11537,19 +10992,11 @@
             "type": "string"
           },
           "cantidad": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
+            "type": "integer",
             "format": "int32"
           },
           "importe": {
-            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
-            "type": [
-              "number",
-              "string"
-            ],
+            "type": "number",
             "format": "double"
           }
         },

@@ -8,4 +8,11 @@
 /**
  * Cómo se repartirá la cuenta al cobrar (lo usa Caja).
  */
-export type ModoDivision = number;
+export type ModoDivision = (typeof ModoDivision)[keyof typeof ModoDivision];
+
+export const ModoDivision = {
+  Unica: 'Unica',
+  PorItems: 'PorItems',
+  PartesIguales: 'PartesIguales',
+  Montos: 'Montos',
+} as const;

@@ -14,13 +14,11 @@ export type GetApiPedidosParams = {
   /**
    * @minimum 1
    * @maximum 2147483647
-   * @pattern ^-?(?:0|[1-9]\d*)$
    */
-  Pagina?: number | string;
+  Pagina?: number;
   /**
    * @minimum 1
    * @maximum 100
-   * @pattern ^-?(?:0|[1-9]\d*)$
    */
-  Tamano?: number | string;
+  Tamano?: number;
 };

@@ -8,4 +8,12 @@
 /**
  * Pendiente → EnPreparacion → Listo → Entregado · Cancelado.
  */
-export type EstadoCocina = number;
+export type EstadoCocina = (typeof EstadoCocina)[keyof typeof EstadoCocina];
+
+export const EstadoCocina = {
+  Pendiente: 'Pendiente',
+  EnPreparacion: 'EnPreparacion',
+  Listo: 'Listo',
+  Entregado: 'Entregado',
+  Cancelado: 'Cancelado',
+} as const;

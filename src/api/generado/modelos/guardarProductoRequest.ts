@@ -26,9 +26,8 @@ export interface GuardarProductoRequest {
    * Precio sugerido con IGV incluido. Lo toma una sede al publicarlo sin precio propio.
    * @minimum 0.01
    * @maximum 99999999.99
-   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
    */
-  precioBase?: number | string;
+  precioBase?: number;
   /** false para lo que no se prepara (bebidas embotelladas). */
   requiereCocina?: boolean;
   /** false lo retira de todas las sedes (borrado lógico). */

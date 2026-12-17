@@ -11,8 +11,6 @@
 export interface VentaProductoDto {
   productoId: string;
   producto: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  cantidad: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  importe: number | string;
+  cantidad: number;
+  importe: number;
 }

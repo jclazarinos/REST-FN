@@ -11,39 +11,29 @@ import * as zod from 'zod';
 Entregado o Cancelado: 400 (no son trabajo pendiente). Sin local en la sesión: 403.
  */
 export const GetApiCocinaPlatosQueryParams = zod.object({
-  Estado: zod.int().optional(),
+  Estado: zod.enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado']).optional(),
 });
-
-export const getApiCocinaPlatosResponsePedidoNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiCocinaPlatosResponseMesaNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiCocinaPlatosResponseCantidadRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const GetApiCocinaPlatosResponseItem = zod
   .object({
     id: zod.uuid(),
     pedidoId: zod.uuid(),
-    pedidoNumero: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiCocinaPlatosResponsePedidoNumeroRegExpTwo),
-    ]),
-    tipo: zod.int(),
-    mesaNumero: zod
-      .union([zod.int(), zod.stringFormat('int32', getApiCocinaPlatosResponseMesaNumeroRegExpTwo)])
-      .nullable(),
+    pedidoNumero: zod.int(),
+    tipo: zod.enum(['Salon', 'ParaLlevar', 'Delivery']),
+    mesaNumero: zod.int().nullable(),
     productoId: zod.uuid(),
     producto: zod.string(),
-    cantidad: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiCocinaPlatosResponseCantidadRegExpTwo),
-    ]),
+    cantidad: zod.int(),
     nota: zod.string().nullable(),
-    estado: zod.int().describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
+    estado: zod
+      .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
+      .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
     creadoEn: zod.iso.datetime({ offset: true }),
     iniciadoEn: zod.iso.datetime({ offset: true }).nullable(),
     listoEn: zod.iso.datetime({ offset: true }).nullable(),
   })
   .describe(
-    'Un plato visto desde la cocina o el pase: qué preparar (producto, cantidad, nota) y para quién\r\n(#pedido del día, mesa o "Para llevar"). Los tiempos sirven para ver cuánto lleva esperando.',
+    'Un plato visto desde la cocina o el pase: qué preparar (producto, cantidad, nota) y para quién\n(#pedido del día, mesa o "Para llevar"). Los tiempos sirven para ver cuánto lleva esperando.',
   );
 export const GetApiCocinaPlatosResponse = zod.array(GetApiCocinaPlatosResponseItem);
 
@@ -59,50 +49,33 @@ export const PutApiCocinaPlatosDetalleIdEstadoBody = zod
   .object({
     estado: zod.union([
       zod.null(),
-      zod.int().describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
+      zod
+        .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
+        .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
     ]),
   })
   .describe(
-    'CU-24. La cocina solo marca EnPreparacion o Listo: cualquier otro valor es un error de forma (400).\r\nEstadoCocina? + [Required]: sin el "?", un cuerpo vacío llegaría como Pendiente (el primer valor del enum).\r\nSi la transición no corresponde al estado actual del plato, es regla de negocio (RN-33, 422).',
+    'CU-24. La cocina solo marca EnPreparacion o Listo: cualquier otro valor es un error de forma (400).\nEstadoCocina? + [Required]: sin el "?", un cuerpo vacío llegaría como Pendiente (el primer valor del enum).\nSi la transición no corresponde al estado actual del plato, es regla de negocio (RN-33, 422).',
   );
-
-export const putApiCocinaPlatosDetalleIdEstadoResponsePedidoNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const putApiCocinaPlatosDetalleIdEstadoResponseMesaNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const putApiCocinaPlatosDetalleIdEstadoResponseCantidadRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
 
 export const PutApiCocinaPlatosDetalleIdEstadoResponse = zod
   .object({
     id: zod.uuid(),
     pedidoId: zod.uuid(),
-    pedidoNumero: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', putApiCocinaPlatosDetalleIdEstadoResponsePedidoNumeroRegExpTwo),
-    ]),
-    tipo: zod.int(),
-    mesaNumero: zod
-      .union([
-        zod.int(),
-        zod.stringFormat('int32', putApiCocinaPlatosDetalleIdEstadoResponseMesaNumeroRegExpTwo),
-      ])
-      .nullable(),
+    pedidoNumero: zod.int(),
+    tipo: zod.enum(['Salon', 'ParaLlevar', 'Delivery']),
+    mesaNumero: zod.int().nullable(),
     productoId: zod.uuid(),
     producto: zod.string(),
-    cantidad: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', putApiCocinaPlatosDetalleIdEstadoResponseCantidadRegExpTwo),
-    ]),
+    cantidad: zod.int(),
     nota: zod.string().nullable(),
-    estado: zod.int().describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
+    estado: zod
+      .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
+      .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
     creadoEn: zod.iso.datetime({ offset: true }),
     iniciadoEn: zod.iso.datetime({ offset: true }).nullable(),
     listoEn: zod.iso.datetime({ offset: true }).nullable(),
   })
   .describe(
-    'Un plato visto desde la cocina o el pase: qué preparar (producto, cantidad, nota) y para quién\r\n(#pedido del día, mesa o "Para llevar"). Los tiempos sirven para ver cuánto lleva esperando.',
+    'Un plato visto desde la cocina o el pase: qué preparar (producto, cantidad, nota) y para quién\n(#pedido del día, mesa o "Para llevar"). Los tiempos sirven para ver cuánto lleva esperando.',
   );

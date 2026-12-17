@@ -21,8 +21,7 @@ export interface ComprobanteResumenDto {
   clienteNumDoc: string | null;
   /** @nullable */
   clienteNombre: string | null;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  total: number | string;
+  total: number;
   estado: EstadoComprobante;
   estadoSunat: null | EstadoSunat;
   creadoEn: string;

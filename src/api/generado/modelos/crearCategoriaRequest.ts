@@ -20,7 +20,6 @@ export interface CrearCategoriaRequest {
   /**
    * @minimum 0
    * @maximum 1000
-   * @pattern ^-?(?:0|[1-9]\d*)$
    */
-  orden?: number | string;
+  orden?: number;
 }

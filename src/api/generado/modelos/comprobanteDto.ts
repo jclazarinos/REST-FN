@@ -18,12 +18,10 @@ export interface ComprobanteDto {
   id: string;
   tipo: TipoComprobante;
   serie: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  correlativo: number | string;
+  correlativo: number;
   numero: string;
   pedidoId: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  cuentaNumero: number | string;
+  cuentaNumero: number;
   clienteTipoDoc: TipoDocumentoCliente;
   /** @nullable */
   clienteNumDoc: string | null;
@@ -31,14 +29,10 @@ export interface ComprobanteDto {
   clienteNombre: string | null;
   /** @nullable */
   clienteDireccion: string | null;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  descuento: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  opGravada: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  igv: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  total: number | string;
+  descuento: number;
+  opGravada: number;
+  igv: number;
+  total: number;
   estado: EstadoComprobante;
   /** @nullable */
   motivoAnulacion: string | null;

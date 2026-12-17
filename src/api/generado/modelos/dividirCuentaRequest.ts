@@ -18,9 +18,8 @@ export interface DividirCuentaRequest {
    * @minimum 2
    * @maximum 20
    * @nullable
-   * @pattern ^-?(?:0|[1-9]\d*)$
    */
-  partes?: number | string | null;
+  partes?: number | null;
   /**
    * @maxItems 20
    * @nullable

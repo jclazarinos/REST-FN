@@ -9,4 +9,12 @@
  * RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas
  * son finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108).
  */
-export type EstadoReserva = number;
+export type EstadoReserva = (typeof EstadoReserva)[keyof typeof EstadoReserva];
+
+export const EstadoReserva = {
+  Pendiente: 'Pendiente',
+  Confirmada: 'Confirmada',
+  Atendida: 'Atendida',
+  Cancelada: 'Cancelada',
+  NoAsistio: 'NoAsistio',
+} as const;

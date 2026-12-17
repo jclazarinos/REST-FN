@@ -8,4 +8,9 @@
 /**
  * Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).
  */
-export type TipoDescuento = number;
+export type TipoDescuento = (typeof TipoDescuento)[keyof typeof TipoDescuento];
+
+export const TipoDescuento = {
+  Porcentaje: 'Porcentaje',
+  MontoFijo: 'MontoFijo',
+} as const;

@@ -11,12 +11,9 @@ import * as zod from 'zod';
  */
 export const GetApiReservasQueryParams = zod.object({
   Fecha: zod.iso.date().optional(),
-  Estado: zod.int().optional(),
+  Estado: zod.enum(['Pendiente', 'Confirmada', 'Atendida', 'Cancelada', 'NoAsistio']).optional(),
   MesaId: zod.uuid().optional(),
 });
-
-export const getApiReservasResponseMesaNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiReservasResponsePersonasRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const GetApiReservasResponseItem = zod
   .object({
@@ -25,21 +22,16 @@ export const GetApiReservasResponseItem = zod
     cliente: zod.string(),
     clienteTelefono: zod.string().nullable(),
     mesaId: zod.uuid().nullable(),
-    mesaNumero: zod
-      .union([zod.int(), zod.stringFormat('int32', getApiReservasResponseMesaNumeroRegExpTwo)])
-      .nullable(),
+    mesaNumero: zod.int().nullable(),
     fecha: zod.iso.date(),
     hora: zod.iso.time({}),
     inicio: zod.iso.datetime({ offset: true }),
     fin: zod.iso.datetime({ offset: true }),
-    personas: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiReservasResponsePersonasRegExpTwo),
-    ]),
+    personas: zod.int(),
     estado: zod
-      .int()
+      .enum(['Pendiente', 'Confirmada', 'Atendida', 'Cancelada', 'NoAsistio'])
       .describe(
-        'RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\r\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108).',
+        'RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108).',
       ),
     nota: zod.string().nullable(),
     motivoCancelacion: zod.string().nullable(),
@@ -47,7 +39,7 @@ export const GetApiReservasResponseItem = zod
     creadoEn: zod.iso.datetime({ offset: true }),
   })
   .describe(
-    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\r\npedido que abrió la llegada (solo Atendida).',
+    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida).',
   );
 export const GetApiReservasResponse = zod.array(GetApiReservasResponseItem);
 
@@ -55,21 +47,11 @@ export const GetApiReservasResponse = zod.array(GetApiReservasResponseItem);
  * @summary CU-41. Sede sin reservas, en el pasado, más personas que la mesa o cliente anonimizado: 422. Mesa ya reservada
 en ese horario: 409 (RN-108).
  */
-export const postApiReservasBodyPersonasMinOne = 1;
-export const postApiReservasBodyPersonasMaxOne = 50;
+export const postApiReservasBodyPersonasMin = 1;
+export const postApiReservasBodyPersonasMax = 50;
 
-export const postApiReservasBodyPersonasRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const postApiReservasBodyPersonasMinTwo = 1;
-export const postApiReservasBodyPersonasMaxTwo = 50;
-
-export const postApiReservasBodyDuracionMinutosMinOne = 30;
-export const postApiReservasBodyDuracionMinutosMaxOne = 360;
-
-export const postApiReservasBodyDuracionMinutosRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const postApiReservasBodyDuracionMinutosMinTwo = 30;
-export const postApiReservasBodyDuracionMinutosMaxTwo = 360;
+export const postApiReservasBodyDuracionMinutosMin = 30;
+export const postApiReservasBodyDuracionMinutosMax = 360;
 
 export const postApiReservasBodyNotaMin = 0;
 export const postApiReservasBodyNotaMax = 300;
@@ -80,35 +62,21 @@ export const PostApiReservasBody = zod
     fecha: zod.iso.date().nullable(),
     hora: zod.iso.time({}).nullable(),
     personas: zod
-      .union([
-        zod.int().min(postApiReservasBodyPersonasMinOne).max(postApiReservasBodyPersonasMaxOne),
-        zod
-          .stringFormat('int32', postApiReservasBodyPersonasRegExpTwo)
-          .min(postApiReservasBodyPersonasMinTwo)
-          .max(postApiReservasBodyPersonasMaxTwo),
-      ])
+      .int()
+      .min(postApiReservasBodyPersonasMin)
+      .max(postApiReservasBodyPersonasMax)
       .nullable(),
     mesaId: zod.uuid().nullish().describe('Opcional: se puede asignar después o al llegar.'),
     duracionMinutos: zod
-      .union([
-        zod
-          .int()
-          .min(postApiReservasBodyDuracionMinutosMinOne)
-          .max(postApiReservasBodyDuracionMinutosMaxOne),
-        zod
-          .stringFormat('int32', postApiReservasBodyDuracionMinutosRegExpTwo)
-          .min(postApiReservasBodyDuracionMinutosMinTwo)
-          .max(postApiReservasBodyDuracionMinutosMaxTwo),
-      ])
+      .int()
+      .min(postApiReservasBodyDuracionMinutosMin)
+      .max(postApiReservasBodyDuracionMinutosMax)
       .nullish(),
     nota: zod.string().min(postApiReservasBodyNotaMin).max(postApiReservasBodyNotaMax).nullish(),
   })
   .describe(
-    'POST y PUT (el PUT reemplaza los datos). Fecha y hora de LIMA. Sin duración: la configurada (Reservas:DuracionMinutos).\r\nForma (400) aquí; que sea futura, quepa en la mesa y no se cruce (RN-108, RN-110) lo ven el servicio y la entidad.',
+    'POST y PUT (el PUT reemplaza los datos). Fecha y hora de LIMA. Sin duración: la configurada (Reservas:DuracionMinutos).\nForma (400) aquí; que sea futura, quepa en la mesa y no se cruce (RN-108, RN-110) lo ven el servicio y la entidad.',
   );
-
-export const postApiReservasResponseMesaNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const postApiReservasResponsePersonasRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const PostApiReservasResponse = zod
   .object({
@@ -117,21 +85,16 @@ export const PostApiReservasResponse = zod
     cliente: zod.string(),
     clienteTelefono: zod.string().nullable(),
     mesaId: zod.uuid().nullable(),
-    mesaNumero: zod
-      .union([zod.int(), zod.stringFormat('int32', postApiReservasResponseMesaNumeroRegExpTwo)])
-      .nullable(),
+    mesaNumero: zod.int().nullable(),
     fecha: zod.iso.date(),
     hora: zod.iso.time({}),
     inicio: zod.iso.datetime({ offset: true }),
     fin: zod.iso.datetime({ offset: true }),
-    personas: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', postApiReservasResponsePersonasRegExpTwo),
-    ]),
+    personas: zod.int(),
     estado: zod
-      .int()
+      .enum(['Pendiente', 'Confirmada', 'Atendida', 'Cancelada', 'NoAsistio'])
       .describe(
-        'RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\r\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108).',
+        'RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108).',
       ),
     nota: zod.string().nullable(),
     motivoCancelacion: zod.string().nullable(),
@@ -139,15 +102,12 @@ export const PostApiReservasResponse = zod
     creadoEn: zod.iso.datetime({ offset: true }),
   })
   .describe(
-    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\r\npedido que abrió la llegada (solo Atendida).',
+    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida).',
   );
 
 export const ObtenerReservaParams = zod.object({
   id: zod.uuid(),
 });
-
-export const obtenerReservaResponseMesaNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const obtenerReservaResponsePersonasRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const ObtenerReservaResponse = zod
   .object({
@@ -156,21 +116,16 @@ export const ObtenerReservaResponse = zod
     cliente: zod.string(),
     clienteTelefono: zod.string().nullable(),
     mesaId: zod.uuid().nullable(),
-    mesaNumero: zod
-      .union([zod.int(), zod.stringFormat('int32', obtenerReservaResponseMesaNumeroRegExpTwo)])
-      .nullable(),
+    mesaNumero: zod.int().nullable(),
     fecha: zod.iso.date(),
     hora: zod.iso.time({}),
     inicio: zod.iso.datetime({ offset: true }),
     fin: zod.iso.datetime({ offset: true }),
-    personas: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', obtenerReservaResponsePersonasRegExpTwo),
-    ]),
+    personas: zod.int(),
     estado: zod
-      .int()
+      .enum(['Pendiente', 'Confirmada', 'Atendida', 'Cancelada', 'NoAsistio'])
       .describe(
-        'RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\r\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108).',
+        'RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108).',
       ),
     nota: zod.string().nullable(),
     motivoCancelacion: zod.string().nullable(),
@@ -178,7 +133,7 @@ export const ObtenerReservaResponse = zod
     creadoEn: zod.iso.datetime({ offset: true }),
   })
   .describe(
-    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\r\npedido que abrió la llegada (solo Atendida).',
+    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida).',
   );
 
 /**
@@ -188,21 +143,11 @@ export const PutApiReservasIdParams = zod.object({
   id: zod.uuid(),
 });
 
-export const putApiReservasIdBodyPersonasMinOne = 1;
-export const putApiReservasIdBodyPersonasMaxOne = 50;
+export const putApiReservasIdBodyPersonasMin = 1;
+export const putApiReservasIdBodyPersonasMax = 50;
 
-export const putApiReservasIdBodyPersonasRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const putApiReservasIdBodyPersonasMinTwo = 1;
-export const putApiReservasIdBodyPersonasMaxTwo = 50;
-
-export const putApiReservasIdBodyDuracionMinutosMinOne = 30;
-export const putApiReservasIdBodyDuracionMinutosMaxOne = 360;
-
-export const putApiReservasIdBodyDuracionMinutosRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const putApiReservasIdBodyDuracionMinutosMinTwo = 30;
-export const putApiReservasIdBodyDuracionMinutosMaxTwo = 360;
+export const putApiReservasIdBodyDuracionMinutosMin = 30;
+export const putApiReservasIdBodyDuracionMinutosMax = 360;
 
 export const putApiReservasIdBodyNotaMin = 0;
 export const putApiReservasIdBodyNotaMax = 300;
@@ -213,35 +158,21 @@ export const PutApiReservasIdBody = zod
     fecha: zod.iso.date().nullable(),
     hora: zod.iso.time({}).nullable(),
     personas: zod
-      .union([
-        zod.int().min(putApiReservasIdBodyPersonasMinOne).max(putApiReservasIdBodyPersonasMaxOne),
-        zod
-          .stringFormat('int32', putApiReservasIdBodyPersonasRegExpTwo)
-          .min(putApiReservasIdBodyPersonasMinTwo)
-          .max(putApiReservasIdBodyPersonasMaxTwo),
-      ])
+      .int()
+      .min(putApiReservasIdBodyPersonasMin)
+      .max(putApiReservasIdBodyPersonasMax)
       .nullable(),
     mesaId: zod.uuid().nullish().describe('Opcional: se puede asignar después o al llegar.'),
     duracionMinutos: zod
-      .union([
-        zod
-          .int()
-          .min(putApiReservasIdBodyDuracionMinutosMinOne)
-          .max(putApiReservasIdBodyDuracionMinutosMaxOne),
-        zod
-          .stringFormat('int32', putApiReservasIdBodyDuracionMinutosRegExpTwo)
-          .min(putApiReservasIdBodyDuracionMinutosMinTwo)
-          .max(putApiReservasIdBodyDuracionMinutosMaxTwo),
-      ])
+      .int()
+      .min(putApiReservasIdBodyDuracionMinutosMin)
+      .max(putApiReservasIdBodyDuracionMinutosMax)
       .nullish(),
     nota: zod.string().min(putApiReservasIdBodyNotaMin).max(putApiReservasIdBodyNotaMax).nullish(),
   })
   .describe(
-    'POST y PUT (el PUT reemplaza los datos). Fecha y hora de LIMA. Sin duración: la configurada (Reservas:DuracionMinutos).\r\nForma (400) aquí; que sea futura, quepa en la mesa y no se cruce (RN-108, RN-110) lo ven el servicio y la entidad.',
+    'POST y PUT (el PUT reemplaza los datos). Fecha y hora de LIMA. Sin duración: la configurada (Reservas:DuracionMinutos).\nForma (400) aquí; que sea futura, quepa en la mesa y no se cruce (RN-108, RN-110) lo ven el servicio y la entidad.',
   );
-
-export const putApiReservasIdResponseMesaNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const putApiReservasIdResponsePersonasRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const PutApiReservasIdResponse = zod
   .object({
@@ -250,21 +181,16 @@ export const PutApiReservasIdResponse = zod
     cliente: zod.string(),
     clienteTelefono: zod.string().nullable(),
     mesaId: zod.uuid().nullable(),
-    mesaNumero: zod
-      .union([zod.int(), zod.stringFormat('int32', putApiReservasIdResponseMesaNumeroRegExpTwo)])
-      .nullable(),
+    mesaNumero: zod.int().nullable(),
     fecha: zod.iso.date(),
     hora: zod.iso.time({}),
     inicio: zod.iso.datetime({ offset: true }),
     fin: zod.iso.datetime({ offset: true }),
-    personas: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', putApiReservasIdResponsePersonasRegExpTwo),
-    ]),
+    personas: zod.int(),
     estado: zod
-      .int()
+      .enum(['Pendiente', 'Confirmada', 'Atendida', 'Cancelada', 'NoAsistio'])
       .describe(
-        'RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\r\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108).',
+        'RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108).',
       ),
     nota: zod.string().nullable(),
     motivoCancelacion: zod.string().nullable(),
@@ -272,7 +198,7 @@ export const PutApiReservasIdResponse = zod
     creadoEn: zod.iso.datetime({ offset: true }),
   })
   .describe(
-    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\r\npedido que abrió la llegada (solo Atendida).',
+    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida).',
   );
 
 /**
@@ -282,13 +208,6 @@ export const PostApiReservasIdConfirmarParams = zod.object({
   id: zod.uuid(),
 });
 
-export const postApiReservasIdConfirmarResponseMesaNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiReservasIdConfirmarResponsePersonasRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-
 export const PostApiReservasIdConfirmarResponse = zod
   .object({
     id: zod.uuid(),
@@ -296,24 +215,16 @@ export const PostApiReservasIdConfirmarResponse = zod
     cliente: zod.string(),
     clienteTelefono: zod.string().nullable(),
     mesaId: zod.uuid().nullable(),
-    mesaNumero: zod
-      .union([
-        zod.int(),
-        zod.stringFormat('int32', postApiReservasIdConfirmarResponseMesaNumeroRegExpTwo),
-      ])
-      .nullable(),
+    mesaNumero: zod.int().nullable(),
     fecha: zod.iso.date(),
     hora: zod.iso.time({}),
     inicio: zod.iso.datetime({ offset: true }),
     fin: zod.iso.datetime({ offset: true }),
-    personas: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', postApiReservasIdConfirmarResponsePersonasRegExpTwo),
-    ]),
+    personas: zod.int(),
     estado: zod
-      .int()
+      .enum(['Pendiente', 'Confirmada', 'Atendida', 'Cancelada', 'NoAsistio'])
       .describe(
-        'RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\r\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108).',
+        'RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108).',
       ),
     nota: zod.string().nullable(),
     motivoCancelacion: zod.string().nullable(),
@@ -321,7 +232,7 @@ export const PostApiReservasIdConfirmarResponse = zod
     creadoEn: zod.iso.datetime({ offset: true }),
   })
   .describe(
-    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\r\npedido que abrió la llegada (solo Atendida).',
+    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida).',
   );
 
 /**
@@ -342,11 +253,6 @@ export const PostApiReservasIdCancelarBody = zod.object({
     .nullish(),
 });
 
-export const postApiReservasIdCancelarResponseMesaNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiReservasIdCancelarResponsePersonasRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
 export const PostApiReservasIdCancelarResponse = zod
   .object({
     id: zod.uuid(),
@@ -354,24 +260,16 @@ export const PostApiReservasIdCancelarResponse = zod
     cliente: zod.string(),
     clienteTelefono: zod.string().nullable(),
     mesaId: zod.uuid().nullable(),
-    mesaNumero: zod
-      .union([
-        zod.int(),
-        zod.stringFormat('int32', postApiReservasIdCancelarResponseMesaNumeroRegExpTwo),
-      ])
-      .nullable(),
+    mesaNumero: zod.int().nullable(),
     fecha: zod.iso.date(),
     hora: zod.iso.time({}),
     inicio: zod.iso.datetime({ offset: true }),
     fin: zod.iso.datetime({ offset: true }),
-    personas: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', postApiReservasIdCancelarResponsePersonasRegExpTwo),
-    ]),
+    personas: zod.int(),
     estado: zod
-      .int()
+      .enum(['Pendiente', 'Confirmada', 'Atendida', 'Cancelada', 'NoAsistio'])
       .describe(
-        'RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\r\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108).',
+        'RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108).',
       ),
     nota: zod.string().nullable(),
     motivoCancelacion: zod.string().nullable(),
@@ -379,7 +277,7 @@ export const PostApiReservasIdCancelarResponse = zod
     creadoEn: zod.iso.datetime({ offset: true }),
   })
   .describe(
-    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\r\npedido que abrió la llegada (solo Atendida).',
+    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida).',
   );
 
 /**
@@ -389,13 +287,6 @@ export const PostApiReservasIdNoAsistioParams = zod.object({
   id: zod.uuid(),
 });
 
-export const postApiReservasIdNoAsistioResponseMesaNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiReservasIdNoAsistioResponsePersonasRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-
 export const PostApiReservasIdNoAsistioResponse = zod
   .object({
     id: zod.uuid(),
@@ -403,24 +294,16 @@ export const PostApiReservasIdNoAsistioResponse = zod
     cliente: zod.string(),
     clienteTelefono: zod.string().nullable(),
     mesaId: zod.uuid().nullable(),
-    mesaNumero: zod
-      .union([
-        zod.int(),
-        zod.stringFormat('int32', postApiReservasIdNoAsistioResponseMesaNumeroRegExpTwo),
-      ])
-      .nullable(),
+    mesaNumero: zod.int().nullable(),
     fecha: zod.iso.date(),
     hora: zod.iso.time({}),
     inicio: zod.iso.datetime({ offset: true }),
     fin: zod.iso.datetime({ offset: true }),
-    personas: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', postApiReservasIdNoAsistioResponsePersonasRegExpTwo),
-    ]),
+    personas: zod.int(),
     estado: zod
-      .int()
+      .enum(['Pendiente', 'Confirmada', 'Atendida', 'Cancelada', 'NoAsistio'])
       .describe(
-        'RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\r\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108).',
+        'RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108).',
       ),
     nota: zod.string().nullable(),
     motivoCancelacion: zod.string().nullable(),
@@ -428,7 +311,7 @@ export const PostApiReservasIdNoAsistioResponse = zod
     creadoEn: zod.iso.datetime({ offset: true }),
   })
   .describe(
-    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\r\npedido que abrió la llegada (solo Atendida).',
+    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida).',
   );
 
 /**
@@ -445,11 +328,6 @@ export const PostApiReservasIdLlegadaBody = zod
   })
   .describe('CU-56: la mesa donde se sienta; sin ella, la de la reserva.');
 
-export const postApiReservasIdLlegadaResponseMesaNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiReservasIdLlegadaResponsePersonasRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
 export const PostApiReservasIdLlegadaResponse = zod
   .object({
     id: zod.uuid(),
@@ -457,24 +335,16 @@ export const PostApiReservasIdLlegadaResponse = zod
     cliente: zod.string(),
     clienteTelefono: zod.string().nullable(),
     mesaId: zod.uuid().nullable(),
-    mesaNumero: zod
-      .union([
-        zod.int(),
-        zod.stringFormat('int32', postApiReservasIdLlegadaResponseMesaNumeroRegExpTwo),
-      ])
-      .nullable(),
+    mesaNumero: zod.int().nullable(),
     fecha: zod.iso.date(),
     hora: zod.iso.time({}),
     inicio: zod.iso.datetime({ offset: true }),
     fin: zod.iso.datetime({ offset: true }),
-    personas: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', postApiReservasIdLlegadaResponsePersonasRegExpTwo),
-    ]),
+    personas: zod.int(),
     estado: zod
-      .int()
+      .enum(['Pendiente', 'Confirmada', 'Atendida', 'Cancelada', 'NoAsistio'])
       .describe(
-        'RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\r\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108).',
+        'RN-109: Pendiente → Confirmada; Pendiente o Confirmada → Atendida (llegó), Cancelada o NoAsistio. Las tres últimas\nson finales. Solo Pendiente y Confirmada ocupan su mesa (RN-108).',
       ),
     nota: zod.string().nullable(),
     motivoCancelacion: zod.string().nullable(),
@@ -482,5 +352,5 @@ export const PostApiReservasIdLlegadaResponse = zod
     creadoEn: zod.iso.datetime({ offset: true }),
   })
   .describe(
-    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\r\npedido que abrió la llegada (solo Atendida).',
+    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida).',
   );

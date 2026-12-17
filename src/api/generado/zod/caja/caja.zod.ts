@@ -9,101 +9,42 @@ import * as zod from 'zod';
 /**
  * @summary CU-29: abre el turno del cajero en el local de la sesión. Ya tiene uno abierto: 409.
  */
-export const postApiCajaTurnosBodyMontoInicialMinOne = 0;
-export const postApiCajaTurnosBodyMontoInicialMaxOne = 99999999.99;
-
-export const postApiCajaTurnosBodyMontoInicialRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
-export const postApiCajaTurnosBodyMontoInicialMinTwo = 0;
-export const postApiCajaTurnosBodyMontoInicialMaxTwo = 99999999.99;
+export const postApiCajaTurnosBodyMontoInicialMin = 0;
+export const postApiCajaTurnosBodyMontoInicialMax = 99999999.99;
 
 export const PostApiCajaTurnosBody = zod
   .object({
     montoInicial: zod
-      .union([
-        zod
-          .number()
-          .min(postApiCajaTurnosBodyMontoInicialMinOne)
-          .max(postApiCajaTurnosBodyMontoInicialMaxOne),
-        zod
-          .stringFormat('double', postApiCajaTurnosBodyMontoInicialRegExpTwo)
-          .min(postApiCajaTurnosBodyMontoInicialMinTwo)
-          .max(postApiCajaTurnosBodyMontoInicialMaxTwo),
-      ])
+      .number()
+      .min(postApiCajaTurnosBodyMontoInicialMin)
+      .max(postApiCajaTurnosBodyMontoInicialMax)
       .nullable(),
   })
   .describe(
     'CU-29. decimal? + [Required]: sin el "?", un cuerpo vacío abriría el turno con 0 sin que nadie lo decida.',
   );
 
-export const postApiCajaTurnosResponseMontoInicialRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiCajaTurnosResponseTotalCobradoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiCajaTurnosResponseEfectivoEsperadoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiCajaTurnosResponseMontoDeclaradoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiCajaTurnosResponseDiferenciaRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiCajaTurnosResponseTotalesPorMetodoItemPagosRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiCajaTurnosResponseTotalesPorMetodoItemTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
 export const PostApiCajaTurnosResponse = zod
   .object({
     id: zod.uuid(),
     cajeroId: zod.uuid(),
     cajero: zod.string(),
-    montoInicial: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiCajaTurnosResponseMontoInicialRegExpTwo),
-    ]),
+    montoInicial: zod.number(),
     abiertoEn: zod.iso.datetime({ offset: true }),
     cerradoEn: zod.iso.datetime({ offset: true }).nullable(),
     abierto: zod.boolean(),
-    totalCobrado: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiCajaTurnosResponseTotalCobradoRegExpTwo),
-    ]),
-    efectivoEsperado: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiCajaTurnosResponseEfectivoEsperadoRegExpTwo),
-    ]),
-    montoDeclarado: zod
-      .union([
-        zod.number(),
-        zod.stringFormat('double', postApiCajaTurnosResponseMontoDeclaradoRegExpTwo),
-      ])
-      .nullable(),
-    diferencia: zod
-      .union([
-        zod.number(),
-        zod.stringFormat('double', postApiCajaTurnosResponseDiferenciaRegExpTwo),
-      ])
-      .nullable(),
+    totalCobrado: zod.number(),
+    efectivoEsperado: zod.number(),
+    montoDeclarado: zod.number().nullable(),
+    diferencia: zod.number().nullable(),
     observaciones: zod.string().nullable(),
     totalesPorMetodo: zod.array(
       zod.object({
-        metodo: zod.int().describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
-        pagos: zod.union([
-          zod.int(),
-          zod.stringFormat('int32', postApiCajaTurnosResponseTotalesPorMetodoItemPagosRegExpTwo),
-        ]),
-        total: zod.union([
-          zod.number(),
-          zod.stringFormat('double', postApiCajaTurnosResponseTotalesPorMetodoItemTotalRegExpTwo),
-        ]),
+        metodo: zod
+          .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+          .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+        pagos: zod.int(),
+        total: zod.number(),
       }),
     ),
   })
@@ -112,65 +53,27 @@ export const PostApiCajaTurnosResponse = zod
 /**
  * @summary CU-31: turnos del local, del más reciente al más antiguo (filtros: fecha de Lima, cajeroId, abiertos).
  */
-export const getApiCajaTurnosQueryPaginaMinOne = 1;
-export const getApiCajaTurnosQueryPaginaMaxOne = 2147483647;
+export const getApiCajaTurnosQueryPaginaMin = 1;
+export const getApiCajaTurnosQueryPaginaMax = 2147483647;
 
-export const getApiCajaTurnosQueryPaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiCajaTurnosQueryPaginaMinTwo = 1;
-export const getApiCajaTurnosQueryPaginaMaxTwo = 2147483647;
-
-export const getApiCajaTurnosQueryTamanoMinOne = 1;
-export const getApiCajaTurnosQueryTamanoMaxOne = 100;
-
-export const getApiCajaTurnosQueryTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiCajaTurnosQueryTamanoMinTwo = 1;
-export const getApiCajaTurnosQueryTamanoMaxTwo = 100;
+export const getApiCajaTurnosQueryTamanoMin = 1;
+export const getApiCajaTurnosQueryTamanoMax = 100;
 
 export const GetApiCajaTurnosQueryParams = zod.object({
   Fecha: zod.iso.date().optional(),
   CajeroId: zod.uuid().optional(),
   Abiertos: zod.boolean().optional(),
   Pagina: zod
-    .union([
-      zod.int().min(getApiCajaTurnosQueryPaginaMinOne).max(getApiCajaTurnosQueryPaginaMaxOne),
-      zod
-        .stringFormat('int32', getApiCajaTurnosQueryPaginaRegExpTwo)
-        .min(getApiCajaTurnosQueryPaginaMinTwo)
-        .max(getApiCajaTurnosQueryPaginaMaxTwo),
-    ])
+    .int()
+    .min(getApiCajaTurnosQueryPaginaMin)
+    .max(getApiCajaTurnosQueryPaginaMax)
     .optional(),
   Tamano: zod
-    .union([
-      zod.int().min(getApiCajaTurnosQueryTamanoMinOne).max(getApiCajaTurnosQueryTamanoMaxOne),
-      zod
-        .stringFormat('int32', getApiCajaTurnosQueryTamanoRegExpTwo)
-        .min(getApiCajaTurnosQueryTamanoMinTwo)
-        .max(getApiCajaTurnosQueryTamanoMaxTwo),
-    ])
+    .int()
+    .min(getApiCajaTurnosQueryTamanoMin)
+    .max(getApiCajaTurnosQueryTamanoMax)
     .optional(),
 });
-
-export const getApiCajaTurnosResponseItemsItemMontoInicialRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiCajaTurnosResponseItemsItemTotalCobradoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiCajaTurnosResponseItemsItemEfectivoEsperadoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiCajaTurnosResponseItemsItemMontoDeclaradoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiCajaTurnosResponseItemsItemDiferenciaRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiCajaTurnosResponsePaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiCajaTurnosResponseTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiCajaTurnosResponseTotalRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiCajaTurnosResponseTotalPaginasRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const GetApiCajaTurnosResponse = zod
   .object({
@@ -180,132 +83,51 @@ export const GetApiCajaTurnosResponse = zod
           id: zod.uuid(),
           cajeroId: zod.uuid(),
           cajero: zod.string(),
-          montoInicial: zod.union([
-            zod.number(),
-            zod.stringFormat('double', getApiCajaTurnosResponseItemsItemMontoInicialRegExpTwo),
-          ]),
+          montoInicial: zod.number(),
           abiertoEn: zod.iso.datetime({ offset: true }),
           cerradoEn: zod.iso.datetime({ offset: true }).nullable(),
           abierto: zod.boolean(),
-          totalCobrado: zod.union([
-            zod.number(),
-            zod.stringFormat('double', getApiCajaTurnosResponseItemsItemTotalCobradoRegExpTwo),
-          ]),
-          efectivoEsperado: zod.union([
-            zod.number(),
-            zod.stringFormat('double', getApiCajaTurnosResponseItemsItemEfectivoEsperadoRegExpTwo),
-          ]),
-          montoDeclarado: zod
-            .union([
-              zod.number(),
-              zod.stringFormat('double', getApiCajaTurnosResponseItemsItemMontoDeclaradoRegExpTwo),
-            ])
-            .nullable(),
-          diferencia: zod
-            .union([
-              zod.number(),
-              zod.stringFormat('double', getApiCajaTurnosResponseItemsItemDiferenciaRegExpTwo),
-            ])
-            .nullable(),
+          totalCobrado: zod.number(),
+          efectivoEsperado: zod.number(),
+          montoDeclarado: zod.number().nullable(),
+          diferencia: zod.number().nullable(),
           observaciones: zod.string().nullable(),
         })
         .describe(
-          'Una fila de los cierres (CU-31). EfectivoEsperado: abierto, se calcula ahora (inicial + efectivo cobrado);\r\ncerrado, es el snapshot del cierre (RN-44). AbiertoEn es cuándo se abrió (creado_en).',
+          'Una fila de los cierres (CU-31). EfectivoEsperado: abierto, se calcula ahora (inicial + efectivo cobrado);\ncerrado, es el snapshot del cierre (RN-44). AbiertoEn es cuándo se abrió (creado_en).',
         ),
     ),
-    pagina: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiCajaTurnosResponsePaginaRegExpTwo),
-    ]),
-    tamano: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiCajaTurnosResponseTamanoRegExpTwo),
-    ]),
-    total: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiCajaTurnosResponseTotalRegExpTwo),
-    ]),
-    totalPaginas: zod
-      .union([zod.int(), zod.stringFormat('int32', getApiCajaTurnosResponseTotalPaginasRegExpTwo)])
-      .optional(),
+    pagina: zod.int(),
+    tamano: zod.int(),
+    total: zod.int(),
+    totalPaginas: zod.int().optional(),
   })
   .describe('Respuesta estándar de todos los listados paginados.');
 
 /**
  * @summary CU-46: mi turno abierto, con lo cobrado por método y el efectivo esperado hasta ahora. Sin turno: 404.
  */
-export const getApiCajaTurnosActualResponseMontoInicialRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiCajaTurnosActualResponseTotalCobradoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiCajaTurnosActualResponseEfectivoEsperadoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiCajaTurnosActualResponseMontoDeclaradoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiCajaTurnosActualResponseDiferenciaRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiCajaTurnosActualResponseTotalesPorMetodoItemPagosRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const getApiCajaTurnosActualResponseTotalesPorMetodoItemTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
 export const GetApiCajaTurnosActualResponse = zod
   .object({
     id: zod.uuid(),
     cajeroId: zod.uuid(),
     cajero: zod.string(),
-    montoInicial: zod.union([
-      zod.number(),
-      zod.stringFormat('double', getApiCajaTurnosActualResponseMontoInicialRegExpTwo),
-    ]),
+    montoInicial: zod.number(),
     abiertoEn: zod.iso.datetime({ offset: true }),
     cerradoEn: zod.iso.datetime({ offset: true }).nullable(),
     abierto: zod.boolean(),
-    totalCobrado: zod.union([
-      zod.number(),
-      zod.stringFormat('double', getApiCajaTurnosActualResponseTotalCobradoRegExpTwo),
-    ]),
-    efectivoEsperado: zod.union([
-      zod.number(),
-      zod.stringFormat('double', getApiCajaTurnosActualResponseEfectivoEsperadoRegExpTwo),
-    ]),
-    montoDeclarado: zod
-      .union([
-        zod.number(),
-        zod.stringFormat('double', getApiCajaTurnosActualResponseMontoDeclaradoRegExpTwo),
-      ])
-      .nullable(),
-    diferencia: zod
-      .union([
-        zod.number(),
-        zod.stringFormat('double', getApiCajaTurnosActualResponseDiferenciaRegExpTwo),
-      ])
-      .nullable(),
+    totalCobrado: zod.number(),
+    efectivoEsperado: zod.number(),
+    montoDeclarado: zod.number().nullable(),
+    diferencia: zod.number().nullable(),
     observaciones: zod.string().nullable(),
     totalesPorMetodo: zod.array(
       zod.object({
-        metodo: zod.int().describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
-        pagos: zod.union([
-          zod.int(),
-          zod.stringFormat(
-            'int32',
-            getApiCajaTurnosActualResponseTotalesPorMetodoItemPagosRegExpTwo,
-          ),
-        ]),
-        total: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            getApiCajaTurnosActualResponseTotalesPorMetodoItemTotalRegExpTwo,
-          ),
-        ]),
+        metodo: zod
+          .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+          .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+        pagos: zod.int(),
+        total: zod.number(),
       }),
     ),
   })
@@ -315,15 +137,8 @@ export const GetApiCajaTurnosActualResponse = zod
  * @summary CU-30: cierra mi turno con el efectivo contado; guarda esperado (inicial + efectivo), declarado y diferencia.
 Sin turno abierto: 404. Si se guarda un cobro a la vez: 409.
  */
-export const postApiCajaTurnosActualCerrarBodyMontoDeclaradoMinOne = 0;
-export const postApiCajaTurnosActualCerrarBodyMontoDeclaradoMaxOne = 99999999.99;
-
-export const postApiCajaTurnosActualCerrarBodyMontoDeclaradoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
-export const postApiCajaTurnosActualCerrarBodyMontoDeclaradoMinTwo = 0;
-export const postApiCajaTurnosActualCerrarBodyMontoDeclaradoMaxTwo = 99999999.99;
+export const postApiCajaTurnosActualCerrarBodyMontoDeclaradoMin = 0;
+export const postApiCajaTurnosActualCerrarBodyMontoDeclaradoMax = 99999999.99;
 
 export const postApiCajaTurnosActualCerrarBodyObservacionesMin = 0;
 export const postApiCajaTurnosActualCerrarBodyObservacionesMax = 300;
@@ -331,16 +146,9 @@ export const postApiCajaTurnosActualCerrarBodyObservacionesMax = 300;
 export const PostApiCajaTurnosActualCerrarBody = zod
   .object({
     montoDeclarado: zod
-      .union([
-        zod
-          .number()
-          .min(postApiCajaTurnosActualCerrarBodyMontoDeclaradoMinOne)
-          .max(postApiCajaTurnosActualCerrarBodyMontoDeclaradoMaxOne),
-        zod
-          .stringFormat('double', postApiCajaTurnosActualCerrarBodyMontoDeclaradoRegExpTwo)
-          .min(postApiCajaTurnosActualCerrarBodyMontoDeclaradoMinTwo)
-          .max(postApiCajaTurnosActualCerrarBodyMontoDeclaradoMaxTwo),
-      ])
+      .number()
+      .min(postApiCajaTurnosActualCerrarBodyMontoDeclaradoMin)
+      .max(postApiCajaTurnosActualCerrarBodyMontoDeclaradoMax)
       .nullable(),
     observaciones: zod
       .string()
@@ -350,78 +158,27 @@ export const PostApiCajaTurnosActualCerrarBody = zod
   })
   .describe('CU-30: lo que el cajero contó en la caja.');
 
-export const postApiCajaTurnosActualCerrarResponseMontoInicialRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiCajaTurnosActualCerrarResponseTotalCobradoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiCajaTurnosActualCerrarResponseEfectivoEsperadoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiCajaTurnosActualCerrarResponseMontoDeclaradoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiCajaTurnosActualCerrarResponseDiferenciaRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiCajaTurnosActualCerrarResponseTotalesPorMetodoItemPagosRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiCajaTurnosActualCerrarResponseTotalesPorMetodoItemTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
 export const PostApiCajaTurnosActualCerrarResponse = zod
   .object({
     id: zod.uuid(),
     cajeroId: zod.uuid(),
     cajero: zod.string(),
-    montoInicial: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiCajaTurnosActualCerrarResponseMontoInicialRegExpTwo),
-    ]),
+    montoInicial: zod.number(),
     abiertoEn: zod.iso.datetime({ offset: true }),
     cerradoEn: zod.iso.datetime({ offset: true }).nullable(),
     abierto: zod.boolean(),
-    totalCobrado: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiCajaTurnosActualCerrarResponseTotalCobradoRegExpTwo),
-    ]),
-    efectivoEsperado: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiCajaTurnosActualCerrarResponseEfectivoEsperadoRegExpTwo),
-    ]),
-    montoDeclarado: zod
-      .union([
-        zod.number(),
-        zod.stringFormat('double', postApiCajaTurnosActualCerrarResponseMontoDeclaradoRegExpTwo),
-      ])
-      .nullable(),
-    diferencia: zod
-      .union([
-        zod.number(),
-        zod.stringFormat('double', postApiCajaTurnosActualCerrarResponseDiferenciaRegExpTwo),
-      ])
-      .nullable(),
+    totalCobrado: zod.number(),
+    efectivoEsperado: zod.number(),
+    montoDeclarado: zod.number().nullable(),
+    diferencia: zod.number().nullable(),
     observaciones: zod.string().nullable(),
     totalesPorMetodo: zod.array(
       zod.object({
-        metodo: zod.int().describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
-        pagos: zod.union([
-          zod.int(),
-          zod.stringFormat(
-            'int32',
-            postApiCajaTurnosActualCerrarResponseTotalesPorMetodoItemPagosRegExpTwo,
-          ),
-        ]),
-        total: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            postApiCajaTurnosActualCerrarResponseTotalesPorMetodoItemTotalRegExpTwo,
-          ),
-        ]),
+        metodo: zod
+          .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+          .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+        pagos: zod.int(),
+        total: zod.number(),
       }),
     ),
   })
@@ -434,69 +191,27 @@ export const ObtenerTurnoParams = zod.object({
   id: zod.uuid(),
 });
 
-export const obtenerTurnoResponseMontoInicialRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const obtenerTurnoResponseTotalCobradoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const obtenerTurnoResponseEfectivoEsperadoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const obtenerTurnoResponseMontoDeclaradoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const obtenerTurnoResponseDiferenciaRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const obtenerTurnoResponseTotalesPorMetodoItemPagosRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const obtenerTurnoResponseTotalesPorMetodoItemTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
 export const ObtenerTurnoResponse = zod
   .object({
     id: zod.uuid(),
     cajeroId: zod.uuid(),
     cajero: zod.string(),
-    montoInicial: zod.union([
-      zod.number(),
-      zod.stringFormat('double', obtenerTurnoResponseMontoInicialRegExpTwo),
-    ]),
+    montoInicial: zod.number(),
     abiertoEn: zod.iso.datetime({ offset: true }),
     cerradoEn: zod.iso.datetime({ offset: true }).nullable(),
     abierto: zod.boolean(),
-    totalCobrado: zod.union([
-      zod.number(),
-      zod.stringFormat('double', obtenerTurnoResponseTotalCobradoRegExpTwo),
-    ]),
-    efectivoEsperado: zod.union([
-      zod.number(),
-      zod.stringFormat('double', obtenerTurnoResponseEfectivoEsperadoRegExpTwo),
-    ]),
-    montoDeclarado: zod
-      .union([
-        zod.number(),
-        zod.stringFormat('double', obtenerTurnoResponseMontoDeclaradoRegExpTwo),
-      ])
-      .nullable(),
-    diferencia: zod
-      .union([zod.number(), zod.stringFormat('double', obtenerTurnoResponseDiferenciaRegExpTwo)])
-      .nullable(),
+    totalCobrado: zod.number(),
+    efectivoEsperado: zod.number(),
+    montoDeclarado: zod.number().nullable(),
+    diferencia: zod.number().nullable(),
     observaciones: zod.string().nullable(),
     totalesPorMetodo: zod.array(
       zod.object({
-        metodo: zod.int().describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
-        pagos: zod.union([
-          zod.int(),
-          zod.stringFormat('int32', obtenerTurnoResponseTotalesPorMetodoItemPagosRegExpTwo),
-        ]),
-        total: zod.union([
-          zod.number(),
-          zod.stringFormat('double', obtenerTurnoResponseTotalesPorMetodoItemTotalRegExpTwo),
-        ]),
+        metodo: zod
+          .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+          .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+        pagos: zod.int(),
+        total: zod.number(),
       }),
     ),
   })

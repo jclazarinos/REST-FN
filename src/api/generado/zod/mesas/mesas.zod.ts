@@ -18,65 +18,37 @@ export const GetApiMesasQueryParams = zod.object({
     ),
 });
 
-export const getApiMesasResponseNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiMesasResponseCapacidadRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
 export const GetApiMesasResponseItem = zod
   .object({
     id: zod.uuid(),
-    numero: zod.union([zod.int(), zod.stringFormat('int32', getApiMesasResponseNumeroRegExpTwo)]),
-    capacidad: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiMesasResponseCapacidadRegExpTwo),
-    ]),
+    numero: zod.int(),
+    capacidad: zod.int(),
     zona: zod.string().nullable(),
     activa: zod.boolean(),
     pedidoActivoId: zod.uuid().nullable(),
     ocupada: zod.boolean().optional(),
   })
   .describe(
-    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\r\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).',
+    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).',
   );
 export const GetApiMesasResponse = zod.array(GetApiMesasResponseItem);
 
-export const postApiMesasBodyNumeroMinOne = 1;
-export const postApiMesasBodyNumeroMaxOne = 9999;
+export const postApiMesasBodyNumeroMin = 1;
+export const postApiMesasBodyNumeroMax = 9999;
 
-export const postApiMesasBodyNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const postApiMesasBodyNumeroMinTwo = 1;
-export const postApiMesasBodyNumeroMaxTwo = 9999;
-
-export const postApiMesasBodyCapacidadMinOne = 1;
-export const postApiMesasBodyCapacidadMaxOne = 50;
-
-export const postApiMesasBodyCapacidadRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const postApiMesasBodyCapacidadMinTwo = 1;
-export const postApiMesasBodyCapacidadMaxTwo = 50;
+export const postApiMesasBodyCapacidadMin = 1;
+export const postApiMesasBodyCapacidadMax = 50;
 
 export const postApiMesasBodyZonaMin = 0;
 export const postApiMesasBodyZonaMax = 50;
 
 export const PostApiMesasBody = zod
   .object({
-    numero: zod
-      .union([
-        zod.int().min(postApiMesasBodyNumeroMinOne).max(postApiMesasBodyNumeroMaxOne),
-        zod
-          .stringFormat('int32', postApiMesasBodyNumeroRegExpTwo)
-          .min(postApiMesasBodyNumeroMinTwo)
-          .max(postApiMesasBodyNumeroMaxTwo),
-      ])
-      .optional(),
+    numero: zod.int().min(postApiMesasBodyNumeroMin).max(postApiMesasBodyNumeroMax).optional(),
     capacidad: zod
-      .union([
-        zod.int().min(postApiMesasBodyCapacidadMinOne).max(postApiMesasBodyCapacidadMaxOne),
-        zod
-          .stringFormat('int32', postApiMesasBodyCapacidadRegExpTwo)
-          .min(postApiMesasBodyCapacidadMinTwo)
-          .max(postApiMesasBodyCapacidadMaxTwo),
-      ])
+      .int()
+      .min(postApiMesasBodyCapacidadMin)
+      .max(postApiMesasBodyCapacidadMax)
       .optional(),
     zona: zod.string().min(postApiMesasBodyZonaMin).max(postApiMesasBodyZonaMax).nullish(),
     activa: zod.boolean().optional(),
@@ -85,48 +57,36 @@ export const PostApiMesasBody = zod
     'Sirve para crear y para actualizar. Para "retirar" una mesa se envía activa: false (no hay borrado).',
   );
 
-export const postApiMesasResponseNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const postApiMesasResponseCapacidadRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
 export const PostApiMesasResponse = zod
   .object({
     id: zod.uuid(),
-    numero: zod.union([zod.int(), zod.stringFormat('int32', postApiMesasResponseNumeroRegExpTwo)]),
-    capacidad: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', postApiMesasResponseCapacidadRegExpTwo),
-    ]),
+    numero: zod.int(),
+    capacidad: zod.int(),
     zona: zod.string().nullable(),
     activa: zod.boolean(),
     pedidoActivoId: zod.uuid().nullable(),
     ocupada: zod.boolean().optional(),
   })
   .describe(
-    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\r\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).',
+    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).',
   );
 
 export const ObtenerMesaParams = zod.object({
   id: zod.uuid(),
 });
 
-export const obtenerMesaResponseNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const obtenerMesaResponseCapacidadRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
 export const ObtenerMesaResponse = zod
   .object({
     id: zod.uuid(),
-    numero: zod.union([zod.int(), zod.stringFormat('int32', obtenerMesaResponseNumeroRegExpTwo)]),
-    capacidad: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', obtenerMesaResponseCapacidadRegExpTwo),
-    ]),
+    numero: zod.int(),
+    capacidad: zod.int(),
     zona: zod.string().nullable(),
     activa: zod.boolean(),
     pedidoActivoId: zod.uuid().nullable(),
     ocupada: zod.boolean().optional(),
   })
   .describe(
-    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\r\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).',
+    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).',
   );
 
 /**
@@ -136,44 +96,22 @@ export const PutApiMesasIdParams = zod.object({
   id: zod.uuid(),
 });
 
-export const putApiMesasIdBodyNumeroMinOne = 1;
-export const putApiMesasIdBodyNumeroMaxOne = 9999;
+export const putApiMesasIdBodyNumeroMin = 1;
+export const putApiMesasIdBodyNumeroMax = 9999;
 
-export const putApiMesasIdBodyNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const putApiMesasIdBodyNumeroMinTwo = 1;
-export const putApiMesasIdBodyNumeroMaxTwo = 9999;
-
-export const putApiMesasIdBodyCapacidadMinOne = 1;
-export const putApiMesasIdBodyCapacidadMaxOne = 50;
-
-export const putApiMesasIdBodyCapacidadRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const putApiMesasIdBodyCapacidadMinTwo = 1;
-export const putApiMesasIdBodyCapacidadMaxTwo = 50;
+export const putApiMesasIdBodyCapacidadMin = 1;
+export const putApiMesasIdBodyCapacidadMax = 50;
 
 export const putApiMesasIdBodyZonaMin = 0;
 export const putApiMesasIdBodyZonaMax = 50;
 
 export const PutApiMesasIdBody = zod
   .object({
-    numero: zod
-      .union([
-        zod.int().min(putApiMesasIdBodyNumeroMinOne).max(putApiMesasIdBodyNumeroMaxOne),
-        zod
-          .stringFormat('int32', putApiMesasIdBodyNumeroRegExpTwo)
-          .min(putApiMesasIdBodyNumeroMinTwo)
-          .max(putApiMesasIdBodyNumeroMaxTwo),
-      ])
-      .optional(),
+    numero: zod.int().min(putApiMesasIdBodyNumeroMin).max(putApiMesasIdBodyNumeroMax).optional(),
     capacidad: zod
-      .union([
-        zod.int().min(putApiMesasIdBodyCapacidadMinOne).max(putApiMesasIdBodyCapacidadMaxOne),
-        zod
-          .stringFormat('int32', putApiMesasIdBodyCapacidadRegExpTwo)
-          .min(putApiMesasIdBodyCapacidadMinTwo)
-          .max(putApiMesasIdBodyCapacidadMaxTwo),
-      ])
+      .int()
+      .min(putApiMesasIdBodyCapacidadMin)
+      .max(putApiMesasIdBodyCapacidadMax)
       .optional(),
     zona: zod.string().min(putApiMesasIdBodyZonaMin).max(putApiMesasIdBodyZonaMax).nullish(),
     activa: zod.boolean().optional(),
@@ -182,22 +120,16 @@ export const PutApiMesasIdBody = zod
     'Sirve para crear y para actualizar. Para "retirar" una mesa se envía activa: false (no hay borrado).',
   );
 
-export const putApiMesasIdResponseNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const putApiMesasIdResponseCapacidadRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
 export const PutApiMesasIdResponse = zod
   .object({
     id: zod.uuid(),
-    numero: zod.union([zod.int(), zod.stringFormat('int32', putApiMesasIdResponseNumeroRegExpTwo)]),
-    capacidad: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', putApiMesasIdResponseCapacidadRegExpTwo),
-    ]),
+    numero: zod.int(),
+    capacidad: zod.int(),
     zona: zod.string().nullable(),
     activa: zod.boolean(),
     pedidoActivoId: zod.uuid().nullable(),
     ocupada: zod.boolean().optional(),
   })
   .describe(
-    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\r\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).',
+    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).',
   );

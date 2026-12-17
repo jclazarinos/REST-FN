@@ -8,4 +8,9 @@
 /**
  * RN-48: un comprobante solo pasa de Emitido a Anulado.
  */
-export type EstadoComprobante = number;
+export type EstadoComprobante = (typeof EstadoComprobante)[keyof typeof EstadoComprobante];
+
+export const EstadoComprobante = {
+  Emitido: 'Emitido',
+  Anulado: 'Anulado',
+} as const;

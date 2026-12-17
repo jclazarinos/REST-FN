@@ -11,10 +11,7 @@
 export interface VentaMeseroDto {
   meseroId: string;
   mesero: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  pedidos: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  total: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  ticketPromedio: number | string;
+  pedidos: number;
+  total: number;
+  ticketPromedio: number;
 }

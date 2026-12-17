@@ -11,7 +11,6 @@
 export interface ProductoSedeDto {
   localId: string;
   local: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  precio: number | string;
+  precio: number;
   visible: boolean;
 }

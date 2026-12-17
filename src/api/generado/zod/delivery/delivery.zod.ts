@@ -10,59 +10,18 @@ import * as zod from 'zod';
  * @summary CU-44: el panel de delivery, del más reciente al más antiguo, con cuántos platos siguen en cocina.
 Filtros opcionales: estado de la entrega y fecha (de Lima; si no se manda, no se asume hoy).
  */
-export const getApiDeliveryQueryPaginaMinOne = 1;
-export const getApiDeliveryQueryPaginaMaxOne = 2147483647;
+export const getApiDeliveryQueryPaginaMin = 1;
+export const getApiDeliveryQueryPaginaMax = 2147483647;
 
-export const getApiDeliveryQueryPaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiDeliveryQueryPaginaMinTwo = 1;
-export const getApiDeliveryQueryPaginaMaxTwo = 2147483647;
-
-export const getApiDeliveryQueryTamanoMinOne = 1;
-export const getApiDeliveryQueryTamanoMaxOne = 100;
-
-export const getApiDeliveryQueryTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiDeliveryQueryTamanoMinTwo = 1;
-export const getApiDeliveryQueryTamanoMaxTwo = 100;
+export const getApiDeliveryQueryTamanoMin = 1;
+export const getApiDeliveryQueryTamanoMax = 100;
 
 export const GetApiDeliveryQueryParams = zod.object({
-  Estado: zod.int().optional(),
+  Estado: zod.enum(['Pendiente', 'EnCamino', 'Entregado', 'Fallido', 'Cancelada']).optional(),
   Fecha: zod.iso.date().optional().describe('Fecha de Lima en que se registró el pedido.'),
-  Pagina: zod
-    .union([
-      zod.int().min(getApiDeliveryQueryPaginaMinOne).max(getApiDeliveryQueryPaginaMaxOne),
-      zod
-        .stringFormat('int32', getApiDeliveryQueryPaginaRegExpTwo)
-        .min(getApiDeliveryQueryPaginaMinTwo)
-        .max(getApiDeliveryQueryPaginaMaxTwo),
-    ])
-    .optional(),
-  Tamano: zod
-    .union([
-      zod.int().min(getApiDeliveryQueryTamanoMinOne).max(getApiDeliveryQueryTamanoMaxOne),
-      zod
-        .stringFormat('int32', getApiDeliveryQueryTamanoRegExpTwo)
-        .min(getApiDeliveryQueryTamanoMinTwo)
-        .max(getApiDeliveryQueryTamanoMaxTwo),
-    ])
-    .optional(),
+  Pagina: zod.int().min(getApiDeliveryQueryPaginaMin).max(getApiDeliveryQueryPaginaMax).optional(),
+  Tamano: zod.int().min(getApiDeliveryQueryTamanoMin).max(getApiDeliveryQueryTamanoMax).optional(),
 });
-
-export const getApiDeliveryResponseItemsItemNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiDeliveryResponseItemsItemCostoEnvioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiDeliveryResponseItemsItemPlatosEnCocinaRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const getApiDeliveryResponseItemsItemTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiDeliveryResponsePaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiDeliveryResponseTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiDeliveryResponseTotalRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiDeliveryResponseTotalPaginasRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const GetApiDeliveryResponse = zod
   .object({
@@ -71,56 +30,34 @@ export const GetApiDeliveryResponse = zod
         .object({
           pedidoId: zod.uuid(),
           fecha: zod.iso.date(),
-          numero: zod.union([
-            zod.int(),
-            zod.stringFormat('int32', getApiDeliveryResponseItemsItemNumeroRegExpTwo),
-          ]),
+          numero: zod.int(),
           estadoPedido: zod
-            .int()
+            .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
             .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
           estado: zod
-            .int()
+            .enum(['Pendiente', 'EnCamino', 'Entregado', 'Fallido', 'Cancelada'])
             .describe(
-              'RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\r\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales.',
+              'RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales.',
             ),
           direccion: zod.string(),
           nombreContacto: zod.string(),
           telefonoContacto: zod.string(),
           proveedor: zod.string(),
-          costoEnvio: zod
-            .union([
-              zod.number(),
-              zod.stringFormat('double', getApiDeliveryResponseItemsItemCostoEnvioRegExpTwo),
-            ])
-            .nullable(),
-          platosEnCocina: zod.union([
-            zod.int(),
-            zod.stringFormat('int32', getApiDeliveryResponseItemsItemPlatosEnCocinaRegExpTwo),
-          ]),
-          total: zod.union([
-            zod.number(),
-            zod.stringFormat('double', getApiDeliveryResponseItemsItemTotalRegExpTwo),
-          ]),
+          costoEnvio: zod.number().nullable(),
+          platosEnCocina: zod.int(),
+          total: zod.number(),
           creadoEn: zod.iso.datetime({ offset: true }),
           despachadoEn: zod.iso.datetime({ offset: true }).nullable(),
           entregadoEn: zod.iso.datetime({ offset: true }).nullable(),
         })
         .describe(
-          'Una fila del panel de delivery (CU-44): el pedido sin sus platos, con su entrega y cuántos platos siguen en cocina\r\n(Pendiente o EnPreparacion): cuando llega a 0, se puede despachar (RN-75). Total sigue RN-31; el costo de envío\r\nNO lo incluye (RN-79).',
+          'Una fila del panel de delivery (CU-44): el pedido sin sus platos, con su entrega y cuántos platos siguen en cocina\n(Pendiente o EnPreparacion): cuando llega a 0, se puede despachar (RN-75). Total sigue RN-31; el costo de envío\nNO lo incluye (RN-79).',
         ),
     ),
-    pagina: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiDeliveryResponsePaginaRegExpTwo),
-    ]),
-    tamano: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiDeliveryResponseTamanoRegExpTwo),
-    ]),
-    total: zod.union([zod.int(), zod.stringFormat('int32', getApiDeliveryResponseTotalRegExpTwo)]),
-    totalPaginas: zod
-      .union([zod.int(), zod.stringFormat('int32', getApiDeliveryResponseTotalPaginasRegExpTwo)])
-      .optional(),
+    pagina: zod.int(),
+    tamano: zod.int(),
+    total: zod.int(),
+    totalPaginas: zod.int().optional(),
   })
   .describe('Respuesta estándar de todos los listados paginados.');
 
@@ -144,24 +81,14 @@ export const postApiDeliveryBodyTelefonoContactoRegExp = new RegExp('^\\+?[0-9 ]
 export const postApiDeliveryBodyProveedorMin = 0;
 export const postApiDeliveryBodyProveedorMax = 50;
 
-export const postApiDeliveryBodyCostoEnvioMinOne = 0;
-export const postApiDeliveryBodyCostoEnvioMaxOne = 99999999.99;
-
-export const postApiDeliveryBodyCostoEnvioRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$');
-
-export const postApiDeliveryBodyCostoEnvioMinTwo = 0;
-export const postApiDeliveryBodyCostoEnvioMaxTwo = 99999999.99;
+export const postApiDeliveryBodyCostoEnvioMin = 0;
+export const postApiDeliveryBodyCostoEnvioMax = 99999999.99;
 
 export const postApiDeliveryBodyObservacionesMin = 0;
 export const postApiDeliveryBodyObservacionesMax = 300;
 
-export const postApiDeliveryBodyDetallesItemCantidadMinOne = 1;
-export const postApiDeliveryBodyDetallesItemCantidadMaxOne = 99;
-
-export const postApiDeliveryBodyDetallesItemCantidadRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const postApiDeliveryBodyDetallesItemCantidadMinTwo = 1;
-export const postApiDeliveryBodyDetallesItemCantidadMaxTwo = 99;
+export const postApiDeliveryBodyDetallesItemCantidadMin = 1;
+export const postApiDeliveryBodyDetallesItemCantidadMax = 99;
 
 export const postApiDeliveryBodyDetallesItemNotaMin = 0;
 export const postApiDeliveryBodyDetallesItemNotaMax = 200;
@@ -195,18 +122,9 @@ export const PostApiDeliveryBody = zod
       .max(postApiDeliveryBodyProveedorMax)
       .nullish(),
     costoEnvio: zod
-      .union([
-        zod
-          .number()
-          .min(postApiDeliveryBodyCostoEnvioMinOne)
-          .max(postApiDeliveryBodyCostoEnvioMaxOne)
-          .describe('RN-79: opcional, &gt;= 0 y con 2 decimales. Informativo: no suma al total.'),
-        zod
-          .stringFormat('double', postApiDeliveryBodyCostoEnvioRegExpTwo)
-          .min(postApiDeliveryBodyCostoEnvioMinTwo)
-          .max(postApiDeliveryBodyCostoEnvioMaxTwo)
-          .describe('RN-79: opcional, &gt;= 0 y con 2 decimales. Informativo: no suma al total.'),
-      ])
+      .number()
+      .min(postApiDeliveryBodyCostoEnvioMin)
+      .max(postApiDeliveryBodyCostoEnvioMax)
       .nullish()
       .describe('RN-79: opcional, &gt;= 0 y con 2 decimales. Informativo: no suma al total.'),
     observaciones: zod
@@ -220,16 +138,9 @@ export const PostApiDeliveryBody = zod
           .object({
             productoId: zod.uuid().nullable(),
             cantidad: zod
-              .union([
-                zod
-                  .int()
-                  .min(postApiDeliveryBodyDetallesItemCantidadMinOne)
-                  .max(postApiDeliveryBodyDetallesItemCantidadMaxOne),
-                zod
-                  .stringFormat('int32', postApiDeliveryBodyDetallesItemCantidadRegExpTwo)
-                  .min(postApiDeliveryBodyDetallesItemCantidadMinTwo)
-                  .max(postApiDeliveryBodyDetallesItemCantidadMaxTwo),
-              ])
+              .int()
+              .min(postApiDeliveryBodyDetallesItemCantidadMin)
+              .max(postApiDeliveryBodyDetallesItemCantidadMax)
               .optional(),
             nota: zod
               .string()
@@ -245,86 +156,38 @@ export const PostApiDeliveryBody = zod
       .max(postApiDeliveryBodyDetallesMax),
   })
   .describe(
-    'CU-25: el pedido Delivery y su entrega en una sola petición (RN-36). Al menos un plato: un delivery vacío no tiene\r\nsentido (a diferencia de una mesa, que se abre al sentar a los clientes). Proveedor por defecto: InDrive.',
+    'CU-25: el pedido Delivery y su entrega en una sola petición (RN-36). Al menos un plato: un delivery vacío no tiene\nsentido (a diferencia de una mesa, que se abre al sentar a los clientes). Proveedor por defecto: InDrive.',
   );
-
-export const postApiDeliveryResponseNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const postApiDeliveryResponseMesaNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const postApiDeliveryResponseSubtotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryResponseDescuentoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryResponseTotalRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$');
-export const postApiDeliveryResponseDetallesItemCantidadRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiDeliveryResponseDetallesItemPrecioUnitarioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryResponseDetallesItemImporteRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryResponseEntregaTwoCostoEnvioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryResponsePromocionTwoValorRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
 
 export const PostApiDeliveryResponse = zod
   .object({
     id: zod.uuid(),
     fecha: zod.iso.date(),
-    numero: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', postApiDeliveryResponseNumeroRegExpTwo),
-    ]),
-    tipo: zod.int(),
+    numero: zod.int(),
+    tipo: zod.enum(['Salon', 'ParaLlevar', 'Delivery']),
     estado: zod
-      .int()
+      .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
       .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
     mesaId: zod.uuid().nullable(),
-    mesaNumero: zod
-      .union([zod.int(), zod.stringFormat('int32', postApiDeliveryResponseMesaNumeroRegExpTwo)])
-      .nullable(),
+    mesaNumero: zod.int().nullable(),
     meseroId: zod.uuid(),
     mesero: zod.string(),
     observaciones: zod.string().nullable(),
-    subtotal: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiDeliveryResponseSubtotalRegExpTwo),
-    ]),
-    descuento: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiDeliveryResponseDescuentoRegExpTwo),
-    ]),
-    total: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiDeliveryResponseTotalRegExpTwo),
-    ]),
+    subtotal: zod.number(),
+    descuento: zod.number(),
+    total: zod.number(),
     creadoEn: zod.iso.datetime({ offset: true }),
     detalles: zod.array(
       zod.object({
         id: zod.uuid(),
         productoId: zod.uuid(),
         producto: zod.string(),
-        cantidad: zod.union([
-          zod.int(),
-          zod.stringFormat('int32', postApiDeliveryResponseDetallesItemCantidadRegExpTwo),
-        ]),
-        precioUnitario: zod.union([
-          zod.number(),
-          zod.stringFormat('double', postApiDeliveryResponseDetallesItemPrecioUnitarioRegExpTwo),
-        ]),
-        importe: zod.union([
-          zod.number(),
-          zod.stringFormat('double', postApiDeliveryResponseDetallesItemImporteRegExpTwo),
-        ]),
+        cantidad: zod.int(),
+        precioUnitario: zod.number(),
+        importe: zod.number(),
         nota: zod.string().nullable(),
         estadoCocina: zod
-          .int()
+          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
           .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
         motivoCancelacion: zod.string().nullable(),
       }),
@@ -335,21 +198,16 @@ export const PostApiDeliveryResponse = zod
         .object({
           id: zod.uuid(),
           estado: zod
-            .int()
+            .enum(['Pendiente', 'EnCamino', 'Entregado', 'Fallido', 'Cancelada'])
             .describe(
-              'RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\r\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales.',
+              'RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales.',
             ),
           direccion: zod.string(),
           referencia: zod.string().nullable(),
           nombreContacto: zod.string(),
           telefonoContacto: zod.string(),
           proveedor: zod.string(),
-          costoEnvio: zod
-            .union([
-              zod.number(),
-              zod.stringFormat('double', postApiDeliveryResponseEntregaTwoCostoEnvioRegExpTwo),
-            ])
-            .nullable(),
+          costoEnvio: zod.number().nullable(),
           motivoFallo: zod.string().nullable(),
           despachadoEn: zod.iso.datetime({ offset: true }).nullable(),
           entregadoEn: zod.iso.datetime({ offset: true }).nullable(),
@@ -365,7 +223,7 @@ export const PostApiDeliveryResponse = zod
           id: zod.uuid(),
           nombres: zod.string(),
           tipo: zod
-            .int()
+            .enum(['Cliente', 'Colaborador'])
             .describe(
               'Colaborador: personal de la empresa (promociones dirigidas); puede vincularse a un usuario (RN-100).',
             ),
@@ -379,27 +237,24 @@ export const PostApiDeliveryResponse = zod
           id: zod.uuid(),
           nombre: zod.string(),
           tipoDescuento: zod
-            .int()
+            .enum(['Porcentaje', 'MontoFijo'])
             .describe(
               'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
             ),
-          valor: zod.union([
-            zod.number(),
-            zod.stringFormat('double', postApiDeliveryResponsePromocionTwoValorRegExpTwo),
-          ]),
+          valor: zod.number(),
           dirigidaA: zod
-            .int()
+            .enum(['Todos', 'Clientes', 'Colaboradores'])
             .describe(
               'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
             ),
         })
         .describe(
-          'CU-54: la promoción aplicada. Tipo, valor y público son la copia congelada en el pedido (RN-105), no los de hoy de la\r\npromoción; el nombre sí es el actual.',
+          'CU-54: la promoción aplicada. Tipo, valor y público son la copia congelada en el pedido (RN-105), no los de hoy de la\npromoción; el nombre sí es el actual.',
         ),
     ]),
   })
   .describe(
-    'Un pedido con sus platos. Subtotal y Total no se guardan (RN-31): se calculan con los platos no cancelados.\r\nNumero es el del día en la sede: "#12" junto con Fecha. Entrega solo viene en los pedidos Delivery (RN-36).',
+    'Un pedido con sus platos. Subtotal y Total no se guardan (RN-31): se calculan con los platos no cancelados.\nNumero es el del día en la sede: "#12" junto con Fecha. Entrega solo viene en los pedidos Delivery (RN-36).',
   );
 
 /**
@@ -409,83 +264,35 @@ export const ObtenerDeliveryParams = zod.object({
   pedidoId: zod.uuid(),
 });
 
-export const obtenerDeliveryResponseNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const obtenerDeliveryResponseMesaNumeroRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const obtenerDeliveryResponseSubtotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const obtenerDeliveryResponseDescuentoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const obtenerDeliveryResponseTotalRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$');
-export const obtenerDeliveryResponseDetallesItemCantidadRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const obtenerDeliveryResponseDetallesItemPrecioUnitarioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const obtenerDeliveryResponseDetallesItemImporteRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const obtenerDeliveryResponseEntregaTwoCostoEnvioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const obtenerDeliveryResponsePromocionTwoValorRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
 export const ObtenerDeliveryResponse = zod
   .object({
     id: zod.uuid(),
     fecha: zod.iso.date(),
-    numero: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', obtenerDeliveryResponseNumeroRegExpTwo),
-    ]),
-    tipo: zod.int(),
+    numero: zod.int(),
+    tipo: zod.enum(['Salon', 'ParaLlevar', 'Delivery']),
     estado: zod
-      .int()
+      .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
       .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
     mesaId: zod.uuid().nullable(),
-    mesaNumero: zod
-      .union([zod.int(), zod.stringFormat('int32', obtenerDeliveryResponseMesaNumeroRegExpTwo)])
-      .nullable(),
+    mesaNumero: zod.int().nullable(),
     meseroId: zod.uuid(),
     mesero: zod.string(),
     observaciones: zod.string().nullable(),
-    subtotal: zod.union([
-      zod.number(),
-      zod.stringFormat('double', obtenerDeliveryResponseSubtotalRegExpTwo),
-    ]),
-    descuento: zod.union([
-      zod.number(),
-      zod.stringFormat('double', obtenerDeliveryResponseDescuentoRegExpTwo),
-    ]),
-    total: zod.union([
-      zod.number(),
-      zod.stringFormat('double', obtenerDeliveryResponseTotalRegExpTwo),
-    ]),
+    subtotal: zod.number(),
+    descuento: zod.number(),
+    total: zod.number(),
     creadoEn: zod.iso.datetime({ offset: true }),
     detalles: zod.array(
       zod.object({
         id: zod.uuid(),
         productoId: zod.uuid(),
         producto: zod.string(),
-        cantidad: zod.union([
-          zod.int(),
-          zod.stringFormat('int32', obtenerDeliveryResponseDetallesItemCantidadRegExpTwo),
-        ]),
-        precioUnitario: zod.union([
-          zod.number(),
-          zod.stringFormat('double', obtenerDeliveryResponseDetallesItemPrecioUnitarioRegExpTwo),
-        ]),
-        importe: zod.union([
-          zod.number(),
-          zod.stringFormat('double', obtenerDeliveryResponseDetallesItemImporteRegExpTwo),
-        ]),
+        cantidad: zod.int(),
+        precioUnitario: zod.number(),
+        importe: zod.number(),
         nota: zod.string().nullable(),
         estadoCocina: zod
-          .int()
+          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
           .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
         motivoCancelacion: zod.string().nullable(),
       }),
@@ -496,21 +303,16 @@ export const ObtenerDeliveryResponse = zod
         .object({
           id: zod.uuid(),
           estado: zod
-            .int()
+            .enum(['Pendiente', 'EnCamino', 'Entregado', 'Fallido', 'Cancelada'])
             .describe(
-              'RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\r\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales.',
+              'RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales.',
             ),
           direccion: zod.string(),
           referencia: zod.string().nullable(),
           nombreContacto: zod.string(),
           telefonoContacto: zod.string(),
           proveedor: zod.string(),
-          costoEnvio: zod
-            .union([
-              zod.number(),
-              zod.stringFormat('double', obtenerDeliveryResponseEntregaTwoCostoEnvioRegExpTwo),
-            ])
-            .nullable(),
+          costoEnvio: zod.number().nullable(),
           motivoFallo: zod.string().nullable(),
           despachadoEn: zod.iso.datetime({ offset: true }).nullable(),
           entregadoEn: zod.iso.datetime({ offset: true }).nullable(),
@@ -526,7 +328,7 @@ export const ObtenerDeliveryResponse = zod
           id: zod.uuid(),
           nombres: zod.string(),
           tipo: zod
-            .int()
+            .enum(['Cliente', 'Colaborador'])
             .describe(
               'Colaborador: personal de la empresa (promociones dirigidas); puede vincularse a un usuario (RN-100).',
             ),
@@ -540,27 +342,24 @@ export const ObtenerDeliveryResponse = zod
           id: zod.uuid(),
           nombre: zod.string(),
           tipoDescuento: zod
-            .int()
+            .enum(['Porcentaje', 'MontoFijo'])
             .describe(
               'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
             ),
-          valor: zod.union([
-            zod.number(),
-            zod.stringFormat('double', obtenerDeliveryResponsePromocionTwoValorRegExpTwo),
-          ]),
+          valor: zod.number(),
           dirigidaA: zod
-            .int()
+            .enum(['Todos', 'Clientes', 'Colaboradores'])
             .describe(
               'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
             ),
         })
         .describe(
-          'CU-54: la promoción aplicada. Tipo, valor y público son la copia congelada en el pedido (RN-105), no los de hoy de la\r\npromoción; el nombre sí es el actual.',
+          'CU-54: la promoción aplicada. Tipo, valor y público son la copia congelada en el pedido (RN-105), no los de hoy de la\npromoción; el nombre sí es el actual.',
         ),
     ]),
   })
   .describe(
-    'Un pedido con sus platos. Subtotal y Total no se guardan (RN-31): se calculan con los platos no cancelados.\r\nNumero es el del día en la sede: "#12" junto con Fecha. Entrega solo viene en los pedidos Delivery (RN-36).',
+    'Un pedido con sus platos. Subtotal y Total no se guardan (RN-31): se calculan con los platos no cancelados.\nNumero es el del día en la sede: "#12" junto con Fecha. Entrega solo viene en los pedidos Delivery (RN-36).',
   );
 
 /**
@@ -574,15 +373,8 @@ export const PostApiDeliveryPedidoIdDespacharParams = zod.object({
 export const postApiDeliveryPedidoIdDespacharBodyTwoProveedorMin = 0;
 export const postApiDeliveryPedidoIdDespacharBodyTwoProveedorMax = 50;
 
-export const postApiDeliveryPedidoIdDespacharBodyTwoCostoEnvioMinOne = 0;
-export const postApiDeliveryPedidoIdDespacharBodyTwoCostoEnvioMaxOne = 99999999.99;
-
-export const postApiDeliveryPedidoIdDespacharBodyTwoCostoEnvioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
-export const postApiDeliveryPedidoIdDespacharBodyTwoCostoEnvioMinTwo = 0;
-export const postApiDeliveryPedidoIdDespacharBodyTwoCostoEnvioMaxTwo = 99999999.99;
+export const postApiDeliveryPedidoIdDespacharBodyTwoCostoEnvioMin = 0;
+export const postApiDeliveryPedidoIdDespacharBodyTwoCostoEnvioMax = 99999999.99;
 
 export const PostApiDeliveryPedidoIdDespacharBody = zod.union([
   zod.null(),
@@ -594,16 +386,9 @@ export const PostApiDeliveryPedidoIdDespacharBody = zod.union([
         .max(postApiDeliveryPedidoIdDespacharBodyTwoProveedorMax)
         .nullish(),
       costoEnvio: zod
-        .union([
-          zod
-            .number()
-            .min(postApiDeliveryPedidoIdDespacharBodyTwoCostoEnvioMinOne)
-            .max(postApiDeliveryPedidoIdDespacharBodyTwoCostoEnvioMaxOne),
-          zod
-            .stringFormat('double', postApiDeliveryPedidoIdDespacharBodyTwoCostoEnvioRegExpTwo)
-            .min(postApiDeliveryPedidoIdDespacharBodyTwoCostoEnvioMinTwo)
-            .max(postApiDeliveryPedidoIdDespacharBodyTwoCostoEnvioMaxTwo),
-        ])
+        .number()
+        .min(postApiDeliveryPedidoIdDespacharBodyTwoCostoEnvioMin)
+        .max(postApiDeliveryPedidoIdDespacharBodyTwoCostoEnvioMax)
         .nullish(),
     })
     .describe(
@@ -611,100 +396,35 @@ export const PostApiDeliveryPedidoIdDespacharBody = zod.union([
     ),
 ]);
 
-export const postApiDeliveryPedidoIdDespacharResponseNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiDeliveryPedidoIdDespacharResponseMesaNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiDeliveryPedidoIdDespacharResponseSubtotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryPedidoIdDespacharResponseDescuentoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryPedidoIdDespacharResponseTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryPedidoIdDespacharResponseDetallesItemCantidadRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiDeliveryPedidoIdDespacharResponseDetallesItemPrecioUnitarioRegExpTwo =
-  new RegExp('^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$');
-export const postApiDeliveryPedidoIdDespacharResponseDetallesItemImporteRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryPedidoIdDespacharResponseEntregaTwoCostoEnvioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryPedidoIdDespacharResponsePromocionTwoValorRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
 export const PostApiDeliveryPedidoIdDespacharResponse = zod
   .object({
     id: zod.uuid(),
     fecha: zod.iso.date(),
-    numero: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', postApiDeliveryPedidoIdDespacharResponseNumeroRegExpTwo),
-    ]),
-    tipo: zod.int(),
+    numero: zod.int(),
+    tipo: zod.enum(['Salon', 'ParaLlevar', 'Delivery']),
     estado: zod
-      .int()
+      .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
       .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
     mesaId: zod.uuid().nullable(),
-    mesaNumero: zod
-      .union([
-        zod.int(),
-        zod.stringFormat('int32', postApiDeliveryPedidoIdDespacharResponseMesaNumeroRegExpTwo),
-      ])
-      .nullable(),
+    mesaNumero: zod.int().nullable(),
     meseroId: zod.uuid(),
     mesero: zod.string(),
     observaciones: zod.string().nullable(),
-    subtotal: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiDeliveryPedidoIdDespacharResponseSubtotalRegExpTwo),
-    ]),
-    descuento: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiDeliveryPedidoIdDespacharResponseDescuentoRegExpTwo),
-    ]),
-    total: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiDeliveryPedidoIdDespacharResponseTotalRegExpTwo),
-    ]),
+    subtotal: zod.number(),
+    descuento: zod.number(),
+    total: zod.number(),
     creadoEn: zod.iso.datetime({ offset: true }),
     detalles: zod.array(
       zod.object({
         id: zod.uuid(),
         productoId: zod.uuid(),
         producto: zod.string(),
-        cantidad: zod.union([
-          zod.int(),
-          zod.stringFormat(
-            'int32',
-            postApiDeliveryPedidoIdDespacharResponseDetallesItemCantidadRegExpTwo,
-          ),
-        ]),
-        precioUnitario: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            postApiDeliveryPedidoIdDespacharResponseDetallesItemPrecioUnitarioRegExpTwo,
-          ),
-        ]),
-        importe: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            postApiDeliveryPedidoIdDespacharResponseDetallesItemImporteRegExpTwo,
-          ),
-        ]),
+        cantidad: zod.int(),
+        precioUnitario: zod.number(),
+        importe: zod.number(),
         nota: zod.string().nullable(),
         estadoCocina: zod
-          .int()
+          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
           .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
         motivoCancelacion: zod.string().nullable(),
       }),
@@ -715,24 +435,16 @@ export const PostApiDeliveryPedidoIdDespacharResponse = zod
         .object({
           id: zod.uuid(),
           estado: zod
-            .int()
+            .enum(['Pendiente', 'EnCamino', 'Entregado', 'Fallido', 'Cancelada'])
             .describe(
-              'RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\r\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales.',
+              'RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales.',
             ),
           direccion: zod.string(),
           referencia: zod.string().nullable(),
           nombreContacto: zod.string(),
           telefonoContacto: zod.string(),
           proveedor: zod.string(),
-          costoEnvio: zod
-            .union([
-              zod.number(),
-              zod.stringFormat(
-                'double',
-                postApiDeliveryPedidoIdDespacharResponseEntregaTwoCostoEnvioRegExpTwo,
-              ),
-            ])
-            .nullable(),
+          costoEnvio: zod.number().nullable(),
           motivoFallo: zod.string().nullable(),
           despachadoEn: zod.iso.datetime({ offset: true }).nullable(),
           entregadoEn: zod.iso.datetime({ offset: true }).nullable(),
@@ -748,7 +460,7 @@ export const PostApiDeliveryPedidoIdDespacharResponse = zod
           id: zod.uuid(),
           nombres: zod.string(),
           tipo: zod
-            .int()
+            .enum(['Cliente', 'Colaborador'])
             .describe(
               'Colaborador: personal de la empresa (promociones dirigidas); puede vincularse a un usuario (RN-100).',
             ),
@@ -762,30 +474,24 @@ export const PostApiDeliveryPedidoIdDespacharResponse = zod
           id: zod.uuid(),
           nombre: zod.string(),
           tipoDescuento: zod
-            .int()
+            .enum(['Porcentaje', 'MontoFijo'])
             .describe(
               'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
             ),
-          valor: zod.union([
-            zod.number(),
-            zod.stringFormat(
-              'double',
-              postApiDeliveryPedidoIdDespacharResponsePromocionTwoValorRegExpTwo,
-            ),
-          ]),
+          valor: zod.number(),
           dirigidaA: zod
-            .int()
+            .enum(['Todos', 'Clientes', 'Colaboradores'])
             .describe(
               'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
             ),
         })
         .describe(
-          'CU-54: la promoción aplicada. Tipo, valor y público son la copia congelada en el pedido (RN-105), no los de hoy de la\r\npromoción; el nombre sí es el actual.',
+          'CU-54: la promoción aplicada. Tipo, valor y público son la copia congelada en el pedido (RN-105), no los de hoy de la\npromoción; el nombre sí es el actual.',
         ),
     ]),
   })
   .describe(
-    'Un pedido con sus platos. Subtotal y Total no se guardan (RN-31): se calculan con los platos no cancelados.\r\nNumero es el del día en la sede: "#12" junto con Fecha. Entrega solo viene en los pedidos Delivery (RN-36).',
+    'Un pedido con sus platos. Subtotal y Total no se guardan (RN-31): se calculan con los platos no cancelados.\nNumero es el del día en la sede: "#12" junto con Fecha. Entrega solo viene en los pedidos Delivery (RN-36).',
   );
 
 /**
@@ -795,100 +501,35 @@ export const PostApiDeliveryPedidoIdEntregadoParams = zod.object({
   pedidoId: zod.uuid(),
 });
 
-export const postApiDeliveryPedidoIdEntregadoResponseNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiDeliveryPedidoIdEntregadoResponseMesaNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiDeliveryPedidoIdEntregadoResponseSubtotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryPedidoIdEntregadoResponseDescuentoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryPedidoIdEntregadoResponseTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryPedidoIdEntregadoResponseDetallesItemCantidadRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiDeliveryPedidoIdEntregadoResponseDetallesItemPrecioUnitarioRegExpTwo =
-  new RegExp('^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$');
-export const postApiDeliveryPedidoIdEntregadoResponseDetallesItemImporteRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryPedidoIdEntregadoResponseEntregaTwoCostoEnvioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryPedidoIdEntregadoResponsePromocionTwoValorRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
 export const PostApiDeliveryPedidoIdEntregadoResponse = zod
   .object({
     id: zod.uuid(),
     fecha: zod.iso.date(),
-    numero: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', postApiDeliveryPedidoIdEntregadoResponseNumeroRegExpTwo),
-    ]),
-    tipo: zod.int(),
+    numero: zod.int(),
+    tipo: zod.enum(['Salon', 'ParaLlevar', 'Delivery']),
     estado: zod
-      .int()
+      .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
       .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
     mesaId: zod.uuid().nullable(),
-    mesaNumero: zod
-      .union([
-        zod.int(),
-        zod.stringFormat('int32', postApiDeliveryPedidoIdEntregadoResponseMesaNumeroRegExpTwo),
-      ])
-      .nullable(),
+    mesaNumero: zod.int().nullable(),
     meseroId: zod.uuid(),
     mesero: zod.string(),
     observaciones: zod.string().nullable(),
-    subtotal: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiDeliveryPedidoIdEntregadoResponseSubtotalRegExpTwo),
-    ]),
-    descuento: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiDeliveryPedidoIdEntregadoResponseDescuentoRegExpTwo),
-    ]),
-    total: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiDeliveryPedidoIdEntregadoResponseTotalRegExpTwo),
-    ]),
+    subtotal: zod.number(),
+    descuento: zod.number(),
+    total: zod.number(),
     creadoEn: zod.iso.datetime({ offset: true }),
     detalles: zod.array(
       zod.object({
         id: zod.uuid(),
         productoId: zod.uuid(),
         producto: zod.string(),
-        cantidad: zod.union([
-          zod.int(),
-          zod.stringFormat(
-            'int32',
-            postApiDeliveryPedidoIdEntregadoResponseDetallesItemCantidadRegExpTwo,
-          ),
-        ]),
-        precioUnitario: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            postApiDeliveryPedidoIdEntregadoResponseDetallesItemPrecioUnitarioRegExpTwo,
-          ),
-        ]),
-        importe: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            postApiDeliveryPedidoIdEntregadoResponseDetallesItemImporteRegExpTwo,
-          ),
-        ]),
+        cantidad: zod.int(),
+        precioUnitario: zod.number(),
+        importe: zod.number(),
         nota: zod.string().nullable(),
         estadoCocina: zod
-          .int()
+          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
           .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
         motivoCancelacion: zod.string().nullable(),
       }),
@@ -899,24 +540,16 @@ export const PostApiDeliveryPedidoIdEntregadoResponse = zod
         .object({
           id: zod.uuid(),
           estado: zod
-            .int()
+            .enum(['Pendiente', 'EnCamino', 'Entregado', 'Fallido', 'Cancelada'])
             .describe(
-              'RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\r\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales.',
+              'RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales.',
             ),
           direccion: zod.string(),
           referencia: zod.string().nullable(),
           nombreContacto: zod.string(),
           telefonoContacto: zod.string(),
           proveedor: zod.string(),
-          costoEnvio: zod
-            .union([
-              zod.number(),
-              zod.stringFormat(
-                'double',
-                postApiDeliveryPedidoIdEntregadoResponseEntregaTwoCostoEnvioRegExpTwo,
-              ),
-            ])
-            .nullable(),
+          costoEnvio: zod.number().nullable(),
           motivoFallo: zod.string().nullable(),
           despachadoEn: zod.iso.datetime({ offset: true }).nullable(),
           entregadoEn: zod.iso.datetime({ offset: true }).nullable(),
@@ -932,7 +565,7 @@ export const PostApiDeliveryPedidoIdEntregadoResponse = zod
           id: zod.uuid(),
           nombres: zod.string(),
           tipo: zod
-            .int()
+            .enum(['Cliente', 'Colaborador'])
             .describe(
               'Colaborador: personal de la empresa (promociones dirigidas); puede vincularse a un usuario (RN-100).',
             ),
@@ -946,30 +579,24 @@ export const PostApiDeliveryPedidoIdEntregadoResponse = zod
           id: zod.uuid(),
           nombre: zod.string(),
           tipoDescuento: zod
-            .int()
+            .enum(['Porcentaje', 'MontoFijo'])
             .describe(
               'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
             ),
-          valor: zod.union([
-            zod.number(),
-            zod.stringFormat(
-              'double',
-              postApiDeliveryPedidoIdEntregadoResponsePromocionTwoValorRegExpTwo,
-            ),
-          ]),
+          valor: zod.number(),
           dirigidaA: zod
-            .int()
+            .enum(['Todos', 'Clientes', 'Colaboradores'])
             .describe(
               'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
             ),
         })
         .describe(
-          'CU-54: la promoción aplicada. Tipo, valor y público son la copia congelada en el pedido (RN-105), no los de hoy de la\r\npromoción; el nombre sí es el actual.',
+          'CU-54: la promoción aplicada. Tipo, valor y público son la copia congelada en el pedido (RN-105), no los de hoy de la\npromoción; el nombre sí es el actual.',
         ),
     ]),
   })
   .describe(
-    'Un pedido con sus platos. Subtotal y Total no se guardan (RN-31): se calculan con los platos no cancelados.\r\nNumero es el del día en la sede: "#12" junto con Fecha. Entrega solo viene en los pedidos Delivery (RN-36).',
+    'Un pedido con sus platos. Subtotal y Total no se guardan (RN-31): se calculan con los platos no cancelados.\nNumero es el del día en la sede: "#12" junto con Fecha. Entrega solo viene en los pedidos Delivery (RN-36).',
   );
 
 /**
@@ -993,101 +620,35 @@ export const PostApiDeliveryPedidoIdFallidoBody = zod
     'CU-27 y RN-78: motivo obligatorio (400 si falta o está en blanco; la BD lo exige además con un CHECK).',
   );
 
-export const postApiDeliveryPedidoIdFallidoResponseNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiDeliveryPedidoIdFallidoResponseMesaNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiDeliveryPedidoIdFallidoResponseSubtotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryPedidoIdFallidoResponseDescuentoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryPedidoIdFallidoResponseTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryPedidoIdFallidoResponseDetallesItemCantidadRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const postApiDeliveryPedidoIdFallidoResponseDetallesItemPrecioUnitarioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryPedidoIdFallidoResponseDetallesItemImporteRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryPedidoIdFallidoResponseEntregaTwoCostoEnvioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const postApiDeliveryPedidoIdFallidoResponsePromocionTwoValorRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
 export const PostApiDeliveryPedidoIdFallidoResponse = zod
   .object({
     id: zod.uuid(),
     fecha: zod.iso.date(),
-    numero: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', postApiDeliveryPedidoIdFallidoResponseNumeroRegExpTwo),
-    ]),
-    tipo: zod.int(),
+    numero: zod.int(),
+    tipo: zod.enum(['Salon', 'ParaLlevar', 'Delivery']),
     estado: zod
-      .int()
+      .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
       .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
     mesaId: zod.uuid().nullable(),
-    mesaNumero: zod
-      .union([
-        zod.int(),
-        zod.stringFormat('int32', postApiDeliveryPedidoIdFallidoResponseMesaNumeroRegExpTwo),
-      ])
-      .nullable(),
+    mesaNumero: zod.int().nullable(),
     meseroId: zod.uuid(),
     mesero: zod.string(),
     observaciones: zod.string().nullable(),
-    subtotal: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiDeliveryPedidoIdFallidoResponseSubtotalRegExpTwo),
-    ]),
-    descuento: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiDeliveryPedidoIdFallidoResponseDescuentoRegExpTwo),
-    ]),
-    total: zod.union([
-      zod.number(),
-      zod.stringFormat('double', postApiDeliveryPedidoIdFallidoResponseTotalRegExpTwo),
-    ]),
+    subtotal: zod.number(),
+    descuento: zod.number(),
+    total: zod.number(),
     creadoEn: zod.iso.datetime({ offset: true }),
     detalles: zod.array(
       zod.object({
         id: zod.uuid(),
         productoId: zod.uuid(),
         producto: zod.string(),
-        cantidad: zod.union([
-          zod.int(),
-          zod.stringFormat(
-            'int32',
-            postApiDeliveryPedidoIdFallidoResponseDetallesItemCantidadRegExpTwo,
-          ),
-        ]),
-        precioUnitario: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            postApiDeliveryPedidoIdFallidoResponseDetallesItemPrecioUnitarioRegExpTwo,
-          ),
-        ]),
-        importe: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            postApiDeliveryPedidoIdFallidoResponseDetallesItemImporteRegExpTwo,
-          ),
-        ]),
+        cantidad: zod.int(),
+        precioUnitario: zod.number(),
+        importe: zod.number(),
         nota: zod.string().nullable(),
         estadoCocina: zod
-          .int()
+          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
           .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
         motivoCancelacion: zod.string().nullable(),
       }),
@@ -1098,24 +659,16 @@ export const PostApiDeliveryPedidoIdFallidoResponse = zod
         .object({
           id: zod.uuid(),
           estado: zod
-            .int()
+            .enum(['Pendiente', 'EnCamino', 'Entregado', 'Fallido', 'Cancelada'])
             .describe(
-              'RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\r\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales.',
+              'RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales.',
             ),
           direccion: zod.string(),
           referencia: zod.string().nullable(),
           nombreContacto: zod.string(),
           telefonoContacto: zod.string(),
           proveedor: zod.string(),
-          costoEnvio: zod
-            .union([
-              zod.number(),
-              zod.stringFormat(
-                'double',
-                postApiDeliveryPedidoIdFallidoResponseEntregaTwoCostoEnvioRegExpTwo,
-              ),
-            ])
-            .nullable(),
+          costoEnvio: zod.number().nullable(),
           motivoFallo: zod.string().nullable(),
           despachadoEn: zod.iso.datetime({ offset: true }).nullable(),
           entregadoEn: zod.iso.datetime({ offset: true }).nullable(),
@@ -1131,7 +684,7 @@ export const PostApiDeliveryPedidoIdFallidoResponse = zod
           id: zod.uuid(),
           nombres: zod.string(),
           tipo: zod
-            .int()
+            .enum(['Cliente', 'Colaborador'])
             .describe(
               'Colaborador: personal de la empresa (promociones dirigidas); puede vincularse a un usuario (RN-100).',
             ),
@@ -1145,30 +698,24 @@ export const PostApiDeliveryPedidoIdFallidoResponse = zod
           id: zod.uuid(),
           nombre: zod.string(),
           tipoDescuento: zod
-            .int()
+            .enum(['Porcentaje', 'MontoFijo'])
             .describe(
               'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
             ),
-          valor: zod.union([
-            zod.number(),
-            zod.stringFormat(
-              'double',
-              postApiDeliveryPedidoIdFallidoResponsePromocionTwoValorRegExpTwo,
-            ),
-          ]),
+          valor: zod.number(),
           dirigidaA: zod
-            .int()
+            .enum(['Todos', 'Clientes', 'Colaboradores'])
             .describe(
               'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
             ),
         })
         .describe(
-          'CU-54: la promoción aplicada. Tipo, valor y público son la copia congelada en el pedido (RN-105), no los de hoy de la\r\npromoción; el nombre sí es el actual.',
+          'CU-54: la promoción aplicada. Tipo, valor y público son la copia congelada en el pedido (RN-105), no los de hoy de la\npromoción; el nombre sí es el actual.',
         ),
     ]),
   })
   .describe(
-    'Un pedido con sus platos. Subtotal y Total no se guardan (RN-31): se calculan con los platos no cancelados.\r\nNumero es el del día en la sede: "#12" junto con Fecha. Entrega solo viene en los pedidos Delivery (RN-36).',
+    'Un pedido con sus platos. Subtotal y Total no se guardan (RN-31): se calculan con los platos no cancelados.\nNumero es el del día en la sede: "#12" junto con Fecha. Entrega solo viene en los pedidos Delivery (RN-36).',
   );
 
 /**
@@ -1219,101 +766,35 @@ export const PutApiDeliveryPedidoIdEntregaBody = zod
     'CU-45: reemplazo completo de los datos de contacto, con las mismas reglas que al registrar.',
   );
 
-export const putApiDeliveryPedidoIdEntregaResponseNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const putApiDeliveryPedidoIdEntregaResponseMesaNumeroRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const putApiDeliveryPedidoIdEntregaResponseSubtotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const putApiDeliveryPedidoIdEntregaResponseDescuentoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const putApiDeliveryPedidoIdEntregaResponseTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const putApiDeliveryPedidoIdEntregaResponseDetallesItemCantidadRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const putApiDeliveryPedidoIdEntregaResponseDetallesItemPrecioUnitarioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const putApiDeliveryPedidoIdEntregaResponseDetallesItemImporteRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const putApiDeliveryPedidoIdEntregaResponseEntregaTwoCostoEnvioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const putApiDeliveryPedidoIdEntregaResponsePromocionTwoValorRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
 export const PutApiDeliveryPedidoIdEntregaResponse = zod
   .object({
     id: zod.uuid(),
     fecha: zod.iso.date(),
-    numero: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', putApiDeliveryPedidoIdEntregaResponseNumeroRegExpTwo),
-    ]),
-    tipo: zod.int(),
+    numero: zod.int(),
+    tipo: zod.enum(['Salon', 'ParaLlevar', 'Delivery']),
     estado: zod
-      .int()
+      .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
       .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
     mesaId: zod.uuid().nullable(),
-    mesaNumero: zod
-      .union([
-        zod.int(),
-        zod.stringFormat('int32', putApiDeliveryPedidoIdEntregaResponseMesaNumeroRegExpTwo),
-      ])
-      .nullable(),
+    mesaNumero: zod.int().nullable(),
     meseroId: zod.uuid(),
     mesero: zod.string(),
     observaciones: zod.string().nullable(),
-    subtotal: zod.union([
-      zod.number(),
-      zod.stringFormat('double', putApiDeliveryPedidoIdEntregaResponseSubtotalRegExpTwo),
-    ]),
-    descuento: zod.union([
-      zod.number(),
-      zod.stringFormat('double', putApiDeliveryPedidoIdEntregaResponseDescuentoRegExpTwo),
-    ]),
-    total: zod.union([
-      zod.number(),
-      zod.stringFormat('double', putApiDeliveryPedidoIdEntregaResponseTotalRegExpTwo),
-    ]),
+    subtotal: zod.number(),
+    descuento: zod.number(),
+    total: zod.number(),
     creadoEn: zod.iso.datetime({ offset: true }),
     detalles: zod.array(
       zod.object({
         id: zod.uuid(),
         productoId: zod.uuid(),
         producto: zod.string(),
-        cantidad: zod.union([
-          zod.int(),
-          zod.stringFormat(
-            'int32',
-            putApiDeliveryPedidoIdEntregaResponseDetallesItemCantidadRegExpTwo,
-          ),
-        ]),
-        precioUnitario: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            putApiDeliveryPedidoIdEntregaResponseDetallesItemPrecioUnitarioRegExpTwo,
-          ),
-        ]),
-        importe: zod.union([
-          zod.number(),
-          zod.stringFormat(
-            'double',
-            putApiDeliveryPedidoIdEntregaResponseDetallesItemImporteRegExpTwo,
-          ),
-        ]),
+        cantidad: zod.int(),
+        precioUnitario: zod.number(),
+        importe: zod.number(),
         nota: zod.string().nullable(),
         estadoCocina: zod
-          .int()
+          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
           .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
         motivoCancelacion: zod.string().nullable(),
       }),
@@ -1324,24 +805,16 @@ export const PutApiDeliveryPedidoIdEntregaResponse = zod
         .object({
           id: zod.uuid(),
           estado: zod
-            .int()
+            .enum(['Pendiente', 'EnCamino', 'Entregado', 'Fallido', 'Cancelada'])
             .describe(
-              'RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\r\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales.',
+              'RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales.',
             ),
           direccion: zod.string(),
           referencia: zod.string().nullable(),
           nombreContacto: zod.string(),
           telefonoContacto: zod.string(),
           proveedor: zod.string(),
-          costoEnvio: zod
-            .union([
-              zod.number(),
-              zod.stringFormat(
-                'double',
-                putApiDeliveryPedidoIdEntregaResponseEntregaTwoCostoEnvioRegExpTwo,
-              ),
-            ])
-            .nullable(),
+          costoEnvio: zod.number().nullable(),
           motivoFallo: zod.string().nullable(),
           despachadoEn: zod.iso.datetime({ offset: true }).nullable(),
           entregadoEn: zod.iso.datetime({ offset: true }).nullable(),
@@ -1357,7 +830,7 @@ export const PutApiDeliveryPedidoIdEntregaResponse = zod
           id: zod.uuid(),
           nombres: zod.string(),
           tipo: zod
-            .int()
+            .enum(['Cliente', 'Colaborador'])
             .describe(
               'Colaborador: personal de la empresa (promociones dirigidas); puede vincularse a un usuario (RN-100).',
             ),
@@ -1371,28 +844,22 @@ export const PutApiDeliveryPedidoIdEntregaResponse = zod
           id: zod.uuid(),
           nombre: zod.string(),
           tipoDescuento: zod
-            .int()
+            .enum(['Porcentaje', 'MontoFijo'])
             .describe(
               'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
             ),
-          valor: zod.union([
-            zod.number(),
-            zod.stringFormat(
-              'double',
-              putApiDeliveryPedidoIdEntregaResponsePromocionTwoValorRegExpTwo,
-            ),
-          ]),
+          valor: zod.number(),
           dirigidaA: zod
-            .int()
+            .enum(['Todos', 'Clientes', 'Colaboradores'])
             .describe(
               'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
             ),
         })
         .describe(
-          'CU-54: la promoción aplicada. Tipo, valor y público son la copia congelada en el pedido (RN-105), no los de hoy de la\r\npromoción; el nombre sí es el actual.',
+          'CU-54: la promoción aplicada. Tipo, valor y público son la copia congelada en el pedido (RN-105), no los de hoy de la\npromoción; el nombre sí es el actual.',
         ),
     ]),
   })
   .describe(
-    'Un pedido con sus platos. Subtotal y Total no se guardan (RN-31): se calculan con los platos no cancelados.\r\nNumero es el del día en la sede: "#12" junto con Fecha. Entrega solo viene en los pedidos Delivery (RN-36).',
+    'Un pedido con sus platos. Subtotal y Total no se guardan (RN-31): se calculan con los platos no cancelados.\nNumero es el del día en la sede: "#12" junto con Fecha. Entrega solo viene en los pedidos Delivery (RN-36).',
   );

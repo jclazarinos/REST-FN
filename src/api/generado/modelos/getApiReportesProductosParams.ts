@@ -9,9 +9,8 @@ export type GetApiReportesProductosParams = {
   /**
    * @minimum 1
    * @maximum 100
-   * @pattern ^-?(?:0|[1-9]\d*)$
    */
-  Top?: number | string;
+  Top?: number;
   Desde?: string;
   Hasta?: string;
 };

@@ -69,13 +69,14 @@ src/
 - **Script `postinstall` de esbuild sin aprobar**: npm 11 bloquea los scripts de instalación no aprobados, y esbuild
   funciona igual (su binario llega como dependencia opcional). Un script menos que se ejecuta al instalar.
 
-## Defectos conocidos del OpenAPI del backend
+## Qué garantiza el OpenAPI del backend
 
-Detectados al generar el cliente (diciembre 2026); se corrigen en el backend, no aquí:
+Lo verifica `OpenApiTests` en REST-BACKEND (sobre el documento que realmente sirve `/openapi/v1.json`):
 
-1. **Enums como `integer` sin valores** (`EstadoPedido`, `MetodoPago`…), aunque la API los envía como texto (`"Abierto"`).
-   El `JsonStringEnumConverter` está registrado en las opciones de MVC, pero el generador de OpenAPI lee las de
-   `ConfigureHttpJsonOptions`. Resultado hoy: `type EstadoPedido = number` (incorrecto).
-2. **Números como `number | string`**: `JsonSerializerDefaults.Web` activa `NumberHandling.AllowReadingFromString`.
-3. **`GET /api/documentos/{tipo}/{numero}`** declara los parámetros como `Tipo`/`Numero`. orval 8 rechaza el spec;
-   `orval.config.ts` lo corrige con un parche acotado que avisa al generar y deja de aplicarse cuando el backend lo arregle.
+- **Enums como texto con sus valores** (`type: string`, `enum: ["Abierto", …]`): orval genera un objeto `as const`
+  y su tipo unión. Un enum nullable se documenta en cada uso como `oneOf: [null, $ref]`.
+- **Números como números**: el backend rechaza con 400 un número enviado como texto, y el tipo generado es `number`.
+- **Parámetros de ruta con el nombre de su segmento** (`{tipo}` → `tipo`): el documento es válido y orval lo acepta
+  sin parches.
+
+Si un `npm run api` falla o un tipo sale raro, el problema está en el contrato: corrígelo en el backend, no aquí.

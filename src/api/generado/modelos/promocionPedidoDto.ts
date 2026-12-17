@@ -15,7 +15,6 @@ export interface PromocionPedidoDto {
   id: string;
   nombre: string;
   tipoDescuento: TipoDescuento;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  valor: number | string;
+  valor: number;
   dirigidaA: PublicoPromocion;
 }

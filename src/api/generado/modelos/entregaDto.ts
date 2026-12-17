@@ -18,11 +18,8 @@ export interface EntregaDto {
   nombreContacto: string;
   telefonoContacto: string;
   proveedor: string;
-  /**
-   * @nullable
-   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
-   */
-  costoEnvio: number | string | null;
+  /** @nullable */
+  costoEnvio: number | null;
   /** @nullable */
   motivoFallo: string | null;
   /** @nullable */

@@ -15,12 +15,10 @@ export interface ProductoDto {
   nombre: string;
   /** @nullable */
   descripcion: string | null;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  precioBase: number | string;
+  precioBase: number;
   requiereCocina: boolean;
   activo: boolean;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  sedes: number | string;
+  sedes: number;
   creadoEn: string;
   /** @nullable */
   actualizadoEn: string | null;

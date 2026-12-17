@@ -7,10 +7,7 @@
 
 export interface LineaComprobanteDto {
   descripcion: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  cantidad: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  precioUnitario: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  total: number | string;
+  cantidad: number;
+  precioUnitario: number;
+  total: number;
 }

@@ -20,9 +20,8 @@ export interface GuardarReservaRequest {
    * @minimum 1
    * @maximum 50
    * @nullable
-   * @pattern ^-?(?:0|[1-9]\d*)$
    */
-  personas: number | string | null;
+  personas: number | null;
   /**
    * Opcional: se puede asignar después o al llegar.
    * @nullable
@@ -32,9 +31,8 @@ export interface GuardarReservaRequest {
    * @minimum 30
    * @maximum 360
    * @nullable
-   * @pattern ^-?(?:0|[1-9]\d*)$
    */
-  duracionMinutos?: number | string | null;
+  duracionMinutos?: number | null;
   /**
    * @minLength 0
    * @maxLength 300

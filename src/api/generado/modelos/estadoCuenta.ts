@@ -8,4 +8,9 @@
 /**
  * RN-83: Pagada cuando sus pagos suman su monto.
  */
-export type EstadoCuenta = number;
+export type EstadoCuenta = (typeof EstadoCuenta)[keyof typeof EstadoCuenta];
+
+export const EstadoCuenta = {
+  Pendiente: 'Pendiente',
+  Pagada: 'Pagada',
+} as const;

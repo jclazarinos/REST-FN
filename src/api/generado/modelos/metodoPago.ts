@@ -8,4 +8,12 @@
 /**
  * Solo Efectivo entra al cuadre de la caja física (RN-44).
  */
-export type MetodoPago = number;
+export type MetodoPago = (typeof MetodoPago)[keyof typeof MetodoPago];
+
+export const MetodoPago = {
+  Efectivo: 'Efectivo',
+  Tarjeta: 'Tarjeta',
+  Yape: 'Yape',
+  Plin: 'Plin',
+  Transferencia: 'Transferencia',
+} as const;

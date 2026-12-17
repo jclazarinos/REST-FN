@@ -12,21 +12,11 @@ import * as zod from 'zod';
 export const getApiPromocionesQueryBuscarMin = 0;
 export const getApiPromocionesQueryBuscarMax = 100;
 
-export const getApiPromocionesQueryPaginaMinOne = 1;
-export const getApiPromocionesQueryPaginaMaxOne = 2147483647;
+export const getApiPromocionesQueryPaginaMin = 1;
+export const getApiPromocionesQueryPaginaMax = 2147483647;
 
-export const getApiPromocionesQueryPaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiPromocionesQueryPaginaMinTwo = 1;
-export const getApiPromocionesQueryPaginaMaxTwo = 2147483647;
-
-export const getApiPromocionesQueryTamanoMinOne = 1;
-export const getApiPromocionesQueryTamanoMaxOne = 100;
-
-export const getApiPromocionesQueryTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiPromocionesQueryTamanoMinTwo = 1;
-export const getApiPromocionesQueryTamanoMaxTwo = 100;
+export const getApiPromocionesQueryTamanoMin = 1;
+export const getApiPromocionesQueryTamanoMax = 100;
 
 export const GetApiPromocionesQueryParams = zod.object({
   Buscar: zod
@@ -41,32 +31,16 @@ export const GetApiPromocionesQueryParams = zod.object({
     .optional()
     .describe('Solo las activas y vigentes hoy (fecha de Lima).'),
   Pagina: zod
-    .union([
-      zod.int().min(getApiPromocionesQueryPaginaMinOne).max(getApiPromocionesQueryPaginaMaxOne),
-      zod
-        .stringFormat('int32', getApiPromocionesQueryPaginaRegExpTwo)
-        .min(getApiPromocionesQueryPaginaMinTwo)
-        .max(getApiPromocionesQueryPaginaMaxTwo),
-    ])
+    .int()
+    .min(getApiPromocionesQueryPaginaMin)
+    .max(getApiPromocionesQueryPaginaMax)
     .optional(),
   Tamano: zod
-    .union([
-      zod.int().min(getApiPromocionesQueryTamanoMinOne).max(getApiPromocionesQueryTamanoMaxOne),
-      zod
-        .stringFormat('int32', getApiPromocionesQueryTamanoRegExpTwo)
-        .min(getApiPromocionesQueryTamanoMinTwo)
-        .max(getApiPromocionesQueryTamanoMaxTwo),
-    ])
+    .int()
+    .min(getApiPromocionesQueryTamanoMin)
+    .max(getApiPromocionesQueryTamanoMax)
     .optional(),
 });
-
-export const getApiPromocionesResponseItemsItemValorRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiPromocionesResponsePaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiPromocionesResponseTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiPromocionesResponseTotalRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiPromocionesResponseTotalPaginasRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const GetApiPromocionesResponse = zod
   .object({
@@ -76,18 +50,15 @@ export const GetApiPromocionesResponse = zod
         nombre: zod.string(),
         descripcion: zod.string().nullable(),
         tipoDescuento: zod
-          .int()
+          .enum(['Porcentaje', 'MontoFijo'])
           .describe(
             'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
           ),
-        valor: zod.union([
-          zod.number(),
-          zod.stringFormat('double', getApiPromocionesResponseItemsItemValorRegExpTwo),
-        ]),
+        valor: zod.number(),
         vigenteDesde: zod.iso.date(),
         vigenteHasta: zod.iso.date().nullable(),
         dirigidaA: zod
-          .int()
+          .enum(['Todos', 'Clientes', 'Colaboradores'])
           .describe(
             'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
           ),
@@ -101,21 +72,10 @@ export const GetApiPromocionesResponse = zod
         creadoEn: zod.iso.datetime({ offset: true }),
       }),
     ),
-    pagina: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiPromocionesResponsePaginaRegExpTwo),
-    ]),
-    tamano: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiPromocionesResponseTamanoRegExpTwo),
-    ]),
-    total: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiPromocionesResponseTotalRegExpTwo),
-    ]),
-    totalPaginas: zod
-      .union([zod.int(), zod.stringFormat('int32', getApiPromocionesResponseTotalPaginasRegExpTwo)])
-      .optional(),
+    pagina: zod.int(),
+    tamano: zod.int(),
+    total: zod.int(),
+    totalPaginas: zod.int().optional(),
   })
   .describe('Respuesta estándar de todos los listados paginados.');
 
@@ -125,13 +85,8 @@ export const postApiPromocionesBodyNombreMax = 100;
 export const postApiPromocionesBodyDescripcionMin = 0;
 export const postApiPromocionesBodyDescripcionMax = 300;
 
-export const postApiPromocionesBodyValorMinOne = 0.01;
-export const postApiPromocionesBodyValorMaxOne = 99999999.99;
-
-export const postApiPromocionesBodyValorRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$');
-
-export const postApiPromocionesBodyValorMinTwo = 0.01;
-export const postApiPromocionesBodyValorMaxTwo = 99999999.99;
+export const postApiPromocionesBodyValorMin = 0.01;
+export const postApiPromocionesBodyValorMax = 99999999.99;
 
 export const postApiPromocionesBodyLocalesMin = 1;
 
@@ -150,30 +105,21 @@ export const PostApiPromocionesBody = zod
     tipoDescuento: zod.union([
       zod.null(),
       zod
-        .int()
+        .enum(['Porcentaje', 'MontoFijo'])
         .describe(
           'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
         ),
     ]),
     valor: zod
-      .union([
-        zod
-          .number()
-          .min(postApiPromocionesBodyValorMinOne)
-          .max(postApiPromocionesBodyValorMaxOne)
-          .describe('Porcentaje (hasta 100) o soles.'),
-        zod
-          .stringFormat('double', postApiPromocionesBodyValorRegExpTwo)
-          .min(postApiPromocionesBodyValorMinTwo)
-          .max(postApiPromocionesBodyValorMaxTwo)
-          .describe('Porcentaje (hasta 100) o soles.'),
-      ])
+      .number()
+      .min(postApiPromocionesBodyValorMin)
+      .max(postApiPromocionesBodyValorMax)
       .nullable()
       .describe('Porcentaje (hasta 100) o soles.'),
     vigenteDesde: zod.iso.date().nullable(),
     vigenteHasta: zod.iso.date().nullish().describe('Incluida. Sin fecha: no vence.'),
     dirigidaA: zod
-      .int()
+      .enum(['Todos', 'Clientes', 'Colaboradores'])
       .optional()
       .describe(
         'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
@@ -186,30 +132,23 @@ export const PostApiPromocionesBody = zod
       .describe('Sedes donde aplica (al menos una).'),
   })
   .describe(
-    'POST y PUT (el PUT reemplaza todo, sedes incluidas). RN-103 de forma (400): valor &gt; 0 con 2 decimales, porcentaje\r\nhasta 100, fin no anterior al inicio y al menos una sede. Fechas del calendario de Lima, ambas incluidas.',
+    'POST y PUT (el PUT reemplaza todo, sedes incluidas). RN-103 de forma (400): valor &gt; 0 con 2 decimales, porcentaje\nhasta 100, fin no anterior al inicio y al menos una sede. Fechas del calendario de Lima, ambas incluidas.',
   );
-
-export const postApiPromocionesResponseValorRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
 
 export const PostApiPromocionesResponse = zod.object({
   id: zod.uuid(),
   nombre: zod.string(),
   descripcion: zod.string().nullable(),
   tipoDescuento: zod
-    .int()
+    .enum(['Porcentaje', 'MontoFijo'])
     .describe(
       'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
     ),
-  valor: zod.union([
-    zod.number(),
-    zod.stringFormat('double', postApiPromocionesResponseValorRegExpTwo),
-  ]),
+  valor: zod.number(),
   vigenteDesde: zod.iso.date(),
   vigenteHasta: zod.iso.date().nullable(),
   dirigidaA: zod
-    .int()
+    .enum(['Todos', 'Clientes', 'Colaboradores'])
     .describe(
       'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
     ),
@@ -227,25 +166,20 @@ export const ObtenerPromocionParams = zod.object({
   id: zod.uuid(),
 });
 
-export const obtenerPromocionResponseValorRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$');
-
 export const ObtenerPromocionResponse = zod.object({
   id: zod.uuid(),
   nombre: zod.string(),
   descripcion: zod.string().nullable(),
   tipoDescuento: zod
-    .int()
+    .enum(['Porcentaje', 'MontoFijo'])
     .describe(
       'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
     ),
-  valor: zod.union([
-    zod.number(),
-    zod.stringFormat('double', obtenerPromocionResponseValorRegExpTwo),
-  ]),
+  valor: zod.number(),
   vigenteDesde: zod.iso.date(),
   vigenteHasta: zod.iso.date().nullable(),
   dirigidaA: zod
-    .int()
+    .enum(['Todos', 'Clientes', 'Colaboradores'])
     .describe(
       'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
     ),
@@ -272,13 +206,8 @@ export const putApiPromocionesIdBodyNombreMax = 100;
 export const putApiPromocionesIdBodyDescripcionMin = 0;
 export const putApiPromocionesIdBodyDescripcionMax = 300;
 
-export const putApiPromocionesIdBodyValorMinOne = 0.01;
-export const putApiPromocionesIdBodyValorMaxOne = 99999999.99;
-
-export const putApiPromocionesIdBodyValorRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$');
-
-export const putApiPromocionesIdBodyValorMinTwo = 0.01;
-export const putApiPromocionesIdBodyValorMaxTwo = 99999999.99;
+export const putApiPromocionesIdBodyValorMin = 0.01;
+export const putApiPromocionesIdBodyValorMax = 99999999.99;
 
 export const putApiPromocionesIdBodyLocalesMin = 1;
 
@@ -297,30 +226,21 @@ export const PutApiPromocionesIdBody = zod
     tipoDescuento: zod.union([
       zod.null(),
       zod
-        .int()
+        .enum(['Porcentaje', 'MontoFijo'])
         .describe(
           'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
         ),
     ]),
     valor: zod
-      .union([
-        zod
-          .number()
-          .min(putApiPromocionesIdBodyValorMinOne)
-          .max(putApiPromocionesIdBodyValorMaxOne)
-          .describe('Porcentaje (hasta 100) o soles.'),
-        zod
-          .stringFormat('double', putApiPromocionesIdBodyValorRegExpTwo)
-          .min(putApiPromocionesIdBodyValorMinTwo)
-          .max(putApiPromocionesIdBodyValorMaxTwo)
-          .describe('Porcentaje (hasta 100) o soles.'),
-      ])
+      .number()
+      .min(putApiPromocionesIdBodyValorMin)
+      .max(putApiPromocionesIdBodyValorMax)
       .nullable()
       .describe('Porcentaje (hasta 100) o soles.'),
     vigenteDesde: zod.iso.date().nullable(),
     vigenteHasta: zod.iso.date().nullish().describe('Incluida. Sin fecha: no vence.'),
     dirigidaA: zod
-      .int()
+      .enum(['Todos', 'Clientes', 'Colaboradores'])
       .optional()
       .describe(
         'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
@@ -333,30 +253,23 @@ export const PutApiPromocionesIdBody = zod
       .describe('Sedes donde aplica (al menos una).'),
   })
   .describe(
-    'POST y PUT (el PUT reemplaza todo, sedes incluidas). RN-103 de forma (400): valor &gt; 0 con 2 decimales, porcentaje\r\nhasta 100, fin no anterior al inicio y al menos una sede. Fechas del calendario de Lima, ambas incluidas.',
+    'POST y PUT (el PUT reemplaza todo, sedes incluidas). RN-103 de forma (400): valor &gt; 0 con 2 decimales, porcentaje\nhasta 100, fin no anterior al inicio y al menos una sede. Fechas del calendario de Lima, ambas incluidas.',
   );
-
-export const putApiPromocionesIdResponseValorRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
 
 export const PutApiPromocionesIdResponse = zod.object({
   id: zod.uuid(),
   nombre: zod.string(),
   descripcion: zod.string().nullable(),
   tipoDescuento: zod
-    .int()
+    .enum(['Porcentaje', 'MontoFijo'])
     .describe(
       'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
     ),
-  valor: zod.union([
-    zod.number(),
-    zod.stringFormat('double', putApiPromocionesIdResponseValorRegExpTwo),
-  ]),
+  valor: zod.number(),
   vigenteDesde: zod.iso.date(),
   vigenteHasta: zod.iso.date().nullable(),
   dirigidaA: zod
-    .int()
+    .enum(['Todos', 'Clientes', 'Colaboradores'])
     .describe(
       'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
     ),

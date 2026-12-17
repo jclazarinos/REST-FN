@@ -14,156 +14,66 @@ export const GetApiReportesVentasQueryParams = zod.object({
   Hasta: zod.iso.date().optional(),
 });
 
-export const getApiReportesVentasResponseTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiReportesVentasResponsePedidosRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiReportesVentasResponseTicketPromedioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiReportesVentasResponseBrutoRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiReportesVentasResponseDescuentosRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiReportesVentasResponseCanceladosRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiReportesVentasResponsePorDiaItemPedidosRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const getApiReportesVentasResponsePorDiaItemTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiReportesVentasResponsePorTipoItemPedidosRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const getApiReportesVentasResponsePorTipoItemTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiReportesVentasResponsePorMetodoItemPagosRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)$',
-);
-export const getApiReportesVentasResponsePorMetodoItemTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
 export const GetApiReportesVentasResponse = zod
   .object({
     desde: zod.iso.date(),
     hasta: zod.iso.date(),
-    total: zod.union([
-      zod.number(),
-      zod.stringFormat('double', getApiReportesVentasResponseTotalRegExpTwo),
-    ]),
-    pedidos: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiReportesVentasResponsePedidosRegExpTwo),
-    ]),
-    ticketPromedio: zod.union([
-      zod.number(),
-      zod.stringFormat('double', getApiReportesVentasResponseTicketPromedioRegExpTwo),
-    ]),
-    bruto: zod.union([
-      zod.number(),
-      zod.stringFormat('double', getApiReportesVentasResponseBrutoRegExpTwo),
-    ]),
-    descuentos: zod.union([
-      zod.number(),
-      zod.stringFormat('double', getApiReportesVentasResponseDescuentosRegExpTwo),
-    ]),
-    cancelados: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiReportesVentasResponseCanceladosRegExpTwo),
-    ]),
+    total: zod.number(),
+    pedidos: zod.int(),
+    ticketPromedio: zod.number(),
+    bruto: zod.number(),
+    descuentos: zod.number(),
+    cancelados: zod.int(),
     porDia: zod.array(
       zod.object({
         fecha: zod.iso.date(),
-        pedidos: zod.union([
-          zod.int(),
-          zod.stringFormat('int32', getApiReportesVentasResponsePorDiaItemPedidosRegExpTwo),
-        ]),
-        total: zod.union([
-          zod.number(),
-          zod.stringFormat('double', getApiReportesVentasResponsePorDiaItemTotalRegExpTwo),
-        ]),
+        pedidos: zod.int(),
+        total: zod.number(),
       }),
     ),
     porTipo: zod.array(
       zod.object({
-        tipo: zod.int(),
-        pedidos: zod.union([
-          zod.int(),
-          zod.stringFormat('int32', getApiReportesVentasResponsePorTipoItemPedidosRegExpTwo),
-        ]),
-        total: zod.union([
-          zod.number(),
-          zod.stringFormat('double', getApiReportesVentasResponsePorTipoItemTotalRegExpTwo),
-        ]),
+        tipo: zod.enum(['Salon', 'ParaLlevar', 'Delivery']),
+        pedidos: zod.int(),
+        total: zod.number(),
       }),
     ),
     porMetodo: zod.array(
       zod.object({
-        metodo: zod.int().describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
-        pagos: zod.union([
-          zod.int(),
-          zod.stringFormat('int32', getApiReportesVentasResponsePorMetodoItemPagosRegExpTwo),
-        ]),
-        total: zod.union([
-          zod.number(),
-          zod.stringFormat('double', getApiReportesVentasResponsePorMetodoItemTotalRegExpTwo),
-        ]),
+        metodo: zod
+          .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+          .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+        pagos: zod.int(),
+        total: zod.number(),
       }),
     ),
   })
   .describe(
-    'CU-35. Solo pedidos Pagado (RN-95), por la fecha del pedido. Total = Bruto − Descuentos, y cuadra con la suma de\r\nPorDia, PorTipo y PorMetodo (RN-98). PorDia solo trae los días con ventas. Cancelados: cuántos se cancelaron.',
+    'CU-35. Solo pedidos Pagado (RN-95), por la fecha del pedido. Total = Bruto − Descuentos, y cuadra con la suma de\nPorDia, PorTipo y PorMetodo (RN-98). PorDia solo trae los días con ventas. Cancelados: cuántos se cancelaron.',
   );
 
 /**
  * @summary CU-50: los productos más vendidos por importe bruto (top 1–100, 20 por defecto).
  */
-export const getApiReportesProductosQueryTopMinOne = 1;
-export const getApiReportesProductosQueryTopMaxOne = 100;
-
-export const getApiReportesProductosQueryTopRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiReportesProductosQueryTopMinTwo = 1;
-export const getApiReportesProductosQueryTopMaxTwo = 100;
+export const getApiReportesProductosQueryTopMin = 1;
+export const getApiReportesProductosQueryTopMax = 100;
 
 export const GetApiReportesProductosQueryParams = zod.object({
   Top: zod
-    .union([
-      zod
-        .int()
-        .min(getApiReportesProductosQueryTopMinOne)
-        .max(getApiReportesProductosQueryTopMaxOne),
-      zod
-        .stringFormat('int32', getApiReportesProductosQueryTopRegExpTwo)
-        .min(getApiReportesProductosQueryTopMinTwo)
-        .max(getApiReportesProductosQueryTopMaxTwo),
-    ])
+    .int()
+    .min(getApiReportesProductosQueryTopMin)
+    .max(getApiReportesProductosQueryTopMax)
     .optional(),
   Desde: zod.iso.date().optional(),
   Hasta: zod.iso.date().optional(),
 });
 
-export const getApiReportesProductosResponseCantidadRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiReportesProductosResponseImporteRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
 export const GetApiReportesProductosResponseItem = zod
   .object({
     productoId: zod.uuid(),
     producto: zod.string(),
-    cantidad: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiReportesProductosResponseCantidadRegExpTwo),
-    ]),
-    importe: zod.union([
-      zod.number(),
-      zod.stringFormat('double', getApiReportesProductosResponseImporteRegExpTwo),
-    ]),
+    cantidad: zod.int(),
+    importe: zod.number(),
   })
   .describe(
     'CU-50 y RN-97: importe bruto (Σ cantidad × precio congelado), sin el descuento del pedido.',
@@ -178,30 +88,13 @@ export const GetApiReportesMeserosQueryParams = zod.object({
   Hasta: zod.iso.date().optional(),
 });
 
-export const getApiReportesMeserosResponsePedidosRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiReportesMeserosResponseTotalRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-export const getApiReportesMeserosResponseTicketPromedioRegExpTwo = new RegExp(
-  '^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$',
-);
-
 export const GetApiReportesMeserosResponseItem = zod
   .object({
     meseroId: zod.uuid(),
     mesero: zod.string(),
-    pedidos: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiReportesMeserosResponsePedidosRegExpTwo),
-    ]),
-    total: zod.union([
-      zod.number(),
-      zod.stringFormat('double', getApiReportesMeserosResponseTotalRegExpTwo),
-    ]),
-    ticketPromedio: zod.union([
-      zod.number(),
-      zod.stringFormat('double', getApiReportesMeserosResponseTicketPromedioRegExpTwo),
-    ]),
+    pedidos: zod.int(),
+    total: zod.number(),
+    ticketPromedio: zod.number(),
   })
   .describe('CU-51: por quien abrió el pedido (en delivery, quien lo registró).');
 export const GetApiReportesMeserosResponse = zod.array(GetApiReportesMeserosResponseItem);

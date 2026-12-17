@@ -8,4 +8,9 @@
 /**
  * Qué se envió en un intento (RN-50).
  */
-export type OperacionSunat = number;
+export type OperacionSunat = (typeof OperacionSunat)[keyof typeof OperacionSunat];
+
+export const OperacionSunat = {
+  Emision: 'Emision',
+  Baja: 'Baja',
+} as const;

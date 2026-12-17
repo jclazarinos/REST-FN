@@ -18,6 +18,5 @@ export interface RolDto {
   /** @nullable */
   codigo: string | null;
   permisos: string[];
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  asignaciones: number | string;
+  asignaciones: number;
 }

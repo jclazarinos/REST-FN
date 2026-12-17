@@ -9,21 +9,11 @@ import * as zod from 'zod';
 export const getApiClientesQueryBuscarMin = 0;
 export const getApiClientesQueryBuscarMax = 100;
 
-export const getApiClientesQueryPaginaMinOne = 1;
-export const getApiClientesQueryPaginaMaxOne = 2147483647;
+export const getApiClientesQueryPaginaMin = 1;
+export const getApiClientesQueryPaginaMax = 2147483647;
 
-export const getApiClientesQueryPaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiClientesQueryPaginaMinTwo = 1;
-export const getApiClientesQueryPaginaMaxTwo = 2147483647;
-
-export const getApiClientesQueryTamanoMinOne = 1;
-export const getApiClientesQueryTamanoMaxOne = 100;
-
-export const getApiClientesQueryTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-
-export const getApiClientesQueryTamanoMinTwo = 1;
-export const getApiClientesQueryTamanoMaxTwo = 100;
+export const getApiClientesQueryTamanoMin = 1;
+export const getApiClientesQueryTamanoMax = 100;
 
 export const GetApiClientesQueryParams = zod.object({
   Buscar: zod
@@ -32,35 +22,14 @@ export const GetApiClientesQueryParams = zod.object({
     .max(getApiClientesQueryBuscarMax)
     .optional()
     .describe('Parte del nombre, el documento o el teléfono.'),
-  Tipo: zod.int().optional(),
+  Tipo: zod.enum(['Cliente', 'Colaborador']).optional(),
   IncluirAnonimizados: zod
     .boolean()
     .optional()
     .describe('Los anonimizados no aparecen salvo que se pidan.'),
-  Pagina: zod
-    .union([
-      zod.int().min(getApiClientesQueryPaginaMinOne).max(getApiClientesQueryPaginaMaxOne),
-      zod
-        .stringFormat('int32', getApiClientesQueryPaginaRegExpTwo)
-        .min(getApiClientesQueryPaginaMinTwo)
-        .max(getApiClientesQueryPaginaMaxTwo),
-    ])
-    .optional(),
-  Tamano: zod
-    .union([
-      zod.int().min(getApiClientesQueryTamanoMinOne).max(getApiClientesQueryTamanoMaxOne),
-      zod
-        .stringFormat('int32', getApiClientesQueryTamanoRegExpTwo)
-        .min(getApiClientesQueryTamanoMinTwo)
-        .max(getApiClientesQueryTamanoMaxTwo),
-    ])
-    .optional(),
+  Pagina: zod.int().min(getApiClientesQueryPaginaMin).max(getApiClientesQueryPaginaMax).optional(),
+  Tamano: zod.int().min(getApiClientesQueryTamanoMin).max(getApiClientesQueryTamanoMax).optional(),
 });
-
-export const getApiClientesResponsePaginaRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiClientesResponseTamanoRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiClientesResponseTotalRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
-export const getApiClientesResponseTotalPaginasRegExpTwo = new RegExp('^-?(?:0|[1-9]\\d*)$');
 
 export const GetApiClientesResponse = zod
   .object({
@@ -69,11 +38,11 @@ export const GetApiClientesResponse = zod
         .object({
           id: zod.uuid(),
           tipo: zod
-            .int()
+            .enum(['Cliente', 'Colaborador'])
             .describe(
               'Colaborador: personal de la empresa (promociones dirigidas); puede vincularse a un usuario (RN-100).',
             ),
-          tipoDoc: zod.union([zod.null(), zod.int()]),
+          tipoDoc: zod.union([zod.null(), zod.enum(['Ninguno', 'DNI', 'RUC', 'CE'])]),
           numDoc: zod.string().nullable(),
           nombres: zod.string(),
           telefono: zod.string().nullable(),
@@ -89,18 +58,10 @@ export const GetApiClientesResponse = zod
           'Un cliente anonimizado (RN-101) se sigue viendo: sin datos personales y con Anonimizado = true.',
         ),
     ),
-    pagina: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiClientesResponsePaginaRegExpTwo),
-    ]),
-    tamano: zod.union([
-      zod.int(),
-      zod.stringFormat('int32', getApiClientesResponseTamanoRegExpTwo),
-    ]),
-    total: zod.union([zod.int(), zod.stringFormat('int32', getApiClientesResponseTotalRegExpTwo)]),
-    totalPaginas: zod
-      .union([zod.int(), zod.stringFormat('int32', getApiClientesResponseTotalPaginasRegExpTwo)])
-      .optional(),
+    pagina: zod.int(),
+    tamano: zod.int(),
+    total: zod.int(),
+    totalPaginas: zod.int().optional(),
   })
   .describe('Respuesta estándar de todos los listados paginados.');
 
@@ -122,13 +83,16 @@ export const postApiClientesBodyEmailMax = 150;
 export const PostApiClientesBody = zod
   .object({
     tipo: zod
-      .int()
+      .enum(['Cliente', 'Colaborador'])
       .optional()
       .describe(
         'Colaborador: personal de la empresa (promociones dirigidas); puede vincularse a un usuario (RN-100).',
       ),
     tipoDoc: zod
-      .union([zod.null(), zod.int().describe('Null o Ninguno: sin documento.')])
+      .union([
+        zod.null(),
+        zod.enum(['Ninguno', 'DNI', 'RUC', 'CE']).describe('Null o Ninguno: sin documento.'),
+      ])
       .optional(),
     numDoc: zod
       .string()
@@ -155,18 +119,18 @@ export const PostApiClientesBody = zod
     usuarioId: zod.uuid().nullish().describe('Solo para un Colaborador (RN-100).'),
   })
   .describe(
-    'POST y PUT (el PUT reemplaza la ficha completa). Forma (400): el documento con el formato de su tipo (RN-54) y el\r\nnombre, que solo puede faltar con DNI o RUC porque entonces se autocompleta (RN-102). Las reglas de negocio\r\n(consentimiento, colaborador) son 422 y las decide la entidad.',
+    'POST y PUT (el PUT reemplaza la ficha completa). Forma (400): el documento con el formato de su tipo (RN-54) y el\nnombre, que solo puede faltar con DNI o RUC porque entonces se autocompleta (RN-102). Las reglas de negocio\n(consentimiento, colaborador) son 422 y las decide la entidad.',
   );
 
 export const PostApiClientesResponse = zod
   .object({
     id: zod.uuid(),
     tipo: zod
-      .int()
+      .enum(['Cliente', 'Colaborador'])
       .describe(
         'Colaborador: personal de la empresa (promociones dirigidas); puede vincularse a un usuario (RN-100).',
       ),
-    tipoDoc: zod.union([zod.null(), zod.int()]),
+    tipoDoc: zod.union([zod.null(), zod.enum(['Ninguno', 'DNI', 'RUC', 'CE'])]),
     numDoc: zod.string().nullable(),
     nombres: zod.string(),
     telefono: zod.string().nullable(),
@@ -190,11 +154,11 @@ export const ObtenerClienteResponse = zod
   .object({
     id: zod.uuid(),
     tipo: zod
-      .int()
+      .enum(['Cliente', 'Colaborador'])
       .describe(
         'Colaborador: personal de la empresa (promociones dirigidas); puede vincularse a un usuario (RN-100).',
       ),
-    tipoDoc: zod.union([zod.null(), zod.int()]),
+    tipoDoc: zod.union([zod.null(), zod.enum(['Ninguno', 'DNI', 'RUC', 'CE'])]),
     numDoc: zod.string().nullable(),
     nombres: zod.string(),
     telefono: zod.string().nullable(),
@@ -232,13 +196,16 @@ export const putApiClientesIdBodyEmailMax = 150;
 export const PutApiClientesIdBody = zod
   .object({
     tipo: zod
-      .int()
+      .enum(['Cliente', 'Colaborador'])
       .optional()
       .describe(
         'Colaborador: personal de la empresa (promociones dirigidas); puede vincularse a un usuario (RN-100).',
       ),
     tipoDoc: zod
-      .union([zod.null(), zod.int().describe('Null o Ninguno: sin documento.')])
+      .union([
+        zod.null(),
+        zod.enum(['Ninguno', 'DNI', 'RUC', 'CE']).describe('Null o Ninguno: sin documento.'),
+      ])
       .optional(),
     numDoc: zod
       .string()
@@ -269,18 +236,18 @@ export const PutApiClientesIdBody = zod
     usuarioId: zod.uuid().nullish().describe('Solo para un Colaborador (RN-100).'),
   })
   .describe(
-    'POST y PUT (el PUT reemplaza la ficha completa). Forma (400): el documento con el formato de su tipo (RN-54) y el\r\nnombre, que solo puede faltar con DNI o RUC porque entonces se autocompleta (RN-102). Las reglas de negocio\r\n(consentimiento, colaborador) son 422 y las decide la entidad.',
+    'POST y PUT (el PUT reemplaza la ficha completa). Forma (400): el documento con el formato de su tipo (RN-54) y el\nnombre, que solo puede faltar con DNI o RUC porque entonces se autocompleta (RN-102). Las reglas de negocio\n(consentimiento, colaborador) son 422 y las decide la entidad.',
   );
 
 export const PutApiClientesIdResponse = zod
   .object({
     id: zod.uuid(),
     tipo: zod
-      .int()
+      .enum(['Cliente', 'Colaborador'])
       .describe(
         'Colaborador: personal de la empresa (promociones dirigidas); puede vincularse a un usuario (RN-100).',
       ),
-    tipoDoc: zod.union([zod.null(), zod.int()]),
+    tipoDoc: zod.union([zod.null(), zod.enum(['Ninguno', 'DNI', 'RUC', 'CE'])]),
     numDoc: zod.string().nullable(),
     nombres: zod.string(),
     telefono: zod.string().nullable(),
@@ -307,11 +274,11 @@ export const PostApiClientesIdAnonimizarResponse = zod
   .object({
     id: zod.uuid(),
     tipo: zod
-      .int()
+      .enum(['Cliente', 'Colaborador'])
       .describe(
         'Colaborador: personal de la empresa (promociones dirigidas); puede vincularse a un usuario (RN-100).',
       ),
-    tipoDoc: zod.union([zod.null(), zod.int()]),
+    tipoDoc: zod.union([zod.null(), zod.enum(['Ninguno', 'DNI', 'RUC', 'CE'])]),
     numDoc: zod.string().nullable(),
     nombres: zod.string(),
     telefono: zod.string().nullable(),

@@ -15,23 +15,17 @@ import type { EstadoPedido } from './estadoPedido';
 export interface EntregaResumenDto {
   pedidoId: string;
   fecha: string;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  numero: number | string;
+  numero: number;
   estadoPedido: EstadoPedido;
   estado: EstadoEntrega;
   direccion: string;
   nombreContacto: string;
   telefonoContacto: string;
   proveedor: string;
-  /**
-   * @nullable
-   * @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$
-   */
-  costoEnvio: number | string | null;
-  /** @pattern ^-?(?:0|[1-9]\d*)$ */
-  platosEnCocina: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  total: number | string;
+  /** @nullable */
+  costoEnvio: number | null;
+  platosEnCocina: number;
+  total: number;
   creadoEn: string;
   /** @nullable */
   despachadoEn: string | null;

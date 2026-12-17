@@ -16,11 +16,8 @@ export interface CuentasDelPedidoDto {
   pedidoId: string;
   estado: EstadoPedido;
   modo: ModoDivision;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  total: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  pagado: number | string;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  saldo: number | string;
+  total: number;
+  pagado: number;
+  saldo: number;
   cuentas: CuentaDto[];
 }

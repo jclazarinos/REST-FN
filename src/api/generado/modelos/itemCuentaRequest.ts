@@ -11,7 +11,6 @@ export interface ItemCuentaRequest {
   /**
    * @minimum 1
    * @maximum 99
-   * @pattern ^-?(?:0|[1-9]\d*)$
    */
-  cantidad?: number | string;
+  cantidad?: number;
 }

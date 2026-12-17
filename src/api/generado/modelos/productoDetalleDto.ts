@@ -16,8 +16,7 @@ export interface ProductoDetalleDto {
   nombre: string;
   /** @nullable */
   descripcion: string | null;
-  /** @pattern ^-?(?:0|[1-9]\d*)(?:\.\d+)?$ */
-  precioBase: number | string;
+  precioBase: number;
   requiereCocina: boolean;
   activo: boolean;
   sedes: ProductoSedeDto[];

@@ -12,13 +12,13 @@ RUC: 400. No existe: 404. El proveedor no responde y no hay nada guardado: 503 (
 devuelve con desactualizado = true).
  */
 export const GetApiDocumentosTipoNumeroParams = zod.object({
-  tipo: zod.int(),
+  tipo: zod.enum(['Ninguno', 'DNI', 'RUC', 'CE']),
   numero: zod.string(),
 });
 
 export const GetApiDocumentosTipoNumeroResponse = zod
   .object({
-    tipo: zod.int(),
+    tipo: zod.enum(['Ninguno', 'DNI', 'RUC', 'CE']),
     numero: zod.string(),
     nombre: zod.string(),
     direccion: zod.string().nullable(),
@@ -30,5 +30,5 @@ export const GetApiDocumentosTipoNumeroResponse = zod
     consultadoEn: zod.iso.datetime({ offset: true }),
   })
   .describe(
-    'CU-38. Alertas: RUC no activo o no habido (RN-52, no bloquea). DesdeCache: no se llamó al proveedor.\r\nDesactualizado: el proveedor no respondió y se devolvió una consulta vencida (RN-94).',
+    'CU-38. Alertas: RUC no activo o no habido (RN-52, no bloquea). DesdeCache: no se llamó al proveedor.\nDesactualizado: el proveedor no respondió y se devolvió una consulta vencida (RN-94).',
   );
