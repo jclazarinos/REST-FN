@@ -10,21 +10,38 @@ RestSistem se usa **de pie y con prisa**: meseros y cocina en tablet (táctil, a
 administración en escritorio. Toda regla de aquí sale de eso: claridad antes que decoración, una acción principal por
 pantalla, objetivos táctiles grandes y estados siempre visibles.
 
-## 1. Color: solo tokens
+## 1. Color: paleta oficial "Marino y vino", solo por tokens
 
-> **Paleta: PENDIENTE de elección por el usuario.** La actual (ámbar sobre crema) es provisional. Hasta que el usuario
-> elija, **no cambies los valores de `src/index.css`** ni propongas colores nuevos en el código.
+Elegida por el usuario el 2026-12-17 (canvas "RestSistem: paletas para elegir", tablero D). Los valores viven
+**solo** en `src/index.css`; `src/compartido/paleta.test.ts` comprueba el contraste AA y la distinción de "anular".
+**Colores planos: sin degradados** (tampoco sombras decorativas; se separa con bordes). Cambiar un valor requiere
+el OK del usuario y que el test siga en verde.
 
-- Los colores se usan **solo por su token semántico**: `bg-primary`, `text-primary-foreground`, `bg-muted`,
-  `text-muted-foreground`, `border-border`, `bg-destructive`, `ring-ring`, `bg-card`, `bg-accent`.
-- **Prohibido** en componentes: clases de paleta cruda (`bg-orange-500`, `text-red-600`), hex/rgb/oklch en línea y
-  `style={{ color }}`. Si hace falta un color que no existe (p. ej. "éxito" o "advertencia" para estados de cocina),
-  se agrega como **token nuevo** en `src/index.css` (`--exito`, `--advertencia` y su `-foreground`, en `:root` y `.dark`,
-  más su `--color-*` en `@theme inline`), previa aprobación del usuario.
-- Significado fijo: `primary` = la acción principal (una por vista); `destructive` = borrar/anular/cancelar;
-  `muted` = texto secundario y fondos neutros. **El color nunca es la única señal**: un estado lleva también texto o
-  icono (accesible para daltonismo y pantallas con reflejo).
-- Contraste mínimo WCAG AA (4.5:1 en texto normal), comprobado en claro y en oscuro.
+| Token (Tailwind)                                                                  | Claro                                                                       | Para qué                                                           |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `primary` / `primary-foreground`                                                  | `#1e3a64` marino / `#ffffff`                                                | la acción principal (una por vista), enlaces, iconos de marca      |
+| `secondary` / `secondary-foreground`                                              | `#fce9ef` ciruela claro / `#6d1f42` vino                                    | etiquetas informativas, ítem de menú seleccionado, filtros activos |
+| `accent` / `accent-foreground`                                                    | `#e2e9f3` marino claro / `#1e3a64`                                          | hover de menús y botones `ghost`, fila seleccionada de una tabla   |
+| `destructive` / `destructive-foreground`                                          | `#d01d21` / `#ffffff`                                                       | anular, borrar, cancelar, errores                                  |
+| `exito` / `exito-foreground`                                                      | `#1d7d3e` / `#ffffff`                                                       | estados terminados (plato listo, pedido pagado)                    |
+| `advertencia` / `advertencia-foreground`                                          | `#eab532` / `#161a2b`                                                       | estados en espera (en preparación, por cobrar)                     |
+| `background`, `foreground`, `card`, `muted`, `muted-foreground`, `border`, `ring` | `#fbfafc`, `#161a2b`, `#ffffff`, `#f2f1f5`, `#5e6072`, `#e2e0e6`, `#2f5490` | fondo, texto, tarjetas, texto secundario, bordes, foco             |
+
+Reglas:
+
+- **Solo tokens**: `bg-primary`, `text-secondary-foreground`, `border-border`… **Prohibido** en componentes: clases de
+  paleta cruda (`bg-blue-900`, `text-red-600`), hex/rgb/oklch en línea, `style={{ color }}` y degradados
+  (`paleta.test.ts` falla si aparecen). Un color nuevo es un **token nuevo** en `src/index.css` (`:root` y `.dark`, más
+  su `--color-*` en `@theme inline`), con OK del usuario y agregado a los pares del test.
+- **El vino se usa en tono claro** (`bg-secondary text-secondary-foreground`): etiquetas y menú seleccionado. El vino
+  oscuro aparece como texto sobre ese fondo, no como fondo grande.
+- **El peligro va siempre sólido o con borde**, nunca en tinte claro: etiqueta "Cancelado" = `bg-destructive
+text-destructive-foreground`; alerta de formulario = `border border-destructive bg-card text-destructive`. El vino está a
+  ~30° del rojo: un rojo claro se confundiría con el ciruela claro (medido: ΔE 0.01–0.03, indistinguibles).
+- `primary` contra `destructive`: 129° de tono y 0.20 de luminosidad de diferencia; no se acercan.
+- **El color nunca es la única señal**: un estado lleva también texto o icono (daltonismo y pantallas con reflejo).
+- Contraste mínimo WCAG AA (4.5:1 en texto; 3:1 en el anillo de foco), en claro y en oscuro (el oscuro está
+  derivado de la misma paleta y aún no tiene selector en la interfaz).
 
 ## 2. Componentes (shadcn/ui)
 

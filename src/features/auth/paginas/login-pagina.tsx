@@ -43,7 +43,7 @@ export function LoginPagina() {
 
   return (
     <main className="flex min-h-dvh items-center justify-center p-6">
-      <section className="w-full max-w-sm space-y-6 rounded-xl border bg-card p-8 shadow-sm">
+      <section className="w-full max-w-sm space-y-6 rounded-xl border bg-card p-8">
         <header className="space-y-2 text-center">
           <UtensilsCrossed className="mx-auto size-10 text-primary" aria-hidden />
           <h1 className="text-2xl font-semibold">RestSistem</h1>
@@ -89,7 +89,7 @@ export function LoginPagina() {
           {errors.root && (
             <p
               role="alert"
-              className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+              className="rounded-md border border-destructive bg-card px-3 py-2 text-sm text-destructive"
             >
               {errors.root.message}
             </p>

@@ -3,48 +3,70 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Tokens de diseño (convención shadcn/ui). Primario ámbar: cálido, de cocina, legible en tablet. */
+/*
+ * Paleta oficial "Marino y vino" (elegida por el usuario el 2026-12-17; canvas "RestSistem: paletas para elegir",
+ * tablero D). Colores planos: sin degradados. Reglas de uso en la skill /diseno-ui.
+ * Los valores marcados (derivado) no están en el canvas: se calcularon de sus colores y se midieron con
+ * src/compartido/paleta.test.ts (contraste AA y distinción de "anular").
+ */
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.99 0.003 85);
-  --foreground: oklch(0.21 0.01 60);
-  --card: oklch(1 0 0);
-  --card-foreground: var(--foreground);
-  --popover: oklch(1 0 0);
-  --popover-foreground: var(--foreground);
-  --primary: oklch(0.56 0.15 55);
-  --primary-foreground: oklch(0.99 0.005 85);
-  --secondary: oklch(0.96 0.01 80);
-  --secondary-foreground: oklch(0.28 0.02 60);
-  --muted: oklch(0.96 0.006 80);
-  --muted-foreground: oklch(0.5 0.015 60);
-  --accent: oklch(0.95 0.03 80);
-  --accent-foreground: oklch(0.28 0.02 60);
-  --destructive: oklch(0.58 0.22 27);
-  --border: oklch(0.91 0.01 80);
-  --input: oklch(0.91 0.01 80);
-  --ring: oklch(0.65 0.13 60);
+  --background: #fbfafc;
+  --foreground: #161a2b;
+  --card: #ffffff;
+  --card-foreground: #161a2b;
+  --popover: #ffffff;
+  --popover-foreground: #161a2b;
+  /* Principal: azul marino. Una acción principal por vista. */
+  --primary: #1e3a64;
+  --primary-foreground: #ffffff;
+  /* Secundario: vino suavizado hacia ciruela, en tono claro (etiquetas, menú seleccionado). */
+  --secondary: #fce9ef; /* (derivado) ciruela claro: oklch(0.95 0.022 356.7) */
+  --secondary-foreground: #6d1f42; /* vino */
+  --muted: #f2f1f5; /* (derivado) */
+  --muted-foreground: #5e6072;
+  /* Acento: marino muy claro, para hover y fila seleccionada. */
+  --accent: #e2e9f3;
+  --accent-foreground: #1e3a64;
+  /* Anular/peligro: siempre sólido o con borde, nunca en tinte claro (se confundiría con el ciruela). */
+  --destructive: #d01d21;
+  --destructive-foreground: #ffffff;
+  /* Estados (cocina, pedidos) */
+  --exito: #1d7d3e;
+  --exito-foreground: #ffffff;
+  --advertencia: #eab532;
+  --advertencia-foreground: #161a2b;
+  --border: #e2e0e6;
+  --input: #e2e0e6;
+  --ring: #2f5490;
 }
 
+/* Modo oscuro (derivado de la misma paleta; aún sin selector en la interfaz). */
 .dark {
-  --background: oklch(0.18 0.01 60);
-  --foreground: oklch(0.96 0.005 85);
-  --card: oklch(0.22 0.01 60);
-  --card-foreground: var(--foreground);
-  --popover: oklch(0.22 0.01 60);
-  --popover-foreground: var(--foreground);
-  --primary: oklch(0.72 0.14 65);
-  --primary-foreground: oklch(0.2 0.02 60);
-  --secondary: oklch(0.28 0.01 60);
-  --secondary-foreground: var(--foreground);
-  --muted: oklch(0.28 0.01 60);
-  --muted-foreground: oklch(0.7 0.015 70);
-  --accent: oklch(0.3 0.02 60);
-  --accent-foreground: var(--foreground);
-  --destructive: oklch(0.68 0.19 25);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.6 0.1 65);
+  --background: #0e111b;
+  --foreground: #f1f1f6;
+  --card: #151a26;
+  --card-foreground: #f1f1f6;
+  --popover: #151a26;
+  --popover-foreground: #f1f1f6;
+  --primary: #a0c0ee;
+  --primary-foreground: #101524;
+  --secondary: #4b2533;
+  --secondary-foreground: #f8d2de;
+  --muted: #222630;
+  --muted-foreground: #a7aab8;
+  --accent: #243145;
+  --accent-foreground: #f1f1f6;
+  /* En oscuro, rojo claro con texto oscuro (como el principal): el #d01d21 no llega a AA como texto. */
+  --destructive: #e15955;
+  --destructive-foreground: #101524;
+  --exito: #1d7d3e;
+  --exito-foreground: #ffffff;
+  --advertencia: #eab532;
+  --advertencia-foreground: #161a2b;
+  --border: #303540;
+  --input: #303540;
+  --ring: #719ad6;
 }
 
 @theme inline {
@@ -67,6 +89,11 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-exito: var(--exito);
+  --color-exito-foreground: var(--exito-foreground);
+  --color-advertencia: var(--advertencia);
+  --color-advertencia-foreground: var(--advertencia-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

@@ -13,7 +13,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    css: false,
+    // Los estilos no se procesan en los tests, salvo las lecturas ?raw (paleta.test.ts lee index.css como texto).
+    css: { include: [/\.css\?raw$/] },
     restoreMocks: true,
   },
 });
