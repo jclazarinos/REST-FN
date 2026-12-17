@@ -4,13 +4,16 @@ import type { ReactNode } from 'react';
 import { Link, Navigate, Outlet, useLocation } from 'react-router';
 import type { Permiso } from '@/compartido/permisos';
 import { Button } from '@/components/ui/button';
-import { tienePermiso } from './permisos';
+import { tieneAlguno } from './permisos';
 import { renovarSesion } from './renovacion';
-import { refreshToken, useSesion } from './sesion';
+import { fueCierreVoluntario, refreshToken, useSesion } from './sesion';
 
 interface Props {
-  /** Permiso que exige la ruta (el mismo que el backend exige en su endpoint). Sin él, basta la sesión. */
-  permiso?: Permiso;
+  /**
+   * Permiso que exige la ruta (el mismo que el backend exige en su endpoint), o una lista: basta con uno.
+   * Sin él (o lista vacía), basta la sesión.
+   */
+  permiso?: Permiso | readonly Permiso[];
   /** false solo para /elegir-local: la sesión todavía no tiene local. */
   requiereLocal?: boolean;
   /** Sin hijos, protege las rutas anidadas (<Outlet />). */
@@ -20,7 +23,7 @@ interface Props {
 /**
  * PA-03 · RF-03: guard compartido de las rutas.
  *  - Sin sesión en memoria pero con refresh token (recargó la página): la recupera canjeándolo (RF-02).
- *  - Sin sesión → /login (recordando a dónde iba). Sin local → /elegir-local. Sin permiso → 403 en el lugar.
+ *  - Sin sesión → /login (recordando a dónde iba si venció, no si salió). Sin local → /elegir-local. Sin permiso → 403.
  */
 export function RutaProtegida({ permiso, requiereLocal = true, children }: Props) {
   const sesion = useSesion();
@@ -44,14 +47,15 @@ export function RutaProtegida({ permiso, requiereLocal = true, children }: Props
         <RecuperandoSesion />
       );
     }
-    return (
-      <Navigate to="/login" replace state={{ desde: ubicacion.pathname + ubicacion.search }} />
-    );
+    // Recordar el origen solo si la sesión venció; si la persona salió, el siguiente login empieza en el inicio.
+    const estado = fueCierreVoluntario() ? null : { desde: ubicacion.pathname + ubicacion.search };
+    return <Navigate to="/login" replace state={estado} />;
   }
   if (requiereLocal && !sesion.local) {
     return <Navigate to="/elegir-local" replace />;
   }
-  if (permiso && !tienePermiso(sesion, permiso)) {
+  const exigidos = permiso === undefined ? [] : typeof permiso === 'string' ? [permiso] : permiso;
+  if (exigidos.length > 0 && !tieneAlguno(sesion, exigidos)) {
     return <SinPermiso />;
   }
   return children ?? <Outlet />;

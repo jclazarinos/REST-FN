@@ -1,0 +1,154 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { iniciarSesion, sesionActual } from '@/features/auth';
+import { crearAuth, localMiraflores, localPrincipal, permisosDeRol } from '@/test/datos';
+import { renderizarApp } from '@/test/renderizar';
+import { SECCIONES } from './secciones';
+
+function entrarComo(rol: keyof typeof permisosDeRol, nombreRol: string) {
+  iniciarSesion(
+    crearAuth({ local: { ...localPrincipal, rol: nombreRol }, permisos: permisosDeRol[rol] }),
+  );
+}
+
+const etiquetasDe = (nav: HTMLElement) =>
+  within(nav)
+    .getAllByRole('link')
+    .map((a) => a.textContent);
+
+const menuPrincipal = () => screen.getByRole('navigation', { name: 'Menú principal' });
+const menuInferior = () => screen.getByRole('navigation', { name: 'Menú inferior' });
+
+describe('PA-03 (b) Cabecera y menú por permisos', () => {
+  it('Mesero_ve_solo_Salon_y_Cocina', async () => {
+    entrarComo('mesero', 'Mesero');
+    renderizarApp('/');
+
+    await screen.findByRole('heading', { name: 'Hola, Ana Torres' });
+    // Tiene cuentas.dividir, pero divide la cuenta desde el pedido: no ve Caja.
+    expect(etiquetasDe(menuPrincipal())).toEqual(['Inicio', 'Salón', 'Cocina']);
+    expect(etiquetasDe(menuInferior())).toEqual(['Inicio', 'Salón', 'Cocina']);
+  });
+
+  it('Cocinero_ve_Cocina_y_Carta', async () => {
+    entrarComo('cocinero', 'Cocinero');
+    renderizarApp('/');
+
+    await screen.findByRole('heading', { name: 'Hola, Ana Torres' });
+    expect(etiquetasDe(menuPrincipal())).toEqual(['Inicio', 'Cocina', 'Carta']);
+  });
+
+  it('Super_admin_ve_todo', async () => {
+    iniciarSesion(
+      crearAuth({ esSuperAdmin: true, permisos: [], local: { ...localPrincipal, rol: null } }),
+    );
+    renderizarApp('/');
+
+    await screen.findByRole('heading', { name: 'Hola, Ana Torres' });
+    expect(etiquetasDe(menuPrincipal())).toEqual(SECCIONES.map((s) => s.etiqueta));
+  });
+
+  it('El_menu_depende_de_los_permisos_y_no_del_nombre_del_rol', async () => {
+    // Un rol renombrado por el dueño ("Mozo") con los permisos de mesero ve lo mismo que un mesero.
+    entrarComo('mesero', 'Mozo');
+    renderizarApp('/');
+
+    await screen.findByRole('heading', { name: 'Hola, Ana Torres' });
+    expect(etiquetasDe(menuPrincipal())).toEqual(['Inicio', 'Salón', 'Cocina']);
+  });
+
+  it('Una_seccion_sin_programar_muestra_proximamente_y_se_marca_activa', async () => {
+    entrarComo('mesero', 'Mesero');
+    renderizarApp('/cocina');
+
+    expect(await screen.findByRole('heading', { name: 'Cocina' })).toBeInTheDocument();
+    expect(screen.getByText('Esta sección llega pronto.')).toBeInTheDocument();
+    expect(within(menuPrincipal()).getByRole('link', { name: 'Cocina' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(within(menuPrincipal()).getByRole('link', { name: 'Inicio' })).not.toHaveAttribute(
+      'aria-current',
+    );
+  });
+
+  it('Una_seccion_sin_permiso_por_URL_muestra_403_dentro_del_armazon', async () => {
+    entrarComo('mesero', 'Mesero');
+    renderizarApp('/caja');
+
+    expect(
+      await screen.findByRole('heading', { name: 'No tienes permiso para ver esta sección' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('banner')).toHaveTextContent('Local principal'); // la cabecera sigue
+  });
+
+  it('Con_muchas_secciones_la_barra_inferior_agrupa_el_resto_en_Mas', async () => {
+    entrarComo('administradorLocal', 'Administrador de local');
+    renderizarApp('/');
+    await screen.findByRole('heading', { name: 'Hola, Ana Torres' });
+
+    expect(etiquetasDe(menuInferior())).toEqual(['Inicio', 'Salón', 'Cocina', 'Delivery']);
+    await userEvent
+      .setup()
+      .click(within(menuInferior()).getByRole('button', { name: 'Más secciones' }));
+
+    const opciones = (await screen.findAllByRole('menuitem')).map((o) => o.textContent);
+    expect(opciones).toEqual([
+      'Reservas',
+      'Caja',
+      'Comprobantes',
+      'Carta',
+      'Clientes',
+      'Reportes',
+      'Administración',
+    ]);
+  });
+
+  it('La_cabecera_muestra_usuario_local_y_rol', async () => {
+    entrarComo('cajero', 'Cajero');
+    renderizarApp('/');
+    await screen.findByRole('heading', { name: 'Hola, Ana Torres' });
+
+    const cabecera = screen.getByRole('banner');
+    expect(cabecera).toHaveTextContent('Local principal');
+    expect(cabecera).toHaveTextContent('Cajero');
+    expect(cabecera).toHaveTextContent('Ana Torres');
+  });
+
+  it('Cambiar_local_solo_aparece_con_varios_locales', async () => {
+    entrarComo('mesero', 'Mesero');
+    renderizarApp('/');
+    await screen.findByRole('heading', { name: 'Hola, Ana Torres' });
+    expect(screen.queryByRole('link', { name: 'Cambiar de local' })).not.toBeInTheDocument();
+  });
+
+  it('Cambiar_local_lleva_a_elegir_local', async () => {
+    iniciarSesion(
+      crearAuth({
+        localesDisponibles: [localPrincipal, localMiraflores],
+        permisos: permisosDeRol.mesero,
+      }),
+    );
+    const router = renderizarApp('/');
+    await screen.findByRole('heading', { name: 'Hola, Ana Torres' });
+
+    await userEvent.setup().click(screen.getByRole('link', { name: 'Cambiar de local' }));
+
+    expect(await screen.findByRole('heading', { name: 'Elige tu local' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/elegir-local');
+  });
+
+  it('Cerrar_sesion_vuelve_al_login', async () => {
+    entrarComo('mesero', 'Mesero');
+    const router = renderizarApp('/cocina');
+    await screen.findByRole('heading', { name: 'Cocina' });
+
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+
+    expect(await screen.findByRole('heading', { name: 'RestSistem' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/login');
+    expect(router.state.location.state).toBeNull(); // la siguiente persona no vuelve a /cocina
+    expect(sesionActual()).toBeNull();
+  });
+});

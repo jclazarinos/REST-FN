@@ -26,6 +26,8 @@ export interface Sesion {
 }
 
 let actual: Sesion | null = null;
+/** Por qué se cerró la última sesión: la persona salió (true) o venció/falló el refresh (false). */
+let cierreVoluntario = false;
 const oyentes = new Set<() => void>();
 
 function avisar() {
@@ -44,17 +46,27 @@ export function iniciarSesion(auth: AuthResponse) {
     localesDisponibles: auth.localesDisponibles,
     permisos: auth.permisos,
   };
+  cierreVoluntario = false;
   localStorage.setItem(CLAVE_REFRESH, auth.refreshToken);
   avisar();
   canal?.postMessage({ tipo: 'sesion', sesion: actual } satisfies MensajeSesion);
 }
 
-/** Borra todo rastro local de la sesión, en esta y en las otras pestañas (PA-04 agrega el logout en el backend). */
-export function cerrarSesion() {
+/**
+ * Borra todo rastro local de la sesión, en esta y en las otras pestañas (PA-04 agrega el logout en el backend).
+ * `voluntario`: la persona salió. Entonces el login no recuerda la página de origen (en un equipo compartido, la
+ * siguiente persona no debe caer en la del anterior); si la sesión venció, sí la recuerda para volver allí.
+ */
+export function cerrarSesion({ voluntario = false }: { voluntario?: boolean } = {}) {
   actual = null;
+  cierreVoluntario = voluntario;
   localStorage.removeItem(CLAVE_REFRESH);
   avisar();
-  canal?.postMessage({ tipo: 'cerrada' } satisfies MensajeSesion);
+  canal?.postMessage({ tipo: 'cerrada', voluntario } satisfies MensajeSesion);
+}
+
+export function fueCierreVoluntario(): boolean {
+  return cierreVoluntario;
 }
 
 // ---------- Pestañas (RF-02) ----------
@@ -63,7 +75,7 @@ export function cerrarSesion() {
 // a memoria: el access token no se guarda en ningún almacén, RF-01). Así otra pestaña usa el token recién obtenido
 // en lugar de gastar el refresh token viejo, que el backend ya revocó.
 
-type MensajeSesion = { tipo: 'sesion'; sesion: Sesion } | { tipo: 'cerrada' };
+type MensajeSesion = { tipo: 'sesion'; sesion: Sesion } | { tipo: 'cerrada'; voluntario: boolean };
 
 export const NOMBRE_CANAL = 'restsistem.sesion';
 
@@ -75,6 +87,7 @@ canal?.addEventListener('message', (evento: MessageEvent<MensajeSesion>) => {
     avisar();
   } else if (mensaje?.tipo === 'cerrada') {
     actual = null;
+    cierreVoluntario = mensaje.voluntario === true;
     avisar();
   }
 });
