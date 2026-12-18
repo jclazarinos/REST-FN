@@ -6,7 +6,13 @@ import type { Permiso } from '@/compartido/permisos';
 import { Button } from '@/components/ui/button';
 import { tieneAlguno } from './permisos';
 import { renovarSesion } from './renovacion';
-import { fueCierreVoluntario, refreshToken, useSesion } from './sesion';
+import { fueCierreVoluntario, refreshToken, sesionVencio, useSesion } from './sesion';
+
+/** Lo que el guard le pasa al login en el `state` de la navegación. */
+export interface EstadoLogin {
+  desde?: string;
+  vencida?: boolean;
+}
 
 interface Props {
   /**
@@ -48,7 +54,10 @@ export function RutaProtegida({ permiso, requiereLocal = true, children }: Props
       );
     }
     // Recordar el origen solo si la sesión venció; si la persona salió, el siguiente login empieza en el inicio.
-    const estado = fueCierreVoluntario() ? null : { desde: ubicacion.pathname + ubicacion.search };
+    // `vencida`: había una sesión y se cerró sola (refresh o cambiar-local con 401): el login lo avisa.
+    const estado: EstadoLogin | null = fueCierreVoluntario()
+      ? null
+      : { desde: ubicacion.pathname + ubicacion.search, vencida: sesionVencio() };
     return <Navigate to="/login" replace state={estado} />;
   }
   if (requiereLocal && !sesion.local) {

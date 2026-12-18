@@ -4,6 +4,7 @@ import { InicioPagina } from './inicio-pagina';
 import { Layout } from './layout';
 import { NoEncontradoPagina } from './no-encontrado-pagina';
 import { ProximamentePagina } from './proximamente-pagina';
+import { RaizApp } from './raiz-app';
 import { SECCIONES } from './secciones';
 
 /**
@@ -12,8 +13,9 @@ import { SECCIONES } from './secciones';
  * Acceso (PA-03 · RF-03): todo lo que no es /login va dentro de <RutaProtegida>. Cada sección usa la MISMA lista
  * de permisos que su ítem de menú (app/secciones.ts), así el menú y la ruta no se desincronizan. Cuando un módulo
  * exista, su sección cambia ProximamentePagina por la página que exporta su index.ts.
+ * Todo cuelga de <RaizApp> (vaciar la caché al cambiar de local, PA-02).
  */
-export const rutas: RouteObject[] = [
+const rutasDeLaApp: RouteObject[] = [
   { path: '/login', element: <LoginPagina /> },
   {
     element: <RutaProtegida requiereLocal={false} />,
@@ -40,3 +42,5 @@ export const rutas: RouteObject[] = [
   },
   { path: '*', element: <NoEncontradoPagina /> },
 ];
+
+export const rutas: RouteObject[] = [{ element: <RaizApp />, children: rutasDeLaApp }];

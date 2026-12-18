@@ -26,8 +26,11 @@ export interface Sesion {
 }
 
 let actual: Sesion | null = null;
-/** Por qué se cerró la última sesión: la persona salió (true) o venció/falló el refresh (false). */
-let cierreVoluntario = false;
+/**
+ * Por qué se cerró la última sesión de esta página: la persona salió, o venció (falló el refresh o cambiar-local con
+ * 401). null: aún no se cerró ninguna (recién abierta) o hay una sesión activa.
+ */
+let ultimoCierre: 'voluntario' | 'vencida' | null = null;
 const oyentes = new Set<() => void>();
 
 function avisar() {
@@ -46,7 +49,7 @@ export function iniciarSesion(auth: AuthResponse) {
     localesDisponibles: auth.localesDisponibles,
     permisos: auth.permisos,
   };
-  cierreVoluntario = false;
+  ultimoCierre = null;
   localStorage.setItem(CLAVE_REFRESH, auth.refreshToken);
   avisar();
   canal?.postMessage({ tipo: 'sesion', sesion: actual } satisfies MensajeSesion);
@@ -59,14 +62,31 @@ export function iniciarSesion(auth: AuthResponse) {
  */
 export function cerrarSesion({ voluntario = false }: { voluntario?: boolean } = {}) {
   actual = null;
-  cierreVoluntario = voluntario;
+  ultimoCierre = voluntario ? 'voluntario' : 'vencida';
   localStorage.removeItem(CLAVE_REFRESH);
   avisar();
   canal?.postMessage({ tipo: 'cerrada', voluntario } satisfies MensajeSesion);
 }
 
 export function fueCierreVoluntario(): boolean {
-  return cierreVoluntario;
+  return ultimoCierre === 'voluntario';
+}
+
+/**
+ * Deja la sesión como en una página recién abierta: sin sesión, sin refresh token y sin un cierre anterior que
+ * recordar. No avisa a otras pestañas (no es un cierre). Solo para los tests, entre un caso y otro: cerrarSesion()
+ * dejaría "vencida" y el siguiente test arrancaría como si una sesión hubiera expirado.
+ */
+export function reiniciarSesionDePrueba() {
+  actual = null;
+  ultimoCierre = null;
+  localStorage.removeItem(CLAVE_REFRESH);
+  avisar();
+}
+
+/** La última sesión de esta página se cerró sin que la persona saliera: el login lo avisa. */
+export function sesionVencio(): boolean {
+  return ultimoCierre === 'vencida';
 }
 
 // ---------- Pestañas (RF-02) ----------
@@ -87,7 +107,7 @@ canal?.addEventListener('message', (evento: MessageEvent<MensajeSesion>) => {
     avisar();
   } else if (mensaje?.tipo === 'cerrada') {
     actual = null;
-    cierreVoluntario = mensaje.voluntario === true;
+    ultimoCierre = mensaje.voluntario === true ? 'voluntario' : 'vencida';
     avisar();
   }
 });
@@ -106,12 +126,18 @@ export function refreshToken(): string | null {
   return localStorage.getItem(CLAVE_REFRESH);
 }
 
-function suscribir(oyente: () => void) {
+/**
+ * Avisa de cada cambio de la sesión (iniciar, renovar, cambiar de local, cerrar; también los que llegan de otra
+ * pestaña). El oyente corre en el acto, antes de que React vuelva a pintar. Devuelve la función para desuscribirse.
+ */
+export function suscribirSesion(oyente: () => void): () => void {
   oyentes.add(oyente);
-  return () => oyentes.delete(oyente);
+  return () => {
+    oyentes.delete(oyente);
+  };
 }
 
 /** La sesión actual; el componente se vuelve a pintar cuando cambia. */
 export function useSesion(): Sesion | null {
-  return useSyncExternalStore(suscribir, sesionActual, sesionActual);
+  return useSyncExternalStore(suscribirSesion, sesionActual, sesionActual);
 }

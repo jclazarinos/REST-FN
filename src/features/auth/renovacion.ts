@@ -1,5 +1,5 @@
 import { ErrorApi } from '@/api/error-api';
-import { postApiAuthRefresh } from '@/api/generado/endpoints/auth/auth';
+import { postApiAuthCambiarLocal, postApiAuthRefresh } from '@/api/generado/endpoints/auth/auth';
 import { accessToken, cerrarSesion, iniciarSesion, refreshToken } from './sesion';
 
 /**
@@ -34,6 +34,31 @@ export function renovarSesion(tokenRechazado: string | null): Promise<ResultadoR
     enCurso = null;
   });
   return enCurso;
+}
+
+/**
+ * PA-02: cambia el local de la sesión (POST /api/auth/cambiar-local, CU-03).
+ *
+ * cambiar-local también GASTA el refresh token (el backend lo rota), así que va en la misma fila que la renovación:
+ * dentro del candado, y leyendo el token ya dentro (si otra pestaña acaba de renovar, el de antes ya no sirve).
+ * El refresh token es uno por navegador: al guardarse la sesión nueva, todas las pestañas pasan a ese local.
+ *  - 401 (token vencido o revocado): se cierra la sesión y el error sube; las rutas llevan al login.
+ *  - 403 (sin acceso a ese local) o sin red: la sesión sigue igual (el backend valida antes de revocar el token).
+ */
+export function cambiarLocal(localId: string): Promise<void> {
+  return conCandado(async () => {
+    const token = refreshToken();
+    if (!token) {
+      cerrarSesion();
+      throw new ErrorApi(401);
+    }
+    try {
+      iniciarSesion(await postApiAuthCambiarLocal({ refreshToken: token, localId }));
+    } catch (error) {
+      if (error instanceof ErrorApi && error.status === 401) cerrarSesion();
+      throw error;
+    }
+  });
 }
 
 function conCandado<T>(tarea: () => Promise<T>): Promise<T> {

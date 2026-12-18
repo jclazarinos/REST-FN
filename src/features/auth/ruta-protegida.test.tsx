@@ -40,7 +40,11 @@ describe('PA-03 · RF-03 Rutas protegidas', () => {
     const router = renderizarRutas(rutas, '/cocina?filtro=pendientes');
 
     expect(await screen.findByRole('heading', { name: 'Pantalla de login' })).toBeInTheDocument();
-    expect(router.state.location.state).toEqual({ desde: '/cocina?filtro=pendientes' });
+    // Primera visita, sin una sesión que haya vencido: recuerda el origen pero no avisa nada.
+    expect(router.state.location.state).toEqual({
+      desde: '/cocina?filtro=pendientes',
+      vencida: false,
+    });
   });
 
   it('Sin_local_va_a_elegir_local', async () => {
@@ -124,7 +128,8 @@ describe('PA-03 Recuperar la sesión al recargar', () => {
     const router = renderizarRutas(rutas, '/cocina');
 
     expect(await screen.findByRole('heading', { name: 'Pantalla de login' })).toBeInTheDocument();
-    expect(router.state.location.state).toEqual({ desde: '/cocina' });
+    // La sesión venció al recargar: el login recuerda a dónde iba y lo avisa.
+    expect(router.state.location.state).toEqual({ desde: '/cocina', vencida: true });
     expect(localStorage.getItem(CLAVE_REFRESH)).toBeNull();
   });
 

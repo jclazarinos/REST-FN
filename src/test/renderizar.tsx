@@ -4,16 +4,28 @@ import { createMemoryRouter, type RouteObject } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { rutas as rutasDeLaApp } from '@/app/rutas';
 
-/** Monta la app real (rutas incluidas) en la ruta dada, con una caché nueva y sin reintentos. */
-export function renderizarApp(ruta: string) {
-  return renderizarRutas(rutasDeLaApp, ruta);
+interface Opciones {
+  /** Caché propia (p. ej. con datos sembrados); si no, una nueva y sin reintentos. */
+  queryClient?: QueryClient;
+}
+
+export function crearQueryClientDePrueba() {
+  return new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+}
+
+/** Monta la app real (rutas incluidas) en la ruta dada. */
+export function renderizarApp(ruta: string, opciones: Opciones = {}) {
+  return renderizarRutas(rutasDeLaApp, ruta, opciones);
 }
 
 /** Monta rutas propias de un test (p. ej. una sección de prueba detrás de <RutaProtegida>). */
-export function renderizarRutas(rutas: RouteObject[], ruta: string) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+export function renderizarRutas(
+  rutas: RouteObject[],
+  ruta: string,
+  { queryClient = crearQueryClientDePrueba() }: Opciones = {},
+) {
   const router = createMemoryRouter(rutas, { initialEntries: [ruta] });
   render(
     <QueryClientProvider client={queryClient}>

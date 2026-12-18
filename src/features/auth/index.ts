@@ -11,7 +11,9 @@ export {
   fueCierreVoluntario,
   iniciarSesion,
   refreshToken,
+  reiniciarSesionDePrueba,
   sesionActual,
+  suscribirSesion,
   useSesion,
   type Sesion,
 } from './sesion';

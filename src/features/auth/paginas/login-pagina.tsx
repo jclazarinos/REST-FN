@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { UtensilsCrossed } from 'lucide-react';
+import { Clock, UtensilsCrossed } from 'lucide-react';
 import { useForm, type UseFormSetError } from 'react-hook-form';
 import { Navigate, useLocation } from 'react-router';
 import { z } from 'zod';
 import { ErrorApi } from '@/api/error-api';
 import { usePostApiAuthLogin } from '@/api/generado/endpoints/auth/auth';
+import type { EstadoLogin } from '../ruta-protegida';
 import { iniciarSesion, refreshToken, useSesion } from '../sesion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,7 +25,8 @@ type Credenciales = z.infer<typeof esquema>;
 /** PA-01 · Ruta /login. POST /api/auth/login (CU-01). */
 export function LoginPagina() {
   const sesion = useSesion();
-  const desde = (useLocation().state as { desde?: string } | null)?.desde ?? '/';
+  const estado = useLocation().state as EstadoLogin | null;
+  const desde = estado?.desde ?? '/';
   const form = useForm<Credenciales>({
     resolver: zodResolver(esquema),
     defaultValues: { email: '', password: '' },
@@ -54,6 +56,16 @@ export function LoginPagina() {
           <h1 className="text-2xl font-semibold">RestSistem</h1>
           <p className="text-sm text-muted-foreground">Ingresa con tu cuenta del personal.</p>
         </header>
+
+        {estado?.vencida && (
+          <p
+            role="status"
+            className="flex items-center gap-2 rounded-md border bg-muted px-3 py-2 text-sm"
+          >
+            <Clock className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+            Tu sesión venció. Vuelve a ingresar.
+          </p>
+        )}
 
         <form onSubmit={enviar} noValidate className="space-y-4">
           <div className="space-y-2">

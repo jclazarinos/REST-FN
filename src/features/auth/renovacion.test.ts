@@ -1,8 +1,9 @@
 import { http, HttpResponse, delay } from 'msw';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ErrorApi } from '@/api/error-api';
 import { clienteHttp } from '@/api/cliente-http';
 import { config } from '@/compartido/config';
+import { candadoDeOtraPestana, candadoExclusivo } from '@/test/candado';
 import { crearAuth } from '@/test/datos';
 import { servidor } from '@/test/servidor';
 import {
@@ -41,44 +42,12 @@ function refreshQueRota(respuesta: { accessToken: string; refreshToken: string }
   return usados;
 }
 
-/** Simula navigator.locks: `mientrasEspera` corre como si otra pestaña tuviera el candado antes que esta. */
-function candadoDeOtraPestana(mientrasEspera: () => Promise<void>) {
-  Object.defineProperty(navigator, 'locks', {
-    configurable: true,
-    value: {
-      request: async (_nombre: string, tarea: () => Promise<unknown>) => {
-        await mientrasEspera();
-        return tarea();
-      },
-    },
-  });
-}
-
-/** navigator.locks exclusivo como el del navegador: una tarea a la vez; pedirlo anidado se bloquearía. */
-function candadoExclusivo() {
-  let cola: Promise<unknown> = Promise.resolve();
-  Object.defineProperty(navigator, 'locks', {
-    configurable: true,
-    value: {
-      request: (_nombre: string, tarea: () => Promise<unknown>) => {
-        const turno = cola.then(tarea);
-        cola = turno.catch(() => undefined);
-        return turno;
-      },
-    },
-  });
-}
-
 /** "La otra pestaña": un canal propio con el mismo nombre. */
 async function otraPestanaEnvia(mensaje: unknown) {
   const otra = new BroadcastChannel(NOMBRE_CANAL);
   otra.postMessage(mensaje);
   otra.close();
 }
-
-afterEach(() => {
-  Reflect.deleteProperty(navigator, 'locks');
-});
 
 describe('RF-02 Un solo refresh a la vez', () => {
   it('Tres_peticiones_con_401_hacen_un_solo_refresh', async () => {
