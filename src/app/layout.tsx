@@ -15,7 +15,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { cerrarSesion, useSesion } from '@/features/auth';
+import { useSalir, useSesion } from '@/features/auth';
 import { useSeccionesVisibles, type Seccion } from './secciones';
 
 /** En la barra inferior caben 5 ítems táctiles; con más, 4 + "Más". */
@@ -42,6 +42,7 @@ export function Layout() {
 
 function Cabecera() {
   const sesion = useSesion();
+  const salida = useSalir();
   if (!sesion?.local) return null;
   const puedeCambiarLocal = sesion.esSuperAdmin || sesion.localesDisponibles.length > 1;
 
@@ -73,13 +74,14 @@ function Cabecera() {
             </Link>
           </Button>
         )}
-        {/* PA-04 agrega POST /api/auth/logout y limpiar la caché; hoy cierra la sesión local (y en las otras pestañas).
-            Voluntario: el login no recordará esta página (la siguiente persona empieza en el inicio). */}
+        {/* PA-04: cierra aquí y en las otras pestañas, vacía la caché y revoca el token en el servidor. El login no
+            recordará esta página (la siguiente persona empieza en el inicio). */}
         <Button
           variant="ghost"
           size="sm"
           className="h-10"
-          onClick={() => cerrarSesion({ voluntario: true })}
+          disabled={salida.isPending}
+          onClick={() => salida.mutate()}
           aria-label="Cerrar sesión"
         >
           <LogOut aria-hidden />

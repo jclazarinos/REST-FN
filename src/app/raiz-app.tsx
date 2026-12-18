@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { Outlet } from 'react-router';
-import { vaciarCacheAlCambiarLocal } from './cache-por-local';
+import { vigilarCacheDeLaSesion } from './cache-de-sesion';
 
 /**
  * Ruta raíz de la app: lo que vale para todas las pantallas y necesita el QueryClient del árbol de React. Al ser una
@@ -9,6 +9,6 @@ import { vaciarCacheAlCambiarLocal } from './cache-por-local';
  */
 export function RaizApp() {
   const queryClient = useQueryClient();
-  useEffect(() => vaciarCacheAlCambiarLocal(queryClient), [queryClient]);
+  useEffect(() => vigilarCacheDeLaSesion(queryClient), [queryClient]);
   return <Outlet />;
 }

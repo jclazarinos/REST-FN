@@ -1,9 +1,12 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { config } from '@/compartido/config';
 import { iniciarSesion, sesionActual } from '@/features/auth';
 import { crearAuth, localMiraflores, localPrincipal, permisosDeRol } from '@/test/datos';
 import { renderizarApp } from '@/test/renderizar';
+import { servidor } from '@/test/servidor';
 import { SECCIONES } from './secciones';
 
 function entrarComo(rol: keyof typeof permisosDeRol, nombreRol: string) {
@@ -141,6 +144,10 @@ describe('PA-03 (b) Cabecera y menú por permisos', () => {
 
   it('Cerrar_sesion_vuelve_al_login', async () => {
     entrarComo('mesero', 'Mesero');
+    // PA-04: el botón también revoca el token en el servidor (los detalles, en features/auth/salir.test.tsx).
+    servidor.use(
+      http.post(`${config.apiUrl}/api/auth/logout`, () => new HttpResponse(null, { status: 204 })),
+    );
     const router = renderizarApp('/cocina');
     await screen.findByRole('heading', { name: 'Cocina' });
 

@@ -5,6 +5,7 @@ export { LoginPagina } from './paginas/login-pagina';
 export { tieneAlguno, tienePermiso, useTienePermiso } from './permisos';
 export { renovarSesion, type ResultadoRenovacion } from './renovacion';
 export { RutaProtegida, SinPermiso } from './ruta-protegida';
+export { salir, useSalir } from './salir';
 export {
   accessToken,
   cerrarSesion,

@@ -6,7 +6,8 @@ import type { LocalDisponibleDto } from '@/api/generado/modelos';
 import { cn } from '@/compartido/utils';
 import { Button } from '@/components/ui/button';
 import { cambiarLocal } from '../renovacion';
-import { cerrarSesion, useSesion } from '../sesion';
+import { useSalir } from '../salir';
+import { useSesion } from '../sesion';
 
 /**
  * PA-02 · Ruta /elegir-local. POST /api/auth/cambiar-local (CU-03), dentro del candado del refresh (ver cambiarLocal).
@@ -21,6 +22,7 @@ export function ElegirLocalPagina() {
     mutationFn: cambiarLocal,
     onSuccess: () => navigate('/', { replace: true }),
   });
+  const salida = useSalir();
 
   if (!sesion) return null; // fuera del guard no se muestra nada
 
@@ -76,8 +78,8 @@ export function ElegirLocalPagina() {
           // Recién logueado y sin local: sin esta salida, quedaría atrapado aquí.
           <Button
             variant="ghost"
-            disabled={cambio.isPending}
-            onClick={() => cerrarSesion({ voluntario: true })}
+            disabled={cambio.isPending || salida.isPending}
+            onClick={() => salida.mutate()}
           >
             <LogOut aria-hidden />
             Cerrar sesión
