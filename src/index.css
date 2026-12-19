@@ -107,3 +107,42 @@
     @apply bg-background text-foreground antialiased;
   }
 }
+
+/*
+ * RF-13 · Tickets de 80 mm con window.print(). En pantalla, la zona de impresión no se ve; al imprimir, es lo único que
+ * sale: negro sobre blanco, 72 mm útiles y letra monoespaciada (la impresora térmica no tiene color).
+ */
+.zona-impresion {
+  display: none;
+}
+
+@media print {
+  /* Sin `size`: el ancho lo da el papel de la impresora de tickets (rollo de 80 mm) elegido en el diálogo de Windows, y
+     el largo lo corta la impresora al terminar. (`size: 80mm auto` no es válido: el alto no admite auto.) */
+  @page {
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: white !important;
+  }
+
+  body > :not(.zona-impresion) {
+    display: none !important;
+  }
+
+  .zona-impresion {
+    display: block;
+    width: 72mm;
+    margin: 0 4mm;
+    padding: 4mm 0;
+    color: black;
+    background: white;
+    font:
+      12px/1.35 ui-monospace,
+      'Cascadia Mono',
+      Consolas,
+      monospace;
+  }
+}

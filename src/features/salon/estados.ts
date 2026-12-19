@@ -1,9 +1,4 @@
-import type {
-  EstadoCocina,
-  EstadoPedido,
-  PedidoResumenDto,
-  TipoPedido,
-} from '@/api/generado/modelos';
+import type { EstadoCocina, EstadoPedido } from '@/api/generado/modelos';
 import type { badgeVariants } from '@/components/ui/badge';
 import type { VariantProps } from 'class-variance-authority';
 
@@ -25,15 +20,4 @@ export const ESTADO_COCINA: Record<EstadoCocina, { texto: string; variante: Vari
   Cancelado: { texto: 'Cancelado', variante: 'destructive' },
 };
 
-const TIPO: Record<TipoPedido, string> = {
-  Salon: 'Salón',
-  ParaLlevar: 'Para llevar',
-  Delivery: 'Delivery',
-};
-
-/** "Salón · Mesa 4", "Para llevar", "Delivery". */
-export function describirTipo(pedido: Pick<PedidoResumenDto, 'tipo' | 'mesaNumero'>): string {
-  return pedido.tipo === 'Salon' && pedido.mesaNumero !== null
-    ? `Salón · Mesa ${pedido.mesaNumero}`
-    : TIPO[pedido.tipo];
-}
+export { describirTipo } from '@/compartido/pedido';
