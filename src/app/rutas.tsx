@@ -1,5 +1,8 @@
+import type { ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
 import { ElegirLocalPagina, LoginPagina, RutaProtegida } from '@/features/auth';
+import { Permisos, type Permiso } from '@/compartido/permisos';
+import { ComandaPagina, PedidosDeHoyPagina, PlanoSalonPagina } from '@/features/salon';
 import { InicioPagina } from './inicio-pagina';
 import { Layout } from './layout';
 import { NoEncontradoPagina } from './no-encontrado-pagina';
@@ -15,6 +18,34 @@ import { SECCIONES } from './secciones';
  * exista, su sección cambia ProximamentePagina por la página que exporta su index.ts.
  * Todo cuelga de <RaizApp> (vaciar la caché al cambiar de local o cerrar la sesión, PA-02 y PA-04).
  */
+/** Las secciones que ya tienen módulo: su página reemplaza a "próximamente". */
+const PAGINAS: Partial<Record<string, ReactNode>> = {
+  '/salon': <PlanoSalonPagina />,
+};
+
+/**
+ * Salón (PA-05 a PA-07). Ver un pedido usa la MISMA lista que la sección (leer pedidos solo exige sesión en el backend;
+ * cada acción se muestra según su permiso). Abrir una comanda nueva exige pedidos.crear, como POST /api/pedidos.
+ */
+function rutasDelSalon(): RouteObject[] {
+  const salon = SECCIONES.find((s) => s.ruta === '/salon')!.permisos;
+  const conPermiso = (permiso: Permiso | readonly Permiso[], pagina: ReactNode) => (
+    <RutaProtegida permiso={permiso}>{pagina}</RutaProtegida>
+  );
+  return [
+    { path: '/salon/pedidos', element: conPermiso(salon, <PedidosDeHoyPagina />) },
+    { path: '/salon/pedidos/:pedidoId', element: conPermiso(salon, <ComandaPagina />) },
+    {
+      path: '/salon/mesas/:mesaId/nuevo',
+      element: conPermiso(Permisos.PedidosCrear, <ComandaPagina />),
+    },
+    {
+      path: '/salon/para-llevar/nuevo',
+      element: conPermiso(Permisos.PedidosCrear, <ComandaPagina />),
+    },
+  ];
+}
+
 const rutasDeLaApp: RouteObject[] = [
   { path: '/login', element: <LoginPagina /> },
   {
@@ -28,11 +59,12 @@ const rutasDeLaApp: RouteObject[] = [
         element: <Layout />,
         children: [
           { path: '/', element: <InicioPagina /> },
+          ...rutasDelSalon(),
           ...SECCIONES.filter((s) => s.ruta !== '/').map((s) => ({
             path: s.ruta,
             element: (
               <RutaProtegida permiso={s.permisos}>
-                <ProximamentePagina seccion={s} />
+                {PAGINAS[s.ruta] ?? <ProximamentePagina seccion={s} />}
               </RutaProtegida>
             ),
           })),
