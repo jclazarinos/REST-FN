@@ -89,6 +89,7 @@ export * from './metodoPago';
 export * from './modoDivision';
 export * from './operacionSunat';
 export * from './pagoDto';
+export * from './pedidoActivoMesaDto';
 export * from './pedidoDetalleDto';
 export * from './pedidoDto';
 export * from './pedidoResumenDto';

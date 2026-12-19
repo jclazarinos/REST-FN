@@ -6,7 +6,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:8080/"
+      "url": "http://localhost:5241/"
     }
   ],
   "paths": {
@@ -9039,7 +9039,8 @@
           "capacidad",
           "zona",
           "activa",
-          "pedidoActivoId"
+          "pedidoActivoId",
+          "pedidoActivo"
         ],
         "type": "object",
         "properties": {
@@ -9071,11 +9072,21 @@
             ],
             "format": "uuid"
           },
+          "pedidoActivo": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PedidoActivoMesaDto"
+              }
+            ]
+          },
           "ocupada": {
             "type": "boolean"
           }
         },
-        "description": "Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón)."
+        "description": "Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).\nPedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con\npedidos.ver_todos); si no, null aunque la mesa esté ocupada."
       },
       "MetodoPago": {
         "enum": [
@@ -9143,6 +9154,47 @@
             "format": "date-time"
           }
         }
+      },
+      "PedidoActivoMesaDto": {
+        "required": [
+          "id",
+          "numero",
+          "estado",
+          "meseroId",
+          "mesero",
+          "total",
+          "platosListos"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numero": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoPedido"
+          },
+          "meseroId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mesero": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          },
+          "platosListos": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "RN-119: lo que el plano del salón muestra del pedido activo de una mesa. Total con la fórmula de RN-31 (platos no\ncancelados menos el descuento); PlatosListos son los que cocina marcó Listo y aún no se entregaron."
       },
       "PedidoDetalleDto": {
         "required": [

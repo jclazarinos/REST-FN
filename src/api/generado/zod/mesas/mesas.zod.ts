@@ -26,10 +26,28 @@ export const GetApiMesasResponseItem = zod
     zona: zod.string().nullable(),
     activa: zod.boolean(),
     pedidoActivoId: zod.uuid().nullable(),
+    pedidoActivo: zod.union([
+      zod.null(),
+      zod
+        .object({
+          id: zod.uuid(),
+          numero: zod.int(),
+          estado: zod
+            .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
+            .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
+          meseroId: zod.uuid(),
+          mesero: zod.string(),
+          total: zod.number(),
+          platosListos: zod.int(),
+        })
+        .describe(
+          'RN-119: lo que el plano del salón muestra del pedido activo de una mesa. Total con la fórmula de RN-31 (platos no\ncancelados menos el descuento); PlatosListos son los que cocina marcó Listo y aún no se entregaron.',
+        ),
+    ]),
     ocupada: zod.boolean().optional(),
   })
   .describe(
-    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).',
+    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).\nPedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con\npedidos.ver_todos); si no, null aunque la mesa esté ocupada.',
   );
 export const GetApiMesasResponse = zod.array(GetApiMesasResponseItem);
 
@@ -65,10 +83,28 @@ export const PostApiMesasResponse = zod
     zona: zod.string().nullable(),
     activa: zod.boolean(),
     pedidoActivoId: zod.uuid().nullable(),
+    pedidoActivo: zod.union([
+      zod.null(),
+      zod
+        .object({
+          id: zod.uuid(),
+          numero: zod.int(),
+          estado: zod
+            .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
+            .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
+          meseroId: zod.uuid(),
+          mesero: zod.string(),
+          total: zod.number(),
+          platosListos: zod.int(),
+        })
+        .describe(
+          'RN-119: lo que el plano del salón muestra del pedido activo de una mesa. Total con la fórmula de RN-31 (platos no\ncancelados menos el descuento); PlatosListos son los que cocina marcó Listo y aún no se entregaron.',
+        ),
+    ]),
     ocupada: zod.boolean().optional(),
   })
   .describe(
-    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).',
+    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).\nPedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con\npedidos.ver_todos); si no, null aunque la mesa esté ocupada.',
   );
 
 export const ObtenerMesaParams = zod.object({
@@ -83,10 +119,28 @@ export const ObtenerMesaResponse = zod
     zona: zod.string().nullable(),
     activa: zod.boolean(),
     pedidoActivoId: zod.uuid().nullable(),
+    pedidoActivo: zod.union([
+      zod.null(),
+      zod
+        .object({
+          id: zod.uuid(),
+          numero: zod.int(),
+          estado: zod
+            .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
+            .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
+          meseroId: zod.uuid(),
+          mesero: zod.string(),
+          total: zod.number(),
+          platosListos: zod.int(),
+        })
+        .describe(
+          'RN-119: lo que el plano del salón muestra del pedido activo de una mesa. Total con la fórmula de RN-31 (platos no\ncancelados menos el descuento); PlatosListos son los que cocina marcó Listo y aún no se entregaron.',
+        ),
+    ]),
     ocupada: zod.boolean().optional(),
   })
   .describe(
-    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).',
+    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).\nPedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con\npedidos.ver_todos); si no, null aunque la mesa esté ocupada.',
   );
 
 /**
@@ -128,8 +182,26 @@ export const PutApiMesasIdResponse = zod
     zona: zod.string().nullable(),
     activa: zod.boolean(),
     pedidoActivoId: zod.uuid().nullable(),
+    pedidoActivo: zod.union([
+      zod.null(),
+      zod
+        .object({
+          id: zod.uuid(),
+          numero: zod.int(),
+          estado: zod
+            .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
+            .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
+          meseroId: zod.uuid(),
+          mesero: zod.string(),
+          total: zod.number(),
+          platosListos: zod.int(),
+        })
+        .describe(
+          'RN-119: lo que el plano del salón muestra del pedido activo de una mesa. Total con la fórmula de RN-31 (platos no\ncancelados menos el descuento); PlatosListos son los que cocina marcó Listo y aún no se entregaron.',
+        ),
+    ]),
     ocupada: zod.boolean().optional(),
   })
   .describe(
-    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).',
+    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).\nPedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con\npedidos.ver_todos); si no, null aunque la mesa esté ocupada.',
   );
