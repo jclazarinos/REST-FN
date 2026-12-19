@@ -26,35 +26,58 @@ export const GetApiPedidosPedidoIdCuentasResponse = zod
     pagado: zod.number(),
     saldo: zod.number(),
     cuentas: zod.array(
-      zod.object({
-        numero: zod.int(),
-        etiqueta: zod.string().nullable(),
-        monto: zod.number(),
-        pagado: zod.number(),
-        saldo: zod.number(),
-        estado: zod
-          .enum(['Pendiente', 'Pagada'])
-          .describe('RN-83: Pagada cuando sus pagos suman su monto.'),
-        items: zod.array(
-          zod.object({
-            detalleId: zod.uuid(),
-            producto: zod.string(),
-            cantidad: zod.int(),
-          }),
+      zod
+        .object({
+          numero: zod.int(),
+          etiqueta: zod.string().nullable(),
+          monto: zod.number(),
+          pagado: zod.number(),
+          saldo: zod.number(),
+          estado: zod
+            .enum(['Pendiente', 'Pagada'])
+            .describe('RN-83: Pagada cuando sus pagos suman su monto.'),
+          items: zod.array(
+            zod.object({
+              detalleId: zod.uuid(),
+              producto: zod.string(),
+              cantidad: zod.int(),
+            }),
+          ),
+          pagos: zod.array(
+            zod.object({
+              id: zod.uuid(),
+              metodo: zod
+                .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+              monto: zod.number(),
+              referencia: zod.string().nullable(),
+              turnoCajaId: zod.uuid(),
+              creadoEn: zod.iso.datetime({ offset: true }),
+            }),
+          ),
+          comprobantes: zod.array(
+            zod
+              .object({
+                id: zod.uuid(),
+                tipo: zod
+                  .enum(['NotaVenta', 'Boleta', 'Factura'])
+                  .describe(
+                    'NotaVenta es interna (no va a SUNAT, RN-49); Boleta y Factura son electrónicas.',
+                  ),
+                numero: zod.string(),
+                estadoSunat: zod.union([
+                  zod.null(),
+                  zod.enum(['Pendiente', 'Aceptado', 'Rechazado']),
+                ]),
+              })
+              .describe(
+                'CU-47: un comprobante VIGENTE (Emitido) de la cuenta, para reimprimirlo y no emitir otro igual (RN-45).',
+              ),
+          ),
+        })
+        .describe(
+          'Comprobantes: los vigentes de la cuenta (un anulado no aparece), del primero al último. Con una boleta o factura entre\nellos ya no se emite otra (RN-45: 409); una nota de venta no lo impide.',
         ),
-        pagos: zod.array(
-          zod.object({
-            id: zod.uuid(),
-            metodo: zod
-              .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
-              .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
-            monto: zod.number(),
-            referencia: zod.string().nullable(),
-            turnoCajaId: zod.uuid(),
-            creadoEn: zod.iso.datetime({ offset: true }),
-          }),
-        ),
-      }),
     ),
   })
   .describe(
@@ -149,35 +172,58 @@ export const PutApiPedidosPedidoIdDivisionResponse = zod
     pagado: zod.number(),
     saldo: zod.number(),
     cuentas: zod.array(
-      zod.object({
-        numero: zod.int(),
-        etiqueta: zod.string().nullable(),
-        monto: zod.number(),
-        pagado: zod.number(),
-        saldo: zod.number(),
-        estado: zod
-          .enum(['Pendiente', 'Pagada'])
-          .describe('RN-83: Pagada cuando sus pagos suman su monto.'),
-        items: zod.array(
-          zod.object({
-            detalleId: zod.uuid(),
-            producto: zod.string(),
-            cantidad: zod.int(),
-          }),
+      zod
+        .object({
+          numero: zod.int(),
+          etiqueta: zod.string().nullable(),
+          monto: zod.number(),
+          pagado: zod.number(),
+          saldo: zod.number(),
+          estado: zod
+            .enum(['Pendiente', 'Pagada'])
+            .describe('RN-83: Pagada cuando sus pagos suman su monto.'),
+          items: zod.array(
+            zod.object({
+              detalleId: zod.uuid(),
+              producto: zod.string(),
+              cantidad: zod.int(),
+            }),
+          ),
+          pagos: zod.array(
+            zod.object({
+              id: zod.uuid(),
+              metodo: zod
+                .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+              monto: zod.number(),
+              referencia: zod.string().nullable(),
+              turnoCajaId: zod.uuid(),
+              creadoEn: zod.iso.datetime({ offset: true }),
+            }),
+          ),
+          comprobantes: zod.array(
+            zod
+              .object({
+                id: zod.uuid(),
+                tipo: zod
+                  .enum(['NotaVenta', 'Boleta', 'Factura'])
+                  .describe(
+                    'NotaVenta es interna (no va a SUNAT, RN-49); Boleta y Factura son electrónicas.',
+                  ),
+                numero: zod.string(),
+                estadoSunat: zod.union([
+                  zod.null(),
+                  zod.enum(['Pendiente', 'Aceptado', 'Rechazado']),
+                ]),
+              })
+              .describe(
+                'CU-47: un comprobante VIGENTE (Emitido) de la cuenta, para reimprimirlo y no emitir otro igual (RN-45).',
+              ),
+          ),
+        })
+        .describe(
+          'Comprobantes: los vigentes de la cuenta (un anulado no aparece), del primero al último. Con una boleta o factura entre\nellos ya no se emite otra (RN-45: 409); una nota de venta no lo impide.',
         ),
-        pagos: zod.array(
-          zod.object({
-            id: zod.uuid(),
-            metodo: zod
-              .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
-              .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
-            monto: zod.number(),
-            referencia: zod.string().nullable(),
-            turnoCajaId: zod.uuid(),
-            creadoEn: zod.iso.datetime({ offset: true }),
-          }),
-        ),
-      }),
     ),
   })
   .describe(
@@ -204,35 +250,58 @@ export const DeleteApiPedidosPedidoIdDivisionResponse = zod
     pagado: zod.number(),
     saldo: zod.number(),
     cuentas: zod.array(
-      zod.object({
-        numero: zod.int(),
-        etiqueta: zod.string().nullable(),
-        monto: zod.number(),
-        pagado: zod.number(),
-        saldo: zod.number(),
-        estado: zod
-          .enum(['Pendiente', 'Pagada'])
-          .describe('RN-83: Pagada cuando sus pagos suman su monto.'),
-        items: zod.array(
-          zod.object({
-            detalleId: zod.uuid(),
-            producto: zod.string(),
-            cantidad: zod.int(),
-          }),
+      zod
+        .object({
+          numero: zod.int(),
+          etiqueta: zod.string().nullable(),
+          monto: zod.number(),
+          pagado: zod.number(),
+          saldo: zod.number(),
+          estado: zod
+            .enum(['Pendiente', 'Pagada'])
+            .describe('RN-83: Pagada cuando sus pagos suman su monto.'),
+          items: zod.array(
+            zod.object({
+              detalleId: zod.uuid(),
+              producto: zod.string(),
+              cantidad: zod.int(),
+            }),
+          ),
+          pagos: zod.array(
+            zod.object({
+              id: zod.uuid(),
+              metodo: zod
+                .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+              monto: zod.number(),
+              referencia: zod.string().nullable(),
+              turnoCajaId: zod.uuid(),
+              creadoEn: zod.iso.datetime({ offset: true }),
+            }),
+          ),
+          comprobantes: zod.array(
+            zod
+              .object({
+                id: zod.uuid(),
+                tipo: zod
+                  .enum(['NotaVenta', 'Boleta', 'Factura'])
+                  .describe(
+                    'NotaVenta es interna (no va a SUNAT, RN-49); Boleta y Factura son electrónicas.',
+                  ),
+                numero: zod.string(),
+                estadoSunat: zod.union([
+                  zod.null(),
+                  zod.enum(['Pendiente', 'Aceptado', 'Rechazado']),
+                ]),
+              })
+              .describe(
+                'CU-47: un comprobante VIGENTE (Emitido) de la cuenta, para reimprimirlo y no emitir otro igual (RN-45).',
+              ),
+          ),
+        })
+        .describe(
+          'Comprobantes: los vigentes de la cuenta (un anulado no aparece), del primero al último. Con una boleta o factura entre\nellos ya no se emite otra (RN-45: 409); una nota de venta no lo impide.',
         ),
-        pagos: zod.array(
-          zod.object({
-            id: zod.uuid(),
-            metodo: zod
-              .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
-              .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
-            monto: zod.number(),
-            referencia: zod.string().nullable(),
-            turnoCajaId: zod.uuid(),
-            creadoEn: zod.iso.datetime({ offset: true }),
-          }),
-        ),
-      }),
     ),
   })
   .describe(
@@ -298,35 +367,58 @@ export const PostApiPedidosPedidoIdPagosResponse = zod
     pagado: zod.number(),
     saldo: zod.number(),
     cuentas: zod.array(
-      zod.object({
-        numero: zod.int(),
-        etiqueta: zod.string().nullable(),
-        monto: zod.number(),
-        pagado: zod.number(),
-        saldo: zod.number(),
-        estado: zod
-          .enum(['Pendiente', 'Pagada'])
-          .describe('RN-83: Pagada cuando sus pagos suman su monto.'),
-        items: zod.array(
-          zod.object({
-            detalleId: zod.uuid(),
-            producto: zod.string(),
-            cantidad: zod.int(),
-          }),
+      zod
+        .object({
+          numero: zod.int(),
+          etiqueta: zod.string().nullable(),
+          monto: zod.number(),
+          pagado: zod.number(),
+          saldo: zod.number(),
+          estado: zod
+            .enum(['Pendiente', 'Pagada'])
+            .describe('RN-83: Pagada cuando sus pagos suman su monto.'),
+          items: zod.array(
+            zod.object({
+              detalleId: zod.uuid(),
+              producto: zod.string(),
+              cantidad: zod.int(),
+            }),
+          ),
+          pagos: zod.array(
+            zod.object({
+              id: zod.uuid(),
+              metodo: zod
+                .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+              monto: zod.number(),
+              referencia: zod.string().nullable(),
+              turnoCajaId: zod.uuid(),
+              creadoEn: zod.iso.datetime({ offset: true }),
+            }),
+          ),
+          comprobantes: zod.array(
+            zod
+              .object({
+                id: zod.uuid(),
+                tipo: zod
+                  .enum(['NotaVenta', 'Boleta', 'Factura'])
+                  .describe(
+                    'NotaVenta es interna (no va a SUNAT, RN-49); Boleta y Factura son electrónicas.',
+                  ),
+                numero: zod.string(),
+                estadoSunat: zod.union([
+                  zod.null(),
+                  zod.enum(['Pendiente', 'Aceptado', 'Rechazado']),
+                ]),
+              })
+              .describe(
+                'CU-47: un comprobante VIGENTE (Emitido) de la cuenta, para reimprimirlo y no emitir otro igual (RN-45).',
+              ),
+          ),
+        })
+        .describe(
+          'Comprobantes: los vigentes de la cuenta (un anulado no aparece), del primero al último. Con una boleta o factura entre\nellos ya no se emite otra (RN-45: 409); una nota de venta no lo impide.',
         ),
-        pagos: zod.array(
-          zod.object({
-            id: zod.uuid(),
-            metodo: zod
-              .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
-              .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
-            monto: zod.number(),
-            referencia: zod.string().nullable(),
-            turnoCajaId: zod.uuid(),
-            creadoEn: zod.iso.datetime({ offset: true }),
-          }),
-        ),
-      }),
     ),
   })
   .describe(

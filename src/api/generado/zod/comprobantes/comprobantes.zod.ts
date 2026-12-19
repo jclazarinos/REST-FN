@@ -85,6 +85,21 @@ export const PostApiPedidosPedidoIdCuentasNumeroComprobantesResponse = zod
     enlacePdf: zod.string().nullable(),
     hash: zod.string().nullable(),
     creadoEn: zod.iso.datetime({ offset: true }),
+    emisor: zod.union([
+      zod.null(),
+      zod
+        .object({
+          ruc: zod.string(),
+          razonSocial: zod.string(),
+          nombreComercial: zod.string().nullable(),
+          domicilioFiscal: zod.string(),
+          direccionEstablecimiento: zod.string().nullable(),
+          codigoEstablecimiento: zod.string().nullable(),
+        })
+        .describe(
+          'RN-127: quién emitió, copiado al emitir (para la representación impresa). La empresa (RUC, razón social, nombre\ncomercial, domicilio fiscal) y el establecimiento (dirección y código SUNAT del local).',
+        ),
+    ]),
     lineas: zod.array(
       zod.object({
         descripcion: zod.string(),
@@ -106,7 +121,7 @@ export const PostApiPedidosPedidoIdCuentasNumeroComprobantesResponse = zod
     ),
   })
   .describe(
-    'El comprobante completo: lo que se imprime y la bitácora de SUNAT. Total = OpGravada + Igv (RN-38).',
+    'El comprobante completo: lo que se imprime y la bitácora de SUNAT. Total = OpGravada + Igv (RN-38). Emisor null:\nemitido sin empresa configurada (o antes de RN-127).',
   );
 
 /**
@@ -203,6 +218,21 @@ export const ObtenerComprobanteResponse = zod
     enlacePdf: zod.string().nullable(),
     hash: zod.string().nullable(),
     creadoEn: zod.iso.datetime({ offset: true }),
+    emisor: zod.union([
+      zod.null(),
+      zod
+        .object({
+          ruc: zod.string(),
+          razonSocial: zod.string(),
+          nombreComercial: zod.string().nullable(),
+          domicilioFiscal: zod.string(),
+          direccionEstablecimiento: zod.string().nullable(),
+          codigoEstablecimiento: zod.string().nullable(),
+        })
+        .describe(
+          'RN-127: quién emitió, copiado al emitir (para la representación impresa). La empresa (RUC, razón social, nombre\ncomercial, domicilio fiscal) y el establecimiento (dirección y código SUNAT del local).',
+        ),
+    ]),
     lineas: zod.array(
       zod.object({
         descripcion: zod.string(),
@@ -224,7 +254,7 @@ export const ObtenerComprobanteResponse = zod
     ),
   })
   .describe(
-    'El comprobante completo: lo que se imprime y la bitácora de SUNAT. Total = OpGravada + Igv (RN-38).',
+    'El comprobante completo: lo que se imprime y la bitácora de SUNAT. Total = OpGravada + Igv (RN-38). Emisor null:\nemitido sin empresa configurada (o antes de RN-127).',
   );
 
 /**
@@ -276,6 +306,21 @@ export const PostApiComprobantesIdAnularResponse = zod
     enlacePdf: zod.string().nullable(),
     hash: zod.string().nullable(),
     creadoEn: zod.iso.datetime({ offset: true }),
+    emisor: zod.union([
+      zod.null(),
+      zod
+        .object({
+          ruc: zod.string(),
+          razonSocial: zod.string(),
+          nombreComercial: zod.string().nullable(),
+          domicilioFiscal: zod.string(),
+          direccionEstablecimiento: zod.string().nullable(),
+          codigoEstablecimiento: zod.string().nullable(),
+        })
+        .describe(
+          'RN-127: quién emitió, copiado al emitir (para la representación impresa). La empresa (RUC, razón social, nombre\ncomercial, domicilio fiscal) y el establecimiento (dirección y código SUNAT del local).',
+        ),
+    ]),
     lineas: zod.array(
       zod.object({
         descripcion: zod.string(),
@@ -297,7 +342,7 @@ export const PostApiComprobantesIdAnularResponse = zod
     ),
   })
   .describe(
-    'El comprobante completo: lo que se imprime y la bitácora de SUNAT. Total = OpGravada + Igv (RN-38).',
+    'El comprobante completo: lo que se imprime y la bitácora de SUNAT. Total = OpGravada + Igv (RN-38). Emisor null:\nemitido sin empresa configurada (o antes de RN-127).',
   );
 
 /**
@@ -335,6 +380,21 @@ export const PostApiComprobantesIdReenviarResponse = zod
     enlacePdf: zod.string().nullable(),
     hash: zod.string().nullable(),
     creadoEn: zod.iso.datetime({ offset: true }),
+    emisor: zod.union([
+      zod.null(),
+      zod
+        .object({
+          ruc: zod.string(),
+          razonSocial: zod.string(),
+          nombreComercial: zod.string().nullable(),
+          domicilioFiscal: zod.string(),
+          direccionEstablecimiento: zod.string().nullable(),
+          codigoEstablecimiento: zod.string().nullable(),
+        })
+        .describe(
+          'RN-127: quién emitió, copiado al emitir (para la representación impresa). La empresa (RUC, razón social, nombre\ncomercial, domicilio fiscal) y el establecimiento (dirección y código SUNAT del local).',
+        ),
+    ]),
     lineas: zod.array(
       zod.object({
         descripcion: zod.string(),
@@ -356,5 +416,5 @@ export const PostApiComprobantesIdReenviarResponse = zod
     ),
   })
   .describe(
-    'El comprobante completo: lo que se imprime y la bitácora de SUNAT. Total = OpGravada + Igv (RN-38).',
+    'El comprobante completo: lo que se imprime y la bitácora de SUNAT. Total = OpGravada + Igv (RN-38). Emisor null:\nemitido sin empresa configurada (o antes de RN-127).',
   );

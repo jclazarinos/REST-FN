@@ -8,6 +8,7 @@ export * from './cocina/cocina';
 export * from './comprobantes/comprobantes';
 export * from './delivery/delivery';
 export * from './documentos/documentos';
+export * from './empresa/empresa';
 export * from './locales/locales';
 export * from './mesas/mesas';
 export * from './pedido-promociones/pedido-promociones';

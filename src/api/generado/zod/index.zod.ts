@@ -8,6 +8,7 @@ export * from './cocina/cocina.zod';
 export * from './comprobantes/comprobantes.zod';
 export * from './delivery/delivery.zod';
 export * from './documentos/documentos.zod';
+export * from './empresa/empresa.zod';
 export * from './locales/locales.zod';
 export * from './mesas/mesas.zod';
 export * from './pedido-promociones/pedido-promociones.zod';

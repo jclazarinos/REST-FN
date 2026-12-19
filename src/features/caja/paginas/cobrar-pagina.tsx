@@ -161,6 +161,7 @@ function Cobro({ pedidoId }: { pedidoId: string }) {
             estado: 'Pendiente',
             items: [],
             pagos: [],
+            comprobantes: [],
             virtual: true,
           },
         ];
