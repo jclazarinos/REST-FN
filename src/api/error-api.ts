@@ -11,7 +11,7 @@ export interface ProblemDetails {
 
 /**
  * Error de toda llamada al backend que no responda 2xx. Status 0 = sin respuesta (red caída, CORS).
- * RF-04 lo traducirá en un solo lugar (toast o errores de campo); las pantallas no hacen try/catch.
+ * RF-04 lo traduce en un solo lugar (compartido/errores.ts y app/query-client.ts); las pantallas no hacen try/catch.
  */
 export class ErrorApi extends Error {
   readonly status: number;

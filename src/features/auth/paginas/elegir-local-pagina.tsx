@@ -3,6 +3,7 @@ import { Check, LoaderCircle, LogOut, Store } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import { ErrorApi } from '@/api/error-api';
 import type { LocalDisponibleDto } from '@/api/generado/modelos';
+import { mensajeDeError } from '@/compartido/errores';
 import { cn } from '@/compartido/utils';
 import { Button } from '@/components/ui/button';
 import { cambiarLocal } from '../renovacion';
@@ -20,13 +21,18 @@ export function ElegirLocalPagina() {
   const navigate = useNavigate();
   const cambio = useMutation({
     mutationFn: cambiarLocal,
+    meta: { errorEnPantalla: true },
     onSuccess: () => navigate('/', { replace: true }),
   });
   const salida = useSalir();
 
   if (!sesion) return null; // fuera del guard no se muestra nada
 
-  const error = mensajeDeError(cambio.error);
+  // RF-04. El 401 no se muestra: cambiarLocal ya cerró la sesión y el login avisa que venció. El 403 trae el motivo
+  // del backend ("No tienes acceso a ese local.").
+  const error = cambio.error
+    ? mensajeDeError(cambio.error, { generico: 'No se pudo cambiar de local. Inténtalo de nuevo.' })
+    : null;
   const sinRed = cambio.error instanceof ErrorApi && cambio.error.status === 0;
 
   return (
@@ -135,21 +141,4 @@ function BotonLocal({ local, actual, entrando, deshabilitado, onElegir }: BotonL
       )}
     </button>
   );
-}
-
-/**
- * Errores propios de cambiar de local. El 401 no se muestra: cambiarLocal ya cerró la sesión y las rutas llevan al
- * login, que avisa que venció. El 403 trae el motivo del backend ("No tienes acceso a ese local.").
- */
-function mensajeDeError(error: unknown): string | null {
-  if (!error) return null;
-  if (!(error instanceof ErrorApi)) {
-    console.error(error); // un fallo propio (no del backend): se registra y se muestra el genérico
-    return 'No se pudo cambiar de local. Inténtalo de nuevo.';
-  }
-  if (error.status === 401) return null;
-  if (error.status === 403) return error.problema?.detail ?? 'No tienes acceso a ese local.';
-  if (error.status === 0)
-    return 'No hay conexión con el servidor. Revisa tu red e inténtalo de nuevo.';
-  return 'No se pudo cambiar de local. Inténtalo de nuevo.';
 }

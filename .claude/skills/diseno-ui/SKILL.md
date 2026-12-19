@@ -50,8 +50,9 @@ text-destructive-foreground`; alerta de formulario = `border border-destructive 
   `alert-dialog`, `select`, `table`, `badge`, `card`, `skeleton`, `tabs`, `sheet`, `dropdown-menu`, `tooltip`).
 - Se personalizan con **variantes** (`cva`), no copiando el componente con otro nombre.
 - Iconos: `lucide-react`. Decorativos con `aria-hidden`; un botón solo con icono lleva `aria-label` (o un `Tooltip`).
-- Notificaciones de acciones completadas: `toast` de `sonner` (ya montado en `main.tsx`), en pasado y breve
-  ("Categoría creada."). Los errores de un formulario van en el formulario, no en un toast.
+- Notificaciones de acciones completadas: `toast` de `sonner` (el `Toaster` de `components/ui/sonner.tsx`, con
+  tokens, montado en `app/raiz-app.tsx`), en pasado y breve ("Categoría creada."). Los errores de un formulario van
+  en el formulario, no en un toast.
 - Acciones destructivas: `AlertDialog` de confirmación que nombra el objeto ("¿Anular la boleta B001-123?") y un
   botón `variant="destructive"` con el verbo ("Anular"), nunca "Aceptar".
 
@@ -64,12 +65,18 @@ Referencia: `src/features/auth/paginas/login-pagina.tsx`.
 - `<form noValidate>`: valida Zod, no el navegador. Mensajes en español, que digan qué hacer ("Escribe tu correo.").
 - Cada campo: `Label` visible (el placeholder **no** reemplaza a la etiqueta), `aria-invalid` y `aria-describedby`
   apuntando a su error, que va debajo en `text-sm text-destructive`.
-- Errores del backend (`ErrorApi` en `onError`, sin try/catch):
-  - **400** → `setError` en cada campo de `problema.errors` (claves sin distinguir mayúsculas).
-  - **409** → "Otra persona modificó este registro. Se recargaron los datos." + invalidar la query (RN-73).
+- Errores del backend (RF-04, sin try/catch): en `onError`, `mostrarEnFormulario(error, form.setError, CAMPOS)` de
+  `@/compartido/errores`, y la mutación lleva `meta: { errorEnPantalla: true }` para que el toast global no lo repita.
+  - **400** → cada mensaje de `problema.errors` junto a su campo (claves sin mayúsculas ni `$.`); el resto, al general.
+  - **409** → el `detail` del backend ("Ya existe…" u "Otra persona modificó…", RN-73). Las queries activas se
+    recargan solas (app/query-client.ts).
   - **422** → el `detail` del backend tal cual (es el mensaje de la regla), como error general del formulario.
-  - **403** → "No tienes permiso para esta acción." · **status 0** → aviso de conexión y opción de reintentar.
+  - **403** → `detail` o "No tienes permiso para esta acción." · **status 0** → aviso de conexión y opción de reintentar.
+  - **401** → nada (la sesión ya se cerró y el login avisa). El `title` nunca se muestra (puede venir en inglés).
+  - Solo los casos propios de una pantalla van en `porCodigo` (p. ej. el 401 ciego del login).
   - Error general: `setError('root', …)` y se muestra en un `<p role="alert">`.
+- Fuera de un formulario: `mensajeDeError(error)` para el aviso de la pantalla; una mutación sin
+  `meta.errorEnPantalla` ya avisa con un toast (ningún botón falla en silencio).
 - Botón de envío: `disabled` mientras `isPending`, con el texto en gerundio ("Guardando…"). Un solo botón primario.
 - Montos: `inputMode="decimal"`, 2 decimales, prefijo `S/`. Fechas y horas como las espera el endpoint (RF-06).
 

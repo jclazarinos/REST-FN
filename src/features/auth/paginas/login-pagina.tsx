@@ -1,10 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Clock, UtensilsCrossed } from 'lucide-react';
-import { useForm, type UseFormSetError } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { Navigate, useLocation } from 'react-router';
 import { z } from 'zod';
-import { ErrorApi } from '@/api/error-api';
 import { usePostApiAuthLogin } from '@/api/generado/endpoints/auth/auth';
+import { mostrarEnFormulario } from '@/compartido/errores';
 import type { EstadoLogin } from '../ruta-protegida';
 import { iniciarSesion, refreshToken, useSesion } from '../sesion';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,16 @@ const esquema = z.object({
 });
 
 type Credenciales = z.infer<typeof esquema>;
+const CAMPOS = ['email', 'password'] as const;
+
+/**
+ * Casos propios del login (el resto lo traduce RF-04): el 401 no dice qué dato falló (login ciego). El 403 (sin
+ * locales activos) ya trae el motivo del backend en su detail.
+ */
+const MENSAJES_DEL_LOGIN = {
+  porCodigo: { 401: 'Correo o contraseña incorrectos.' },
+  generico: 'No se pudo iniciar sesión. Inténtalo de nuevo.',
+};
 
 /** PA-01 · Ruta /login. POST /api/auth/login (CU-01). */
 export function LoginPagina() {
@@ -31,7 +41,9 @@ export function LoginPagina() {
     resolver: zodResolver(esquema),
     defaultValues: { email: '', password: '' },
   });
-  const login = usePostApiAuthLogin({ mutation: { onSuccess: (auth) => iniciarSesion(auth) } });
+  const login = usePostApiAuthLogin({
+    mutation: { meta: { errorEnPantalla: true }, onSuccess: (auth) => iniciarSesion(auth) },
+  });
 
   // Un solo camino de salida: al guardarse la sesión (o si ya había una), se redirige desde aquí.
   // Con un local vuelve a donde iba (o al inicio); con varios → elegir local (PA-02).
@@ -44,7 +56,10 @@ export function LoginPagina() {
   }
 
   const enviar = form.handleSubmit((credenciales) =>
-    login.mutate({ data: credenciales }, { onError: (e) => mostrarError(e, form.setError) }),
+    login.mutate(
+      { data: credenciales },
+      { onError: (e) => mostrarEnFormulario(e, form.setError, CAMPOS, MENSAJES_DEL_LOGIN) },
+    ),
   );
   const { errors } = form.formState;
 
@@ -119,34 +134,4 @@ export function LoginPagina() {
       </section>
     </main>
   );
-}
-
-/**
- * Errores propios del login. RF-04 traerá el traductor general; aquí hay dos reglas específicas:
- * el 401 no dice qué dato falló (login ciego) y el 403 trae el motivo del backend (sin locales activos).
- */
-function mostrarError(error: unknown, setError: UseFormSetError<Credenciales>) {
-  if (!(error instanceof ErrorApi)) {
-    console.error(error); // un fallo propio (no del backend): se registra y se muestra el genérico
-    setError('root', { message: 'No se pudo iniciar sesión. Inténtalo de nuevo.' });
-    return;
-  }
-
-  if (error.status === 400 && error.problema?.errors) {
-    for (const [clave, mensajes] of Object.entries(error.problema.errors)) {
-      const campo = clave.replace(/^\$\./, '').toLowerCase();
-      if (campo === 'email' || campo === 'password') {
-        setError(campo, { message: mensajes[0] });
-      }
-    }
-    return;
-  }
-
-  const mensaje =
-    error.status === 401
-      ? 'Correo o contraseña incorrectos.'
-      : error.status === 0
-        ? 'No hay conexión con el servidor. Revisa tu red e inténtalo de nuevo.'
-        : (error.problema?.detail ?? 'No se pudo iniciar sesión. Inténtalo de nuevo.');
-  setError('root', { message: mensaje });
 }

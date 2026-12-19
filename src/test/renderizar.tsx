@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { createMemoryRouter, type RouteObject } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
+import { crearQueryClient } from '@/app/query-client';
 import { rutas as rutasDeLaApp } from '@/app/rutas';
 
 interface Opciones {
@@ -9,10 +10,9 @@ interface Opciones {
   queryClient?: QueryClient;
 }
 
+/** La caché real de la app (con el manejo global de errores de RF-04), sin reintentos. */
 export function crearQueryClientDePrueba() {
-  return new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
+  return crearQueryClient({ reintentar: false });
 }
 
 /** Monta la app real (rutas incluidas) en la ruta dada. */
