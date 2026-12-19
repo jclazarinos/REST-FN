@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
 import { ElegirLocalPagina, LoginPagina, RutaProtegida } from '@/features/auth';
 import { CobrarPagina, MiTurnoPagina, PorCobrarPagina } from '@/features/caja';
+import { EmpresaPagina } from '@/features/empresas';
 import { Permisos, type Permiso } from '@/compartido/permisos';
 import { ComandaPagina, PedidosDeHoyPagina, PlanoSalonPagina } from '@/features/salon';
+import { AdministracionPagina } from './administracion-pagina';
 import { InicioPagina } from './inicio-pagina';
 import { Layout } from './layout';
 import { NoEncontradoPagina } from './no-encontrado-pagina';
@@ -23,6 +25,7 @@ import { SECCIONES } from './secciones';
 const PAGINAS: Partial<Record<string, ReactNode>> = {
   '/salon': <PlanoSalonPagina />,
   '/caja': <MiTurnoPagina />,
+  '/administracion': <AdministracionPagina />,
 };
 
 /**
@@ -74,6 +77,15 @@ const rutasDeLaApp: RouteObject[] = [
           { path: '/', element: <InicioPagina /> },
           ...rutasDelSalon(),
           ...rutasDeCaja(),
+          {
+            // PA-12: el mismo permiso que exige GET y PUT /api/empresa.
+            path: '/administracion/empresa',
+            element: (
+              <RutaProtegida permiso={Permisos.LocalesGestionar}>
+                <EmpresaPagina />
+              </RutaProtegida>
+            ),
+          },
           ...SECCIONES.filter((s) => s.ruta !== '/').map((s) => ({
             path: s.ruta,
             element: (
