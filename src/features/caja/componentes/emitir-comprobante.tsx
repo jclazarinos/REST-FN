@@ -1,9 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CircleAlert, Printer, Search } from 'lucide-react';
+import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
-import { usePostApiPedidosPedidoIdCuentasNumeroComprobantes } from '@/api/generado/endpoints/comprobantes/comprobantes';
+import {
+  useObtenerComprobante,
+  usePostApiPedidosPedidoIdCuentasNumeroComprobantes,
+} from '@/api/generado/endpoints/comprobantes/comprobantes';
 import { getGetApiDocumentosTipoNumeroQueryOptions } from '@/api/generado/endpoints/documentos/documentos';
 import type {
   ComprobanteDto,
@@ -17,6 +21,7 @@ import { formatearSoles } from '@/compartido/formato';
 import { imprimir } from '@/compartido/impresion';
 import { aCentimos } from '@/compartido/montos';
 import { cn } from '@/compartido/utils';
+import { EstadoDeError } from '@/components/estado-de-error';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -30,8 +35,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import { ZonaDeImpresion } from '@/components/zona-de-impresion';
-import { nombreDeCuenta, TEXTO_SUNAT } from '../estados';
+import { nombreDeCuenta, TEXTO_SUNAT, TEXTO_TIPO_COMPROBANTE } from '../estados';
 import { TicketComprobante } from './ticket-comprobante';
 
 /** Una boleta desde este monto necesita el documento del cliente (regla de SUNAT; el backend responde 422). */
@@ -54,8 +60,6 @@ interface Props {
   pedidoId: string;
   /** La cuenta pagada (null = cerrado). */
   cuenta: CuentaDto | null;
-  /** Si ya se emitió en esta pantalla: se muestra para reimprimir. */
-  emitido: ComprobanteDto | null;
   local: string;
   onCerrar: () => void;
   onEmitido: (comprobante: ComprobanteDto) => void;
@@ -69,13 +73,67 @@ interface Props {
 export function EmitirComprobante(props: Props) {
   return (
     <AlertDialog open={!!props.cuenta} onOpenChange={(a) => !a && props.onCerrar()}>
-      {props.cuenta &&
-        (props.emitido ? (
-          <Emitido comprobante={props.emitido} local={props.local} />
-        ) : (
-          <Formulario {...props} cuenta={props.cuenta} />
-        ))}
+      {props.cuenta && <EmitirYMostrar {...props} cuenta={props.cuenta} />}
     </AlertDialog>
+  );
+}
+
+/** Montado solo mientras el diálogo está abierto: al emitir, muestra el comprobante para imprimirlo. */
+function EmitirYMostrar(props: Props & { cuenta: CuentaDto }) {
+  const [emitido, setEmitido] = useState<ComprobanteDto | null>(null);
+  return emitido ? (
+    <Emitido comprobante={emitido} local={props.local} />
+  ) : (
+    <Formulario
+      {...props}
+      onEmitido={(comprobante) => {
+        setEmitido(comprobante);
+        props.onEmitido(comprobante);
+      }}
+    />
+  );
+}
+
+/**
+ * PA-10 · Reimprimir un comprobante vigente de la cuenta (CuentaDto.comprobantes, CU-47): se pide completo con
+ * GET /api/comprobantes/{id} (CU-49, comprobantes.emitir, el mismo permiso que emitir) y se muestra con su ticket.
+ */
+export function ReimprimirComprobante({
+  comprobanteId,
+  local,
+  onCerrar,
+}: {
+  comprobanteId: string | null;
+  local: string;
+  onCerrar: () => void;
+}) {
+  return (
+    <AlertDialog open={!!comprobanteId} onOpenChange={(a) => !a && onCerrar()}>
+      {comprobanteId && <CargarComprobante id={comprobanteId} local={local} />}
+    </AlertDialog>
+  );
+}
+
+function CargarComprobante({ id, local }: { id: string; local: string }) {
+  const comprobante = useObtenerComprobante(id);
+  if (comprobante.data) return <Emitido comprobante={comprobante.data} local={local} />;
+  return (
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Reimprimir comprobante</AlertDialogTitle>
+        <AlertDialogDescription>
+          {comprobante.isPending ? 'Cargando el comprobante…' : 'No se pudo cargar el comprobante.'}
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      {comprobante.isPending ? (
+        <Skeleton className="h-24" />
+      ) : (
+        <EstadoDeError error={comprobante.error} onReintentar={() => void comprobante.refetch()} />
+      )}
+      <AlertDialogFooter>
+        <AlertDialogCancel>Volver</AlertDialogCancel>
+      </AlertDialogFooter>
+    </AlertDialogContent>
   );
 }
 
@@ -340,7 +398,8 @@ function Emitido({ comprobante: c, local }: { comprobante: ComprobanteDto; local
     <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle>
-          {TIPOS.find((t) => t.tipo === c.tipo)!.texto} {c.numero} emitida
+          {TEXTO_TIPO_COMPROBANTE[c.tipo]} {c.numero}
+          {c.estado === 'Anulado' ? ' (anulada)' : ' emitida'}
         </AlertDialogTitle>
         <AlertDialogDescription>
           Total {formatearSoles(c.total)}

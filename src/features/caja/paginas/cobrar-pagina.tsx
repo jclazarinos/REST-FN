@@ -11,12 +11,7 @@ import {
   usePutApiPedidosPedidoIdDivision,
 } from '@/api/generado/endpoints/cobros/cobros';
 import { useObtenerPedido } from '@/api/generado/endpoints/pedidos/pedidos';
-import type {
-  ComprobanteDto,
-  CuentaDto,
-  CuentasDelPedidoDto,
-  PedidoDto,
-} from '@/api/generado/modelos';
+import type { CuentaDto, CuentasDelPedidoDto, PedidoDto } from '@/api/generado/modelos';
 import { alDia } from '@/compartido/al-dia';
 import { formatearHora, formatearSoles } from '@/compartido/formato';
 import { describirTipo } from '@/compartido/pedido';
@@ -30,10 +25,10 @@ import { useSesion, useTienePermiso } from '@/features/auth';
 import { DialogoCliente, DialogoDescuento, DialogoPromocion } from '../componentes/ajustes-pedido';
 import { DialogoDivision } from '../componentes/dialogo-division';
 import { DialogoPago, type CuentaACobrar } from '../componentes/dialogo-pago';
-import { EmitirComprobante } from '../componentes/emitir-comprobante';
+import { EmitirComprobante, ReimprimirComprobante } from '../componentes/emitir-comprobante';
 import { INTERVALO_COBRO, useRecargarCobro } from '../consultas';
 import { useErroresDelCobro, type AccionDeCobro } from '../errores-cobro';
-import { nombreDeCuenta, TEXTO_METODO } from '../estados';
+import { nombreDeCuenta, TEXTO_METODO, TEXTO_TIPO_COMPROBANTE } from '../estados';
 import { useTurnoActual } from '../turno';
 
 /**
@@ -52,7 +47,8 @@ type Dialogo =
   | { tipo: 'descuento' }
   | { tipo: 'promocion' }
   | { tipo: 'cliente' }
-  | { tipo: 'comprobante'; cuenta: CuentaDto };
+  | { tipo: 'comprobante'; cuenta: CuentaDto }
+  | { tipo: 'reimprimir'; comprobanteId: string };
 
 function Cobro({ pedidoId }: { pedidoId: string }) {
   const queryClient = useQueryClient();
@@ -72,8 +68,6 @@ function Cobro({ pedidoId }: { pedidoId: string }) {
   const traducir = useErroresDelCobro(pedidoId);
   const [aviso, setAviso] = useState<string | null>(null);
   const [dialogo, setDialogo] = useState<Dialogo | null>(null);
-  // Comprobantes emitidos en esta pantalla (CuentaDto aún no dice si la cuenta ya tiene uno): para reimprimir.
-  const [emitidos, setEmitidos] = useState<Record<number, ComprobanteDto>>({});
 
   const dividir = usePutApiPedidosPedidoIdDivision({
     mutation: { meta: { errorEnPantalla: true } },
@@ -331,7 +325,6 @@ function Cobro({ pedidoId }: { pedidoId: string }) {
               <TarjetaCuenta
                 key={cuenta.numero}
                 cuenta={cuenta}
-                emitido={emitidos[cuenta.numero] ?? null}
                 puedeCobrar={puedeCobrar && !ocupado}
                 puedeEmitir={emite}
                 onCobrar={() =>
@@ -344,7 +337,8 @@ function Cobro({ pedidoId }: { pedidoId: string }) {
                     },
                   })
                 }
-                onComprobante={() => setDialogo({ tipo: 'comprobante', cuenta })}
+                onEmitir={() => setDialogo({ tipo: 'comprobante', cuenta })}
+                onReimprimir={(comprobanteId) => setDialogo({ tipo: 'reimprimir', comprobanteId })}
               />
             ))}
           </ul>
@@ -391,13 +385,17 @@ function Cobro({ pedidoId }: { pedidoId: string }) {
       <EmitirComprobante
         pedidoId={pedidoId}
         cuenta={dialogo?.tipo === 'comprobante' ? dialogo.cuenta : null}
-        emitido={dialogo?.tipo === 'comprobante' ? (emitidos[dialogo.cuenta.numero] ?? null) : null}
         local={local}
         onCerrar={() => setDialogo(null)}
         onEmitido={(comprobante) => {
-          setEmitidos((antes) => ({ ...antes, [comprobante.cuentaNumero]: comprobante }));
+          recargar(); // la cuenta trae ya su comprobante (CU-47): al cerrar el diálogo ofrece Reimprimir
           toast.success(`Comprobante ${comprobante.numero} emitido.`);
         }}
+      />
+      <ReimprimirComprobante
+        comprobanteId={dialogo?.tipo === 'reimprimir' ? dialogo.comprobanteId : null}
+        local={local}
+        onCerrar={() => setDialogo(null)}
       />
     </main>
   );
@@ -405,20 +403,22 @@ function Cobro({ pedidoId }: { pedidoId: string }) {
 
 function TarjetaCuenta({
   cuenta,
-  emitido,
   puedeCobrar,
   puedeEmitir,
   onCobrar,
-  onComprobante,
+  onEmitir,
+  onReimprimir,
 }: {
   cuenta: CuentaDto & { virtual?: boolean };
-  emitido: ComprobanteDto | null;
   puedeCobrar: boolean;
   puedeEmitir: boolean;
   onCobrar: () => void;
-  onComprobante: () => void;
+  onEmitir: () => void;
+  onReimprimir: (comprobanteId: string) => void;
 }) {
   const pagada = cuenta.estado === 'Pagada';
+  // RN-45: con una boleta o factura vigente no se emite otra (el backend respondería 409); una nota de venta no lo impide.
+  const conBoletaOFactura = cuenta.comprobantes.some((c) => c.tipo !== 'NotaVenta');
   const nombre = cuenta.virtual ? 'Cuenta única' : nombreDeCuenta(cuenta).replace(/^c/, 'C');
   return (
     <li
@@ -466,14 +466,26 @@ function TarjetaCuenta({
         </Button>
       )}
       {pagada && puedeEmitir && (
-        <Button
-          className="w-full"
-          variant={emitido ? 'outline' : 'secondary'} // una sola acción principal por vista: Cobrar
-          onClick={onComprobante}
-        >
-          {emitido ? <Printer aria-hidden /> : <ReceiptText aria-hidden />}
-          {emitido ? `Reimprimir ${emitido.numero}` : 'Emitir comprobante'}
-        </Button>
+        <div className="space-y-2">
+          {cuenta.comprobantes.map((c) => (
+            <Button
+              key={c.id}
+              className="w-full"
+              variant="outline"
+              onClick={() => onReimprimir(c.id)}
+            >
+              <Printer aria-hidden />
+              Reimprimir {TEXTO_TIPO_COMPROBANTE[c.tipo].toLowerCase()} {c.numero}
+            </Button>
+          ))}
+          {!conBoletaOFactura && (
+            // Variante secundaria: una sola acción principal por vista (Cobrar).
+            <Button className="w-full" variant="secondary" onClick={onEmitir}>
+              <ReceiptText aria-hidden />
+              Emitir comprobante
+            </Button>
+          )}
+        </div>
       )}
     </li>
   );
