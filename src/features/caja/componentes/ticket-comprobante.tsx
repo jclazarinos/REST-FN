@@ -1,11 +1,12 @@
-import type { ComprobanteDto } from '@/api/generado/modelos';
+import type { ComprobanteDto, EmisorDto } from '@/api/generado/modelos';
 import { formatearFechaHora, formatearSoles } from '@/compartido/formato';
 import { TEXTO_SUNAT, TITULO_COMPROBANTE } from '../estados';
 import { CentroTicket, FilaTicket, SeparadorTicket } from './ticket';
 
 /**
- * RF-13 · Ticket de 80 mm de un comprobante (CU-33). Límite conocido: la API aún no entrega los datos del emisor (RUC,
- * razón social, dirección del local), que la representación impresa de una boleta o factura debe llevar.
+ * RF-13 · Ticket de 80 mm de un comprobante (CU-33). Arriba, el emisor tal como se copió al emitir (RN-127): nombre
+ * comercial, razón social, RUC, domicilio fiscal y, si es otra, la dirección del establecimiento. Un comprobante emitido
+ * sin empresa configurada (emisor null) lleva solo el nombre del local.
  */
 export function TicketComprobante({
   comprobante: c,
@@ -17,7 +18,11 @@ export function TicketComprobante({
   const conDocumento = c.clienteTipoDoc !== 'Ninguno' && c.clienteNumDoc;
   return (
     <article aria-label={`Ticket de ${c.numero}`}>
-      <CentroTicket fuerte>{local}</CentroTicket>
+      {c.emisor ? (
+        <CabeceraEmisor emisor={c.emisor} />
+      ) : (
+        <CentroTicket fuerte>{local}</CentroTicket>
+      )}
       <SeparadorTicket />
       <CentroTicket fuerte>{TITULO_COMPROBANTE[c.tipo]}</CentroTicket>
       <CentroTicket fuerte>{c.numero}</CentroTicket>
@@ -61,5 +66,19 @@ export function TicketComprobante({
       )}
       <CentroTicket>¡Gracias por su visita!</CentroTicket>
     </article>
+  );
+}
+
+function CabeceraEmisor({ emisor }: { emisor: EmisorDto }) {
+  const otroLocal =
+    emisor.direccionEstablecimiento && emisor.direccionEstablecimiento !== emisor.domicilioFiscal;
+  return (
+    <>
+      {emisor.nombreComercial && <CentroTicket fuerte>{emisor.nombreComercial}</CentroTicket>}
+      <CentroTicket fuerte={!emisor.nombreComercial}>{emisor.razonSocial}</CentroTicket>
+      <CentroTicket>RUC {emisor.ruc}</CentroTicket>
+      <CentroTicket>{emisor.domicilioFiscal}</CentroTicket>
+      {otroLocal && <CentroTicket>Establecimiento: {emisor.direccionEstablecimiento}</CentroTicket>}
+    </>
   );
 }

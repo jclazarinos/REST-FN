@@ -314,6 +314,61 @@ describe('PA-10 Reimprimir', () => {
 });
 
 describe('RF-13 Ticket del comprobante', () => {
+  it('El_ticket_lleva_los_datos_del_emisor', async () => {
+    alEmitir(
+      comprobante({
+        emisor: {
+          ruc: '20131312955',
+          razonSocial: 'Restaurantes del Sur SAC',
+          nombreComercial: 'El Fogón',
+          domicilioFiscal: 'Av. Arequipa 100, Lima',
+          direccionEstablecimiento: 'Jr. Unión 200, Lima',
+          codigoEstablecimiento: '0002',
+        },
+      }),
+    );
+    const dialogo = await abrirComprobante();
+    await emitir(dialogo);
+    await screen.findByRole('alertdialog', { name: 'Boleta B001-123 emitida' });
+
+    const texto = screen.getByTestId('zona-impresion').textContent!.replace(/\s+/g, ' ');
+    for (const parte of [
+      'El Fogón',
+      'Restaurantes del Sur SAC',
+      'RUC 20131312955',
+      'Av. Arequipa 100, Lima',
+      'Establecimiento: Jr. Unión 200, Lima',
+    ]) {
+      expect(texto).toContain(parte);
+    }
+    expect(texto).not.toContain('Local principal'); // con emisor, el nombre del local no se repite
+    expect(texto.indexOf('RUC 20131312955')).toBeLessThan(
+      texto.indexOf('BOLETA DE VENTA ELECTRÓNICA'),
+    );
+  });
+
+  it('Si_el_local_es_el_domicilio_fiscal_no_se_repite', async () => {
+    alEmitir(
+      comprobante({
+        emisor: {
+          ruc: '20131312955',
+          razonSocial: 'Restaurantes del Sur SAC',
+          nombreComercial: null,
+          domicilioFiscal: 'Av. Arequipa 100, Lima',
+          direccionEstablecimiento: 'Av. Arequipa 100, Lima',
+          codigoEstablecimiento: '0000',
+        },
+      }),
+    );
+    const dialogo = await abrirComprobante();
+    await emitir(dialogo);
+    await screen.findByRole('alertdialog', { name: 'Boleta B001-123 emitida' });
+
+    const ticket = screen.getByTestId('zona-impresion');
+    expect(ticket).not.toHaveTextContent('Establecimiento:');
+    expect(ticket.textContent!.match(/Av\. Arequipa 100, Lima/g)).toHaveLength(1);
+  });
+
   it('El_ticket_muestra_numero_lineas_igv_y_total', async () => {
     alEmitir(
       comprobante({
