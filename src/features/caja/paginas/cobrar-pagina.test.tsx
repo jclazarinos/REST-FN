@@ -1,0 +1,543 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { delay, http, HttpResponse } from 'msw';
+import { describe, expect, it } from 'vitest';
+import type { CuentasDelPedidoDto, PedidoDto, TurnoDto } from '@/api/generado/modelos';
+import { config } from '@/compartido/config';
+import { iniciarSesion } from '@/features/auth';
+import { crearAuth, permisosDeRol } from '@/test/datos';
+import { renderizarApp } from '@/test/renderizar';
+import { servidor } from '@/test/servidor';
+import { cuenta, cuentas, pago, pedidoPorCobrar, turno } from '../datos-de-prueba';
+
+const url = (ruta: string) => `${config.apiUrl}${ruta}`;
+
+function conSesion(permisos: string[] = permisosDeRol.cajero) {
+  iniciarSesion(crearAuth({ permisos }));
+}
+
+function problema(status: number, detail?: string) {
+  return HttpResponse.json(
+    { status, title: 'Title en inglés', ...(detail && { detail }) },
+    { status, headers: { 'Content-Type': 'application/problem+json' } },
+  );
+}
+
+/** GET que responde, en orden, lo dado (el último se repite); cuenta las llamadas. */
+function enOrden<T>(ruta: string, ...respuestas: (T | Response)[]) {
+  const llamadas = { total: 0 };
+  servidor.use(
+    http.get(url(ruta), () => {
+      const r = respuestas[Math.min(llamadas.total++, respuestas.length - 1)];
+      return r instanceof Response ? r : HttpResponse.json(r as object);
+    }),
+  );
+  return llamadas;
+}
+
+/** POST/PUT/DELETE: guarda los cuerpos y responde, en orden, lo dado. */
+function alEnviar(
+  metodo: 'post' | 'put' | 'delete',
+  ruta: string,
+  ...respuestas: (object | Response)[]
+) {
+  const cuerpos: unknown[] = [];
+  servidor.use(
+    http[metodo](url(ruta), async ({ request }) => {
+      cuerpos.push(await request.json().catch(() => undefined));
+      await delay(20); // mientras viaja, el botón sigue desactivado (RF-12)
+      const r = respuestas[Math.min(cuerpos.length - 1, respuestas.length - 1)]!;
+      return r instanceof Response ? r : HttpResponse.json(r);
+    }),
+  );
+  return cuerpos;
+}
+
+interface Escenario {
+  pedido?: PedidoDto | Response;
+  cuentas?: (CuentasDelPedidoDto | Response)[];
+  turno?: (TurnoDto | null)[];
+}
+
+/** El cobro del pedido 12 con su pedido, sus cuentas y el turno (null = sin turno). */
+async function abrirCobro({
+  pedido = pedidoPorCobrar(),
+  cuentas: c = [cuentas([])],
+  turno: t = [turno()],
+}: Escenario = {}) {
+  enOrden('/api/pedidos/pedido-12', pedido);
+  const lecturasDeCuentas = enOrden('/api/pedidos/pedido-12/cuentas', ...c);
+  const lecturasDeTurno = enOrden(
+    '/api/caja/turnos/actual',
+    ...t.map((x) => (x ? x : problema(404, 'Sin turno.'))),
+  );
+  servidor.use(
+    http.get(url('/api/pedidos'), () =>
+      HttpResponse.json({ items: [], pagina: 1, tamano: 20, total: 0 }),
+    ),
+  );
+  const router = renderizarApp('/caja/pedidos/pedido-12');
+  if (!(pedido instanceof Response)) {
+    await screen.findByRole('heading', { name: 'Cobrar pedido n.º 12' });
+  }
+  return { router, lecturasDeCuentas, lecturasDeTurno };
+}
+
+const dialogo = () => screen.findByRole('alertdialog');
+/** "Cobrar S/ 145.50": entre S/ y el monto va un espacio de no separación (RF-06). */
+const cobrar = (monto: string) => new RegExp(`^Cobrar S/\\s${monto.replace('.', '\\.')}$`);
+const tarjeta = (nombre: string) => screen.getByRole('listitem', { name: nombre });
+
+describe('PA-10 Cobrar pedido', () => {
+  it('Cobrar_en_efectivo_calcula_el_vuelto_y_envia_el_saldo', async () => {
+    conSesion();
+    const cuerpos = alEnviar(
+      'post',
+      '/api/pedidos/pedido-12/pagos',
+      cuentas([cuenta(1, 145.5, { pagos: [pago('p1', 'Efectivo', 145.5)] })]),
+    );
+    await abrirCobro();
+
+    await userEvent.click(
+      within(tarjeta('Cuenta única')).getByRole('button', { name: cobrar('145.50') }),
+    );
+    const pagoDialogo = await dialogo();
+    expect(within(pagoDialogo).getByRole('radio', { name: 'Efectivo' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    expect(within(pagoDialogo).getByLabelText('Monto a cobrar')).toHaveValue('145.50');
+    await userEvent.type(within(pagoDialogo).getByLabelText('Recibido (opcional)'), '200');
+    expect(within(pagoDialogo).getByText('Vuelto: S/ 54.50')).toBeInTheDocument();
+    await userEvent.click(within(pagoDialogo).getByRole('button', { name: 'Registrar pago' }));
+
+    // Saldada la cuenta, pasa directo a su comprobante (PA-11).
+    expect(
+      await screen.findByRole('alertdialog', { name: 'Comprobante de la cuenta 1' }),
+    ).toBeInTheDocument();
+    expect(cuerpos).toEqual([{ cuenta: null, metodo: 'Efectivo', monto: 145.5, referencia: null }]);
+  });
+
+  it('Lo_recibido_que_no_alcanza_no_se_envia', async () => {
+    conSesion();
+    const cuerpos = alEnviar('post', '/api/pedidos/pedido-12/pagos', cuentas([]));
+    await abrirCobro();
+
+    await userEvent.click(screen.getByRole('button', { name: cobrar('145.50') }));
+    const pagoDialogo = await dialogo();
+    await userEvent.type(within(pagoDialogo).getByLabelText('Recibido (opcional)'), '100');
+    await userEvent.click(within(pagoDialogo).getByRole('button', { name: 'Registrar pago' }));
+
+    expect(
+      await within(pagoDialogo).findByText('Lo recibido no alcanza para el monto.'),
+    ).toBeInTheDocument();
+    expect(cuerpos).toHaveLength(0);
+  });
+
+  it('Pagos_mixtos_dejan_la_cuenta_pagada', async () => {
+    conSesion();
+    const parcial = cuentas([cuenta(1, 145.5, { pagos: [pago('p1', 'Yape', 100)] })]);
+    const cuerpos = alEnviar(
+      'post',
+      '/api/pedidos/pedido-12/pagos',
+      parcial,
+      cuentas([
+        cuenta(1, 145.5, { pagos: [pago('p1', 'Yape', 100), pago('p2', 'Tarjeta', 45.5)] }),
+      ]),
+    );
+    await abrirCobro({ cuentas: [cuentas([]), parcial] });
+
+    await userEvent.click(screen.getByRole('button', { name: cobrar('145.50') }));
+    let pagoDialogo = await dialogo();
+    await userEvent.click(within(pagoDialogo).getByRole('radio', { name: 'Yape' }));
+    const monto = within(pagoDialogo).getByLabelText('Monto a cobrar');
+    await userEvent.clear(monto);
+    await userEvent.type(monto, '100');
+    await userEvent.type(
+      within(pagoDialogo).getByLabelText('N.º de operación (opcional)'),
+      'OP123',
+    );
+    await userEvent.click(within(pagoDialogo).getByRole('button', { name: 'Registrar pago' }));
+
+    await userEvent.click(await screen.findByRole('button', { name: cobrar('45.50') }));
+    pagoDialogo = await dialogo();
+    await userEvent.click(within(pagoDialogo).getByRole('radio', { name: 'Tarjeta' }));
+    await userEvent.click(within(pagoDialogo).getByRole('button', { name: 'Registrar pago' }));
+
+    expect(
+      await screen.findByRole('alertdialog', { name: 'Comprobante de la cuenta 1' }),
+    ).toBeInTheDocument();
+    expect(cuerpos).toEqual([
+      { cuenta: null, metodo: 'Yape', monto: 100, referencia: 'OP123' }, // sin cuentas: el backend crea la única (RN-39)
+      { cuenta: 1, metodo: 'Tarjeta', monto: 45.5, referencia: null },
+    ]);
+  });
+
+  it('Un_pago_no_puede_superar_el_saldo', async () => {
+    conSesion();
+    const cuerpos = alEnviar('post', '/api/pedidos/pedido-12/pagos', cuentas([]));
+    await abrirCobro();
+
+    await userEvent.click(screen.getByRole('button', { name: cobrar('145.50') }));
+    const pagoDialogo = await dialogo();
+    const monto = within(pagoDialogo).getByLabelText('Monto a cobrar');
+    await userEvent.clear(monto);
+    await userEvent.type(monto, '150');
+    await userEvent.click(within(pagoDialogo).getByRole('button', { name: 'Registrar pago' }));
+
+    expect(
+      await within(pagoDialogo).findByText('No puede superar el saldo (S/ 145.50).'),
+    ).toBeInTheDocument();
+    expect(cuerpos).toHaveLength(0);
+  });
+
+  it('Dividir_en_partes_iguales_crea_las_cuentas', async () => {
+    conSesion();
+    const divididas = cuentas([cuenta(1, 48.5), cuenta(2, 48.5), cuenta(3, 48.5)]);
+    const cuerpos = alEnviar('put', '/api/pedidos/pedido-12/division', divididas);
+    await abrirCobro({ cuentas: [cuentas([]), divididas] });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Dividir cuenta' }));
+    const division = await dialogo();
+    await userEvent.click(within(division).getByRole('button', { name: 'Una parte más' }));
+    await userEvent.click(within(division).getByRole('button', { name: 'Dividir' }));
+
+    expect(await screen.findByRole('listitem', { name: 'Cuenta 3' })).toBeInTheDocument();
+    expect(cuerpos).toEqual([{ modo: 'PartesIguales', partes: 3 }]);
+  });
+
+  it('Dividir_por_montos_exige_que_sumen_el_total', async () => {
+    conSesion();
+    const cuerpos = alEnviar(
+      'put',
+      '/api/pedidos/pedido-12/division',
+      cuentas([cuenta(1, 100), cuenta(2, 45.5)]),
+    );
+    await abrirCobro();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Dividir cuenta' }));
+    const division = await dialogo();
+    await userEvent.click(within(division).getByRole('radio', { name: 'Por montos' }));
+    await userEvent.type(
+      within(division).getByLabelText('Nombre de la cuenta 1 (opcional)'),
+      'Juan',
+    );
+    await userEvent.type(within(division).getByLabelText('Monto de la cuenta 1'), '100');
+    await userEvent.type(within(division).getByLabelText('Monto de la cuenta 2'), '40');
+
+    expect(within(division).getByRole('status')).toHaveTextContent('Faltan S/ 5.50.');
+    expect(within(division).getByRole('button', { name: 'Dividir' })).toBeDisabled();
+
+    await userEvent.clear(within(division).getByLabelText('Monto de la cuenta 2'));
+    await userEvent.type(within(division).getByLabelText('Monto de la cuenta 2'), '45,50');
+    expect(within(division).getByRole('status')).toHaveTextContent('Suman el total.');
+    await userEvent.click(within(division).getByRole('button', { name: 'Dividir' }));
+
+    await waitFor(() =>
+      expect(cuerpos).toEqual([
+        {
+          modo: 'Montos',
+          cuentas: [
+            { etiqueta: 'Juan', monto: 100 },
+            { etiqueta: null, monto: 45.5 },
+          ],
+        },
+      ]),
+    );
+  });
+
+  it('Dividir_por_items_reparte_los_platos', async () => {
+    conSesion();
+    const cuerpos = alEnviar(
+      'put',
+      '/api/pedidos/pedido-12/division',
+      cuentas([cuenta(1, 32), cuenta(2, 113.5)]),
+    );
+    await abrirCobro();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Dividir cuenta' }));
+    const division = await dialogo();
+    await userEvent.click(within(division).getByRole('radio', { name: 'Por platos' }));
+    const mas = (plato: string, cuenta: number) =>
+      userEvent.click(
+        within(division).getByRole('button', {
+          name: `Uno más de ${plato} en la cuenta ${cuenta}`,
+        }),
+      );
+    await mas('Lomo saltado', 1);
+    await mas('Lomo saltado', 2);
+    await mas('Ceviche', 2);
+    expect(within(division).getByRole('status')).toHaveTextContent('Faltan platos por repartir.');
+    expect(
+      within(division).getByRole('button', { name: 'Uno más de Lomo saltado en la cuenta 1' }),
+    ).toBeDisabled();
+    await mas('Pisco sour', 2);
+    expect(within(division).getByRole('status')).toHaveTextContent('Todo repartido.');
+    await userEvent.click(within(division).getByRole('button', { name: 'Dividir' }));
+
+    await waitFor(() =>
+      expect(cuerpos).toEqual([
+        {
+          modo: 'PorItems',
+          cuentas: [
+            { items: [{ detalleId: 'det-1', cantidad: 1 }] },
+            {
+              items: [
+                { detalleId: 'det-1', cantidad: 1 },
+                { detalleId: 'det-2', cantidad: 1 },
+                { detalleId: 'det-3', cantidad: 1 },
+              ],
+            },
+          ],
+        },
+      ]),
+    );
+  });
+
+  it('Con_pagos_no_se_puede_dividir_ni_deshacer', async () => {
+    conSesion();
+    await abrirCobro({
+      cuentas: [
+        cuentas([cuenta(1, 72.75, { pagos: [pago('p1', 'Efectivo', 72.75)] }), cuenta(2, 72.75)]),
+      ],
+    });
+
+    expect(screen.queryByRole('button', { name: /Dividir/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Deshacer división' })).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Con pagos registrados, la división ya no se puede cambiar.'),
+    ).toBeInTheDocument();
+  });
+
+  it('Deshacer_la_division_sin_pagos', async () => {
+    conSesion();
+    const cuerpos = alEnviar('delete', '/api/pedidos/pedido-12/division', cuentas([]));
+    await abrirCobro({ cuentas: [cuentas([cuenta(1, 72.75), cuenta(2, 72.75)]), cuentas([])] });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Deshacer división' }));
+
+    expect(await screen.findByRole('listitem', { name: 'Cuenta única' })).toBeInTheDocument();
+    expect(cuerpos).toHaveLength(1);
+  });
+
+  it('Aplicar_descuento_cambia_el_total', async () => {
+    conSesion(permisosDeRol.administradorLocal);
+    const conDescuento = pedidoPorCobrar({ descuento: 10, total: 135.5 });
+    const cuerpos = alEnviar('put', '/api/pedidos/pedido-12/descuento', conDescuento);
+    await abrirCobro();
+    enOrden('/api/pedidos/pedido-12', conDescuento); // lo que el backend devuelve al recargar tras el descuento
+
+    await userEvent.click(screen.getByRole('button', { name: 'Descuento' }));
+    const descuento = await dialogo();
+    await userEvent.type(within(descuento).getByLabelText('Descuento'), '10');
+    await userEvent.click(within(descuento).getByRole('button', { name: 'Aplicar descuento' }));
+
+    expect(await screen.findByText('-S/ 10.00')).toBeInTheDocument();
+    expect(cuerpos).toEqual([{ monto: 10 }]);
+  });
+
+  it('Aplicar_promocion', async () => {
+    conSesion(permisosDeRol.administradorLocal);
+    enOrden('/api/pedidos/pedido-12/promociones', [
+      {
+        id: 'promo-1',
+        nombre: 'Martes de ceviche',
+        descripcion: '10 % en todo el pedido',
+        tipoDescuento: 'Porcentaje',
+        valor: 10,
+        dirigidaA: 'Todos',
+        vigenteHasta: null,
+        descuento: 14.55,
+      },
+    ]);
+    const cuerpos = alEnviar('put', '/api/pedidos/pedido-12/promocion', pedidoPorCobrar());
+    await abrirCobro();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Promoción' }));
+    const promo = await dialogo();
+    expect(await within(promo).findByText('Descuento: S/ 14.55')).toBeInTheDocument();
+    await userEvent.click(within(promo).getByRole('button', { name: 'Aplicar Martes de ceviche' }));
+
+    await waitFor(() => expect(cuerpos).toEqual([{ promocionId: 'promo-1' }]));
+  });
+
+  it('Asignar_cliente_al_pedido', async () => {
+    conSesion();
+    const busquedas: string[] = [];
+    servidor.use(
+      http.get(url('/api/clientes'), ({ request }) => {
+        busquedas.push(new URL(request.url).searchParams.get('Buscar') ?? '');
+        return HttpResponse.json({
+          items: [
+            {
+              id: 'cli-1',
+              tipo: 'Persona',
+              tipoDoc: 'DNI',
+              numDoc: '45678912',
+              nombres: 'Juan Pérez',
+              telefono: '999888777',
+              email: null,
+              fechaNacimiento: null,
+              aceptaPromociones: true,
+              consentimientoEn: null,
+              usuarioId: null,
+              anonimizado: false,
+              creadoEn: '2026-12-01T12:00:00Z',
+            },
+          ],
+          pagina: 1,
+          tamano: 10,
+          total: 1,
+        });
+      }),
+    );
+    const cuerpos = alEnviar('put', '/api/pedidos/pedido-12/cliente', pedidoPorCobrar());
+    await abrirCobro();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Cliente' }));
+    const cliente = await dialogo();
+    await userEvent.type(within(cliente).getByLabelText('Buscar cliente'), 'Juan');
+    expect(await within(cliente).findByText('DNI 45678912 · 999888777')).toBeInTheDocument();
+    await userEvent.click(within(cliente).getByRole('button', { name: 'Asociar a Juan Pérez' }));
+
+    await waitFor(() => expect(cuerpos).toEqual([{ clienteId: 'cli-1' }]));
+    expect(busquedas.at(-1)).toBe('Juan'); // una sola búsqueda al dejar de escribir (retardo)
+  });
+
+  it('Error_422_supera_el_saldo_muestra_el_motivo_y_recarga', async () => {
+    conSesion();
+    alEnviar(
+      'post',
+      '/api/pedidos/pedido-12/pagos',
+      problema(422, 'El pago (145.50) supera el saldo de la cuenta 1 (45.50).'),
+    );
+    const { lecturasDeCuentas } = await abrirCobro();
+
+    await userEvent.click(screen.getByRole('button', { name: cobrar('145.50') }));
+    await userEvent.click(within(await dialogo()).getByRole('button', { name: 'Registrar pago' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('supera el saldo de la cuenta 1');
+    await waitFor(() => expect(lecturasDeCuentas.total).toBeGreaterThan(1));
+  });
+
+  it('Error_409_RN73_recarga_las_cuentas', async () => {
+    conSesion();
+    alEnviar(
+      'put',
+      '/api/pedidos/pedido-12/division',
+      problema(409, 'Otra persona modificó este pedido al mismo tiempo.'),
+    );
+    const { lecturasDeCuentas } = await abrirCobro();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Dividir cuenta' }));
+    await userEvent.click(within(await dialogo()).getByRole('button', { name: 'Dividir' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Otra persona modificó este pedido. Se recargaron los datos.',
+    );
+    await waitFor(() => expect(lecturasDeCuentas.total).toBeGreaterThan(1));
+  });
+
+  it('Error_404_vuelve_a_por_cobrar', async () => {
+    conSesion();
+    await abrirCobro({ pedido: problema(404, 'Pedido no encontrado.') });
+
+    const aviso = await screen.findByRole('alert');
+    expect(aviso).toHaveTextContent('Este pedido no existe en este local.');
+    expect(within(aviso).getByRole('link', { name: 'Volver a Por cobrar' })).toHaveAttribute(
+      'href',
+      '/caja/por-cobrar',
+    );
+  });
+
+  it('Sin_permiso_no_aparecen_dividir_descuento_promocion_ni_cliente', async () => {
+    conSesion(['caja.operar', 'pagos.registrar']);
+    await abrirCobro();
+
+    for (const nombre of ['Dividir cuenta', 'Descuento', 'Promoción', 'Cliente']) {
+      expect(screen.queryByRole('button', { name: nombre })).not.toBeInTheDocument();
+    }
+    expect(screen.getByRole('button', { name: cobrar('145.50') })).toBeEnabled();
+  });
+
+  it('Un_pedido_aun_abierto_no_se_cobra', async () => {
+    conSesion();
+    await abrirCobro({ pedido: pedidoPorCobrar({ estado: 'Abierto' }) });
+
+    expect(screen.getByText(/aún no pidió la cuenta/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: cobrar('145.50') })).toBeDisabled();
+  });
+});
+
+describe('RF-10 Sin turno no se cobra', () => {
+  it('Sin_turno_cobrar_esta_desactivado_y_enlaza_a_abrirlo', async () => {
+    conSesion();
+    await abrirCobro({ turno: [null] });
+
+    const aviso = await screen.findByRole('status');
+    expect(aviso).toHaveTextContent('Abre tu turno de caja para cobrar.');
+    expect(within(aviso).getByRole('link', { name: 'Abrir turno' })).toHaveAttribute(
+      'href',
+      '/caja',
+    );
+    expect(screen.getByRole('button', { name: cobrar('145.50') })).toBeDisabled();
+  });
+
+  it('Error_422_sin_turno_recarga_el_turno_y_avisa', async () => {
+    conSesion();
+    alEnviar(
+      'post',
+      '/api/pedidos/pedido-12/pagos',
+      problema(422, 'Abre tu turno de caja para cobrar.'),
+    );
+    const { lecturasDeTurno } = await abrirCobro({ turno: [turno(), null] }); // se cerró en otra pestaña
+
+    await userEvent.click(screen.getByRole('button', { name: cobrar('145.50') }));
+    await userEvent.click(within(await dialogo()).getByRole('button', { name: 'Registrar pago' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Abre tu turno de caja para cobrar.',
+    );
+    await waitFor(() => expect(lecturasDeTurno.total).toBe(2));
+    expect(await screen.findByRole('link', { name: 'Abrir turno' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: cobrar('145.50') })).toBeDisabled();
+  });
+});
+
+describe('RF-12 Un pago se registra una sola vez', () => {
+  it('Sin_conexion_al_pagar_recarga_las_cuentas_y_no_ofrece_reintentar', async () => {
+    conSesion();
+    alEnviar('post', '/api/pedidos/pedido-12/pagos', HttpResponse.error());
+    const { lecturasDeCuentas } = await abrirCobro();
+
+    await userEvent.click(screen.getByRole('button', { name: cobrar('145.50') }));
+    await userEvent.click(within(await dialogo()).getByRole('button', { name: 'Registrar pago' }));
+
+    const aviso = await screen.findByRole('alert');
+    expect(aviso).toHaveTextContent(
+      'No se pudo confirmar el pago: se recargaron las cuentas. Revísalas antes de volver a cobrar.',
+    );
+    expect(within(aviso).queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument();
+    await waitFor(() => expect(lecturasDeCuentas.total).toBeGreaterThan(1));
+  });
+
+  it('Doble_toque_en_cobrar_envia_un_solo_pago', async () => {
+    conSesion();
+    const cuerpos = alEnviar(
+      'post',
+      '/api/pedidos/pedido-12/pagos',
+      cuentas([cuenta(1, 145.5, { pagos: [pago('p1', 'Efectivo', 145.5)] })]),
+    );
+    await abrirCobro({ cuentas: [cuentas([])] });
+
+    await userEvent.click(screen.getByRole('button', { name: cobrar('145.50') }));
+    // Dos toques en el mismo cuadro, antes de que React repinte el botón desactivado (pasa en pantallas táctiles):
+    // la validación del formulario es asíncrona, así que los dos llegarían a enviar sin la guarda de RF-12.
+    const registrar = within(await dialogo()).getByRole('button', { name: 'Registrar pago' });
+    fireEvent.click(registrar);
+    fireEvent.click(registrar);
+
+    await screen.findByRole('alertdialog', { name: 'Comprobante de la cuenta 1' });
+    expect(cuerpos).toHaveLength(1);
+  });
+});

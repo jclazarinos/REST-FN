@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
 import { ElegirLocalPagina, LoginPagina, RutaProtegida } from '@/features/auth';
+import { CobrarPagina, MiTurnoPagina, PorCobrarPagina } from '@/features/caja';
 import { Permisos, type Permiso } from '@/compartido/permisos';
 import { ComandaPagina, PedidosDeHoyPagina, PlanoSalonPagina } from '@/features/salon';
 import { InicioPagina } from './inicio-pagina';
@@ -21,6 +22,7 @@ import { SECCIONES } from './secciones';
 /** Las secciones que ya tienen módulo: su página reemplaza a "próximamente". */
 const PAGINAS: Partial<Record<string, ReactNode>> = {
   '/salon': <PlanoSalonPagina />,
+  '/caja': <MiTurnoPagina />,
 };
 
 /**
@@ -46,6 +48,17 @@ function rutasDelSalon(): RouteObject[] {
   ];
 }
 
+/** Caja (PA-08 a PA-11). Por cobrar es la única entrada al cobro (decisión del 2026-12-19). */
+function rutasDeCaja(): RouteObject[] {
+  const conPagos = (pagina: ReactNode) => (
+    <RutaProtegida permiso={Permisos.PagosRegistrar}>{pagina}</RutaProtegida>
+  );
+  return [
+    { path: '/caja/por-cobrar', element: conPagos(<PorCobrarPagina />) },
+    { path: '/caja/pedidos/:pedidoId', element: conPagos(<CobrarPagina />) },
+  ];
+}
+
 const rutasDeLaApp: RouteObject[] = [
   { path: '/login', element: <LoginPagina /> },
   {
@@ -60,6 +73,7 @@ const rutasDeLaApp: RouteObject[] = [
         children: [
           { path: '/', element: <InicioPagina /> },
           ...rutasDelSalon(),
+          ...rutasDeCaja(),
           ...SECCIONES.filter((s) => s.ruta !== '/').map((s) => ({
             path: s.ruta,
             element: (
