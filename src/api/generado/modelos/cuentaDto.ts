@@ -4,10 +4,15 @@
  * RestSistem.Api | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { ComprobanteDeCuentaDto } from './comprobanteDeCuentaDto';
 import type { CuentaItemDto } from './cuentaItemDto';
 import type { EstadoCuenta } from './estadoCuenta';
 import type { PagoDto } from './pagoDto';
 
+/**
+ * Comprobantes: los vigentes de la cuenta (un anulado no aparece), del primero al último. Con una boleta o factura entre
+ * ellos ya no se emite otra (RN-45: 409); una nota de venta no lo impide.
+ */
 export interface CuentaDto {
   numero: number;
   /** @nullable */
@@ -18,4 +23,5 @@ export interface CuentaDto {
   estado: EstadoCuenta;
   items: CuentaItemDto[];
   pagos: PagoDto[];
+  comprobantes: ComprobanteDeCuentaDto[];
 }

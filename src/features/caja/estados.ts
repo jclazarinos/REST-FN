@@ -50,3 +50,10 @@ export function nombreDeCuenta(cuenta: Pick<CuentaDto, 'numero' | 'etiqueta'>): 
     ? `cuenta ${cuenta.numero} (${cuenta.etiqueta})`
     : `cuenta ${cuenta.numero}`;
 }
+
+/** "Boleta", "Factura", "Nota de venta" (en botones y títulos). */
+export const TEXTO_TIPO_COMPROBANTE: Record<TipoComprobante, string> = {
+  Boleta: 'Boleta',
+  Factura: 'Factura',
+  NotaVenta: 'Nota de venta',
+};

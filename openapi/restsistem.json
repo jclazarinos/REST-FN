@@ -2891,6 +2891,134 @@
         }
       }
     },
+    "/api/empresa": {
+      "get": {
+        "tags": [
+          "Empresa"
+        ],
+        "summary": "Los datos de la empresa. Aún sin configurar: 404.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmpresaDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Empresa"
+        ],
+        "summary": "La crea la primera vez y después la actualiza. RUC sin su verificador o longitudes: 400.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardarEmpresaRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardarEmpresaRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardarEmpresaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmpresaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/locales": {
       "get": {
         "tags": [
@@ -7380,6 +7508,38 @@
         },
         "description": "CU-53: a nombre de quién está el pedido (Fase 2)."
       },
+      "ComprobanteDeCuentaDto": {
+        "required": [
+          "id",
+          "tipo",
+          "numero",
+          "estadoSunat"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoComprobante"
+          },
+          "numero": {
+            "type": "string"
+          },
+          "estadoSunat": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EstadoSunat"
+              }
+            ]
+          }
+        },
+        "description": "CU-47: un comprobante VIGENTE (Emitido) de la cuenta, para reimprimirlo y no emitir otro igual (RN-45)."
+      },
       "ComprobanteDto": {
         "required": [
           "id",
@@ -7404,6 +7564,7 @@
           "enlacePdf",
           "hash",
           "creadoEn",
+          "emisor",
           "lineas",
           "envios"
         ],
@@ -7512,6 +7673,16 @@
             "type": "string",
             "format": "date-time"
           },
+          "emisor": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EmisorDto"
+              }
+            ]
+          },
           "lineas": {
             "type": "array",
             "items": {
@@ -7525,7 +7696,7 @@
             }
           }
         },
-        "description": "El comprobante completo: lo que se imprime y la bitácora de SUNAT. Total = OpGravada + Igv (RN-38)."
+        "description": "El comprobante completo: lo que se imprime y la bitácora de SUNAT. Total = OpGravada + Igv (RN-38). Emisor null:\nemitido sin empresa configurada (o antes de RN-127)."
       },
       "ComprobanteResumenDto": {
         "required": [
@@ -7845,7 +8016,8 @@
           "saldo",
           "estado",
           "items",
-          "pagos"
+          "pagos",
+          "comprobantes"
         ],
         "type": "object",
         "properties": {
@@ -7885,8 +8057,15 @@
             "items": {
               "$ref": "#/components/schemas/PagoDto"
             }
+          },
+          "comprobantes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComprobanteDeCuentaDto"
+            }
           }
-        }
+        },
+        "description": "Comprobantes: los vigentes de la cuenta (un anulado no aparece), del primero al último. Con una boleta o factura entre\nellos ya no se emite otra (RN-45: 409); una nota de venta no lo impide."
       },
       "CuentaItemDto": {
         "required": [
@@ -8138,6 +8317,47 @@
         },
         "description": "CU-38. Alertas: RUC no activo o no habido (RN-52, no bloquea). DesdeCache: no se llamó al proveedor.\nDesactualizado: el proveedor no respondió y se devolvió una consulta vencida (RN-94)."
       },
+      "EmisorDto": {
+        "required": [
+          "ruc",
+          "razonSocial",
+          "nombreComercial",
+          "domicilioFiscal",
+          "direccionEstablecimiento",
+          "codigoEstablecimiento"
+        ],
+        "type": "object",
+        "properties": {
+          "ruc": {
+            "type": "string"
+          },
+          "razonSocial": {
+            "type": "string"
+          },
+          "nombreComercial": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "domicilioFiscal": {
+            "type": "string"
+          },
+          "direccionEstablecimiento": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "codigoEstablecimiento": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "RN-127: quién emitió, copiado al emitir (para la representación impresa). La empresa (RUC, razón social, nombre\ncomercial, domicilio fiscal) y el establecimiento (dirección y código SUNAT del local)."
+      },
       "EmitirComprobanteRequest": {
         "required": [
           "tipo"
@@ -8183,6 +8403,51 @@
           }
         },
         "description": "CU-33. El formato del documento es de forma (400): DNI 8 dígitos, RUC 11 con su dígito verificador (RN-92), CE hasta\n12 letras o dígitos; sin documento no se envía número. Con DNI o RUC y sin nombre, el servicio lo autocompleta (RN-93). Una Factura sin documento también es 400. Que una Factura tenga\nDNI, o una boleta de S/ 700 vaya sin documento, son reglas de negocio (RN-46, RN-88: 422)."
+      },
+      "EmpresaDto": {
+        "required": [
+          "id",
+          "ruc",
+          "razonSocial",
+          "nombreComercial",
+          "domicilioFiscal",
+          "creadoEn",
+          "actualizadoEn"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ruc": {
+            "type": "string"
+          },
+          "razonSocial": {
+            "type": "string"
+          },
+          "nombreComercial": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "domicilioFiscal": {
+            "type": "string"
+          },
+          "creadoEn": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actualizadoEn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "CU-63: la empresa emisora (una sola, RN-128)."
       },
       "EntregaDto": {
         "required": [
@@ -8530,6 +8795,40 @@
           }
         },
         "description": "POST y PUT (el PUT reemplaza la ficha completa). Forma (400): el documento con el formato de su tipo (RN-54) y el\nnombre, que solo puede faltar con DNI o RUC porque entonces se autocompleta (RN-102). Las reglas de negocio\n(consentimiento, colaborador) son 422 y las decide la entidad."
+      },
+      "GuardarEmpresaRequest": {
+        "required": [
+          "ruc",
+          "razonSocial",
+          "domicilioFiscal"
+        ],
+        "type": "object",
+        "properties": {
+          "ruc": {
+            "maxLength": 11,
+            "minLength": 11,
+            "type": "string"
+          },
+          "razonSocial": {
+            "maxLength": 200,
+            "minLength": 2,
+            "type": "string"
+          },
+          "nombreComercial": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "domicilioFiscal": {
+            "maxLength": 250,
+            "minLength": 5,
+            "type": "string"
+          }
+        },
+        "description": "CU-63. Todo es de forma (400): el RUC con su dígito verificador (RN-92) y las longitudes. La primera vez crea la\nempresa; después la actualiza (RN-128: nunca hay dos)."
       },
       "GuardarLocalRequest": {
         "required": [
@@ -11099,6 +11398,9 @@
     },
     {
       "name": "Documentos"
+    },
+    {
+      "name": "Empresa"
     },
     {
       "name": "Locales"

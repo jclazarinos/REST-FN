@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
-import type { ComprobanteDto } from '@/api/generado/modelos';
+import type { ComprobanteDeCuentaDto, ComprobanteDto } from '@/api/generado/modelos';
 import { config } from '@/compartido/config';
 import { iniciarSesion } from '@/features/auth';
 import { crearAuth, permisosDeRol } from '@/test/datos';
@@ -19,15 +19,37 @@ function problema(status: number, detail?: string) {
   );
 }
 
-/** Pedido 12 ya pagado (cuenta 1 por `monto`) y el diálogo de su comprobante abierto. */
-async function abrirComprobante({ monto = 145.5 } = {}) {
+const vigente = (
+  numero: string,
+  tipo: ComprobanteDeCuentaDto['tipo'] = 'Boleta',
+  id = 'comp-1',
+): ComprobanteDeCuentaDto => ({
+  id,
+  tipo,
+  numero,
+  estadoSunat: tipo === 'NotaVenta' ? null : 'Aceptado',
+});
+
+/** Pedido 12 ya pagado (cuenta 1 por `monto`) con la cuenta que dice el backend en cada lectura (sus comprobantes). */
+async function abrirCobroPagado({
+  monto = 145.5,
+  comprobantes = [[]],
+}: { monto?: number; comprobantes?: ComprobanteDeCuentaDto[][] } = {}) {
   iniciarSesion(crearAuth({ permisos: permisosDeRol.cajero }));
+  let lecturas = 0;
   servidor.use(
     http.get(url('/api/pedidos/pedido-12'), () =>
       HttpResponse.json(pedidoPorCobrar({ estado: 'Pagado', total: monto, subtotal: monto })),
     ),
     http.get(url('/api/pedidos/pedido-12/cuentas'), () =>
-      HttpResponse.json(cuentas([cuenta(1, monto, { pagos: [pago('p1', 'Efectivo', monto)] })])),
+      HttpResponse.json(
+        cuentas([
+          cuenta(1, monto, {
+            pagos: [pago('p1', 'Efectivo', monto)],
+            comprobantes: comprobantes[Math.min(lecturas++, comprobantes.length - 1)]!,
+          }),
+        ]),
+      ),
     ),
     http.get(url('/api/caja/turnos/actual'), () => HttpResponse.json(turno())),
     http.get(url('/api/pedidos'), () =>
@@ -35,6 +57,15 @@ async function abrirComprobante({ monto = 145.5 } = {}) {
     ),
   );
   renderizarApp('/caja/pedidos/pedido-12');
+  await screen.findByRole('listitem', { name: 'Cuenta 1' });
+}
+
+/** El pedido 12 pagado, sin comprobantes, con el diálogo para emitir abierto. */
+async function abrirComprobante({
+  monto = 145.5,
+  comprobantes = [[]] as ComprobanteDeCuentaDto[][],
+} = {}) {
+  await abrirCobroPagado({ monto, comprobantes });
   await userEvent.click(await screen.findByRole('button', { name: 'Emitir comprobante' }));
   return screen.findByRole('alertdialog', { name: 'Comprobante de la cuenta 1' });
 }
@@ -215,15 +246,70 @@ describe('PA-11 Emitir comprobante', () => {
     );
   });
 
-  it('Tras_emitir_la_cuenta_ofrece_reimprimir', async () => {
+  it('Tras_emitir_la_cuenta_ofrece_reimprimir_y_ya_no_emitir', async () => {
     alEmitir(comprobante());
-    const dialogo = await abrirComprobante();
+    // La cuenta se vuelve a pedir tras emitir y el backend ya la trae con su boleta (CU-47).
+    const dialogo = await abrirComprobante({ comprobantes: [[], [vigente('B001-123')]] });
     await emitir(dialogo);
     await userEvent.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Listo' }),
     );
 
-    expect(await screen.findByRole('button', { name: 'Reimprimir B001-123' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Reimprimir boleta B001-123' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Emitir comprobante' })).not.toBeInTheDocument();
+  });
+});
+
+describe('PA-10 Reimprimir', () => {
+  it('Cuenta_con_boleta_ofrece_reimprimir_y_no_emitir', async () => {
+    const imprimir = vi.spyOn(window, 'print').mockImplementation(() => {});
+    let pedidas = 0;
+    servidor.use(
+      http.get(url('/api/comprobantes/comp-1'), () => {
+        pedidas++;
+        return HttpResponse.json(comprobante());
+      }),
+    );
+    await abrirCobroPagado({ comprobantes: [[vigente('B001-123')]] }); // emitida antes (otra pestaña, otro día)
+
+    expect(screen.queryByRole('button', { name: 'Emitir comprobante' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Reimprimir boleta B001-123' }));
+
+    const emitido = await screen.findByRole('alertdialog', { name: 'Boleta B001-123 emitida' });
+    await userEvent.click(within(emitido).getByRole('button', { name: 'Imprimir' }));
+    expect(imprimir).toHaveBeenCalledOnce();
+    expect(screen.getByTestId('zona-impresion')).toHaveTextContent('B001-123');
+    expect(pedidas).toBe(1);
+    imprimir.mockRestore();
+  });
+
+  it('Con_solo_nota_de_venta_ofrece_reimprimirla_y_emitir_la_boleta', async () => {
+    await abrirCobroPagado({ comprobantes: [[vigente('NV01-9', 'NotaVenta', 'comp-9')]] });
+
+    expect(
+      screen.getByRole('button', { name: 'Reimprimir nota de venta NV01-9' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Emitir comprobante' })).toBeInTheDocument(); // RN-45: la NV no lo impide
+  });
+
+  it('Reimprimir_sin_conexion_muestra_reintentar', async () => {
+    let pedidas = 0;
+    servidor.use(
+      http.get(url('/api/comprobantes/comp-1'), () =>
+        ++pedidas === 1 ? HttpResponse.error() : HttpResponse.json(comprobante()),
+      ),
+    );
+    await abrirCobroPagado({ comprobantes: [[vigente('B001-123')]] });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reimprimir boleta B001-123' }));
+    const dialogo = await screen.findByRole('alertdialog', { name: 'Reimprimir comprobante' });
+    await userEvent.click(await within(dialogo).findByRole('button', { name: 'Reintentar' }));
+
+    expect(
+      await screen.findByRole('alertdialog', { name: 'Boleta B001-123 emitida' }),
+    ).toBeInTheDocument();
   });
 });
 

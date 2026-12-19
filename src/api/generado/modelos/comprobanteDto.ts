@@ -4,6 +4,7 @@
  * RestSistem.Api | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { EmisorDto } from './emisorDto';
 import type { EnvioSunatDto } from './envioSunatDto';
 import type { EstadoComprobante } from './estadoComprobante';
 import type { EstadoSunat } from './estadoSunat';
@@ -12,7 +13,8 @@ import type { TipoComprobante } from './tipoComprobante';
 import type { TipoDocumentoCliente } from './tipoDocumentoCliente';
 
 /**
- * El comprobante completo: lo que se imprime y la bitácora de SUNAT. Total = OpGravada + Igv (RN-38).
+ * El comprobante completo: lo que se imprime y la bitácora de SUNAT. Total = OpGravada + Igv (RN-38). Emisor null:
+ * emitido sin empresa configurada (o antes de RN-127).
  */
 export interface ComprobanteDto {
   id: string;
@@ -44,6 +46,7 @@ export interface ComprobanteDto {
   /** @nullable */
   hash: string | null;
   creadoEn: string;
+  emisor: null | EmisorDto;
   lineas: LineaComprobanteDto[];
   envios: EnvioSunatDto[];
 }

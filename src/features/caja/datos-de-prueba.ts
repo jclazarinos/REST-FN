@@ -89,6 +89,7 @@ export function cuenta(numero: number, monto: number, cambios: Partial<CuentaDto
     estado: monto - pagado === 0 ? 'Pagada' : 'Pendiente',
     items: [],
     pagos: [],
+    comprobantes: [],
     ...cambios,
   };
 }
@@ -146,6 +147,7 @@ export function comprobante(cambios: Partial<ComprobanteDto> = {}): ComprobanteD
     enlacePdf: null,
     hash: 'abc123hash',
     creadoEn: '2026-12-19T20:05:00Z',
+    emisor: null,
     lineas: [
       { descripcion: 'Lomo saltado', cantidad: 2, precioUnitario: 32, total: 64 },
       { descripcion: 'Ceviche', cantidad: 1, precioUnitario: 28, total: 28 },
