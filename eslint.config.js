@@ -12,6 +12,24 @@ const entrarAUnFeature = {
     'Importa el módulo por su index (@/features/<modulo>); dentro del mismo módulo, usa rutas relativas.',
 };
 
+// RF-01: nada de HTML crudo. Es la primera defensa contra XSS (el refresh token vive en localStorage).
+const sinHtmlCrudo = {
+  selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+  message: 'Prohibido dangerouslySetInnerHTML (RF-01: mitigación de XSS).',
+};
+
+// RF-06: fechas y montos se formatean solo en compartido/formato.ts (hora de Lima, soles).
+const MENSAJE_FORMATO =
+  'Formatea con @/compartido/formato (RF-06: hora de America/Lima y soles), no con Intl ni toLocale*String.';
+const sinIntlDeFormato = {
+  selector:
+    "NewExpression[callee.object.name='Intl'][callee.property.name=/^(DateTimeFormat|NumberFormat)$/]",
+  message: MENSAJE_FORMATO,
+};
+const sinToLocale = ['toLocaleString', 'toLocaleDateString', 'toLocaleTimeString'].map(
+  (property) => ({ property, message: MENSAJE_FORMATO }),
+);
+
 export default defineConfig([
   // El código generado por orval no se edita ni se revisa: se regenera (RF-05).
   globalIgnores(['dist', 'coverage', 'src/api/generado']),
@@ -25,14 +43,15 @@ export default defineConfig([
     ],
     languageOptions: { ecmaVersion: 2023, globals: globals.browser },
     rules: {
-      // RF-01: nada de HTML crudo. Es la primera defensa contra XSS (el refresh token vive en localStorage).
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
-          message: 'Prohibido dangerouslySetInnerHTML (RF-01: mitigación de XSS).',
-        },
-      ],
+      'no-restricted-syntax': ['error', sinHtmlCrudo, sinIntlDeFormato],
+      'no-restricted-properties': ['error', ...sinToLocale],
+    },
+  },
+  {
+    files: ['src/compartido/formato.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', sinHtmlCrudo],
+      'no-restricted-properties': 'off',
     },
   },
   // ---------- Fronteras de la arquitectura por features (ver CLAUDE.md) ----------

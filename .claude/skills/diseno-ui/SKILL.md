@@ -88,7 +88,9 @@ Referencia: `src/features/auth/paginas/login-pagina.tsx`.
   retardo de ~300 ms. La página y la búsqueda van en la URL (`?pagina=2&buscar=pollo`) para que se puedan compartir
   y sobrevivan a una recarga.
 - Componente `table` de shadcn. Encabezados cortos; números y montos **alineados a la derecha** con `tabular-nums`;
-  montos y fechas formateados (RF-06); estados como `Badge` con texto.
+  montos y fechas formateados con `@/compartido/formato` (RF-06: `formatearSoles` → "S/ 12.50", `formatearFecha`,
+  `formatearHora` en 24 h, `formatearDia` para un DateOnly; ESLint prohíbe `Intl` y `toLocale*String` fuera de ahí);
+  estados como `Badge` con texto.
 - Acciones de fila a la derecha (botones de icono con `aria-label`, o un `DropdownMenu` si son más de dos).
 - En pantallas angostas (tablet vertical, móvil) la tabla pasa a **lista de tarjetas**, no a scroll horizontal.
 - TanStack Table solo si una pantalla necesita ordenar/ocultar columnas; se decide entonces, no por defecto.

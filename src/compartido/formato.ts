@@ -1,0 +1,99 @@
+/**
+ * RF-06 · El ÚNICO lugar que formatea fechas, horas y montos (ESLint prohíbe Intl y toLocale*String fuera de aquí).
+ *
+ * El backend guarda los instantes en UTC y trabaja con el día de Lima: la interfaz muestra SIEMPRE la hora de
+ * America/Lima, aunque el equipo tenga otra zona configurada. Horas en 24 h ("20:30"): más cortas en una tablet y
+ * iguales a como las envía Reservas. Montos en soles con 2 decimales ("S/ 1,234.50", el formato es-PE).
+ */
+const ZONA = 'America/Lima';
+const IDIOMA = 'es-PE';
+
+/** Entre "S/" y el monto va un espacio de no separación (U+00A0): un salto de línea nunca los separa. */
+const soles = new Intl.NumberFormat(IDIOMA, {
+  style: 'currency',
+  currency: 'PEN',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+const fecha = new Intl.DateTimeFormat(IDIOMA, {
+  timeZone: ZONA,
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+const hora = new Intl.DateTimeFormat(IDIOMA, {
+  timeZone: ZONA,
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+const partesDelDia = new Intl.DateTimeFormat('en-US', {
+  timeZone: ZONA,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/** Un instante del backend (ISO 8601) o un Date. */
+export type Instante = string | Date;
+
+/** 12.5 → "S/ 12.50" · 1234.5 → "S/ 1,234.50" · -3 → "-S/ 3.00". */
+export function formatearSoles(monto: number): string {
+  return soles.format(monto);
+}
+
+/** Instante → día en Lima: "18/12/2026". */
+export function formatearFecha(instante: Instante): string {
+  return fecha.format(aDate(instante));
+}
+
+/** Instante → hora en Lima, 24 h: "20:30". */
+export function formatearHora(instante: Instante): string {
+  return hora.format(aDate(instante));
+}
+
+/** Instante → "18/12/2026 20:30" en Lima. */
+export function formatearFechaHora(instante: Instante): string {
+  const d = aDate(instante);
+  return `${fecha.format(d)} ${hora.format(d)}`;
+}
+
+/**
+ * Un día sin hora (DateOnly del backend, p. ej. CartaDto.fecha "2026-12-20") → "20/12/2026".
+ * NO pasa por Date: new Date("2026-12-20") es la medianoche UTC, que en Lima son las 19:00 del día ANTERIOR.
+ */
+export function formatearDia(dia: string): string {
+  const [anio, mes, d] = partirDia(dia);
+  return `${d}/${mes}/${anio}`;
+}
+
+/** El día de Lima de un instante, como lo esperan los endpoints con DateOnly: "2026-12-18". */
+export function diaEnLima(instante: Instante): string {
+  const partes = Object.fromEntries(
+    partesDelDia.formatToParts(aDate(instante)).map((p) => [p.type, p.value]),
+  );
+  return `${partes.year}-${partes.month}-${partes.day}`;
+}
+
+/** Hoy en Lima ("2026-12-18"), aunque en UTC ya sea mañana (de 19:00 a 23:59 en Lima). */
+export function hoyEnLima(ahora: Date = new Date()): string {
+  return diaEnLima(ahora);
+}
+
+/**
+ * Los instantes del backend llevan zona ("…Z"). Si alguno llegara sin ella, se toma como UTC (así guarda el backend):
+ * el navegador lo tomaría como hora local del equipo y la correría.
+ */
+function aDate(instante: Instante): Date {
+  if (instante instanceof Date) return instante;
+  const conZona = /(Z|[+-]\d{2}:?\d{2})$/i.test(instante) ? instante : `${instante}Z`;
+  const d = new Date(conZona);
+  if (Number.isNaN(d.getTime())) throw new RangeError(`Instante inválido: "${instante}"`);
+  return d;
+}
+
+function partirDia(dia: string): [string, string, string] {
+  const [, anio, mes, d] = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dia) ?? [];
+  if (!anio || !mes || !d) throw new RangeError(`Día inválido (se espera AAAA-MM-DD): "${dia}"`);
+  return [anio, mes, d];
+}
