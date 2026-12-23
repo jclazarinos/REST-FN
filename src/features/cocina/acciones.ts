@@ -1,8 +1,15 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import {
   getGetApiCocinaPlatosQueryKey,
   usePutApiCocinaPlatosDetalleIdEstado,
 } from '@/api/generado/endpoints/cocina/cocina';
+import { getGetApiMesasQueryKey } from '@/api/generado/endpoints/mesas/mesas';
+import {
+  getGetApiPedidosQueryKey,
+  getObtenerPedidoQueryKey,
+  usePostApiPedidosIdDetallesDetalleIdEntregar,
+} from '@/api/generado/endpoints/pedidos/pedidos';
 import type { PlatoCocinaDto } from '@/api/generado/modelos';
 import { useErroresDeCocina } from './errores-cocina';
 
@@ -43,6 +50,32 @@ export function useAvanzarPlato(pedidoId: string) {
             queryKey: getGetApiCocinaPlatosQueryKey({ Estado: 'Listo' }),
           });
         }
+      },
+      onError: avisarError,
+    },
+  });
+}
+
+/** CU-43: entregar un plato Listo. Responde el pedido entero, que se guarda para la comanda (Salón). */
+export function useEntregarPlato(pedidoId: string) {
+  const queryClient = useQueryClient();
+  const avisarError = useErroresDeCocina();
+
+  return usePostApiPedidosIdDetallesDetalleIdEntregar({
+    mutation: {
+      ...enFilaPorPedido(pedidoId),
+      onSuccess: async (pedido, { detalleId }) => {
+        toast.success('Plato entregado.');
+        const pase = getGetApiCocinaPlatosQueryKey({ Estado: 'Listo' });
+        // Como al avanzar: una consulta que salió antes devolvería el plato al pase.
+        await queryClient.cancelQueries({ queryKey: pase, exact: true });
+        queryClient.setQueryData<PlatoCocinaDto[]>(pase, (platos) =>
+          platos?.filter((p) => p.id !== detalleId),
+        );
+        // El detalle del pedido tiene su propia clave: invalidar el listado no lo alcanza.
+        queryClient.setQueryData(getObtenerPedidoQueryKey(pedido.id), pedido);
+        void queryClient.invalidateQueries({ queryKey: getGetApiMesasQueryKey() });
+        void queryClient.invalidateQueries({ queryKey: getGetApiPedidosQueryKey() });
       },
       onError: avisarError,
     },

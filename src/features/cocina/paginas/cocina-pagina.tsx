@@ -3,9 +3,10 @@ import { Permisos } from '@/compartido/permisos';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTienePermiso } from '@/features/auth';
 import { VistaCola } from '../componentes/vista-cola';
+import { VistaPase } from '../componentes/vista-pase';
 
 /**
- * PA-17 · Ruta /cocina (cocina.ver), con dos vistas en la URL: ?vista=cola y ?vista=pase. Sin ella (o con otro valor), cada
+ * PA-17 y PA-19 · Ruta /cocina (cocina.ver), con dos vistas en la URL: ?vista=cola y ?vista=pase. Sin ella (o con otro valor), cada
  * quien entra a la suya: quien prepara (cocina.actualizar) a la cola; quien lleva los platos, al pase. Radix desmonta la
  * pestaña inactiva, así que solo se consulta la vista abierta (RF-15).
  */
@@ -30,9 +31,7 @@ export function CocinaPagina() {
           <VistaCola />
         </TabsContent>
         <TabsContent value="pase">
-          <p className="rounded-lg border bg-card p-6 text-center text-muted-foreground">
-            Esta vista llega pronto.
-          </p>
+          <VistaPase />
         </TabsContent>
       </Tabs>
     </main>

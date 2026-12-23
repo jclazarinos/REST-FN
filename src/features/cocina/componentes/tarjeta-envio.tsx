@@ -26,7 +26,7 @@ export function TarjetaEnvio({ envio, lateral, destacada = false, pie }: Props) 
       )}
     >
       <header className="flex items-start justify-between gap-3 border-b p-4">
-        <div className="min-w-0">
+        <div className="shrink-0">
           <h2 className="text-xl font-semibold tabular-nums">#{envio.pedidoNumero}</h2>
           <p className="text-muted-foreground">{destino}</p>
         </div>
