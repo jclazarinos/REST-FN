@@ -8,7 +8,7 @@ import { iniciarSesion } from '@/features/auth';
 import { crearAuth, permisosDeRol } from '@/test/datos';
 import { renderizarApp } from '@/test/renderizar';
 import { servidor } from '@/test/servidor';
-import { cuenta, cuentas, pago, pedidoPorCobrar, turno } from '../datos-de-prueba';
+import { ajuste, cuenta, cuentas, pago, pedidoPorCobrar, turno } from '../datos-de-prueba';
 
 const url = (ruta: string) => `${config.apiUrl}${ruta}`;
 
@@ -539,5 +539,62 @@ describe('RF-12 Un pago se registra una sola vez', () => {
 
     await screen.findByRole('alertdialog', { name: 'Comprobante de la cuenta 1' });
     expect(cuerpos).toHaveLength(1);
+  });
+});
+
+describe('RF-14 Pagos anulados y ajustados a la vista', () => {
+  const pagosDe = (nombre: string) => screen.getByRole('list', { name: `Pagos de ${nombre}` });
+
+  it('Pago_anulado_se_ve_tachado_con_su_motivo', async () => {
+    conSesion();
+    const anulado = pago('p1', 'Efectivo', 50, {
+      anuladoEn: '2026-12-19T20:20:00Z',
+      motivoAnulacion: 'Monto mal digitado',
+    });
+    await abrirCobro({ cuentas: [cuentas([cuenta(1, 145.5, { pagos: [anulado] })])] });
+
+    const fila = within(pagosDe('Cuenta 1')).getByRole('listitem');
+    expect(within(fila).getByText('Anulado')).toBeInTheDocument(); // con texto, no solo el tachado
+    expect(within(fila).getByText('S/ 50.00')).toHaveClass('line-through');
+    expect(fila).toHaveTextContent('Motivo: Monto mal digitado · 15:20'); // hora de Lima (RF-06)
+    // La cuenta sigue por cobrar entera: el anulado no cuenta (RN-125).
+    expect(within(tarjeta('Cuenta 1')).getByText('Pendiente')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: cobrar('145.50') })).toBeInTheDocument();
+  });
+
+  it('Pago_ajustado_muestra_el_ajuste', async () => {
+    conSesion();
+    const ajustado = pago('p1', 'Efectivo', 145.5, {
+      turnoAbierto: false,
+      ajuste: ajuste({ pagoId: 'p1', monto: 25 }),
+    });
+    await abrirCobro({
+      pedido: pedidoPorCobrar({ estado: 'Pagado' }),
+      cuentas: [cuentas([cuenta(1, 145.5, { pagos: [ajustado] })])],
+    });
+
+    const fila = within(pagosDe('Cuenta 1')).getByRole('listitem');
+    expect(fila).toHaveTextContent(
+      'Ajustado Efectivo a Yape S/ 25.00 · por Rosa Díaz · 20/12/2026 09:10',
+    );
+    // Sigue contando: no se tacha ni se marca anulado.
+    expect(within(fila).getByText('S/ 145.50')).not.toHaveClass('line-through');
+    expect(within(fila).queryByText('Anulado')).not.toBeInTheDocument();
+  });
+
+  it('Saldo_y_pagado_vienen_del_backend_aun_con_pagos_anulados', async () => {
+    conSesion();
+    // Sumar la lista daría 150 pagado y -4.50 de saldo; el backend ya descuenta el anulado.
+    const lista = [
+      pago('p1', 'Efectivo', 50, { anuladoEn: '2026-12-19T20:20:00Z', motivoAnulacion: 'Error' }),
+      pago('p2', 'Yape', 100),
+    ];
+    await abrirCobro({
+      cuentas: [cuentas([cuenta(1, 145.5, { pagos: lista, pagado: 100, saldo: 45.5 })])],
+    });
+
+    expect(tarjeta('Cuenta 1')).toHaveTextContent('S/ 145.50 · pagado S/ 100.00');
+    expect(tarjeta('Cuenta 1')).toHaveTextContent('Saldo S/ 45.50');
+    expect(screen.getByRole('button', { name: cobrar('45.50') })).toBeInTheDocument();
   });
 });

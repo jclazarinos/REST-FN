@@ -26,9 +26,10 @@ import { DialogoCliente, DialogoDescuento, DialogoPromocion } from '../component
 import { DialogoDivision } from '../componentes/dialogo-division';
 import { DialogoPago, type CuentaACobrar } from '../componentes/dialogo-pago';
 import { EmitirComprobante, ReimprimirComprobante } from '../componentes/emitir-comprobante';
+import { ListaPagos } from '../componentes/lista-pagos';
 import { INTERVALO_COBRO, useRecargarCobro } from '../consultas';
 import { useErroresDelCobro, type AccionDeCobro } from '../errores-cobro';
-import { nombreDeCuenta, TEXTO_METODO, TEXTO_TIPO_COMPROBANTE } from '../estados';
+import { nombreDeCuenta, TEXTO_TIPO_COMPROBANTE } from '../estados';
 import { useTurnoActual } from '../turno';
 
 /**
@@ -446,20 +447,7 @@ function TarjetaCuenta({
           {cuenta.items.map((i) => `${i.cantidad} × ${i.producto}`).join(', ')}
         </p>
       )}
-      {cuenta.pagos.length > 0 && (
-        <ul className="space-y-1 text-sm" aria-label={`Pagos de ${nombre}`}>
-          {cuenta.pagos.map((pago) => (
-            <li key={pago.id} className="flex justify-between gap-3">
-              <span>
-                {TEXTO_METODO[pago.metodo]}
-                {pago.referencia && ` · ${pago.referencia}`}
-                <span className="text-muted-foreground"> · {formatearHora(pago.creadoEn)}</span>
-              </span>
-              <span className="tabular-nums">{formatearSoles(pago.monto)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ListaPagos pagos={cuenta.pagos} etiqueta={`Pagos de ${nombre}`} />
       {!pagada && (
         <Button className="w-full" size="lg" disabled={!puedeCobrar} onClick={onCobrar}>
           Cobrar {formatearSoles(cuenta.saldo)}
