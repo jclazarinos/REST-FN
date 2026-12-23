@@ -10,8 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTienePermiso } from '@/features/auth';
 import { TarjetaMesa } from '../componentes/tarjeta-mesa';
 import { alDia, INTERVALO_PLANO } from '../consultas';
-
-const SIN_ZONA = 'Sin zona';
+import { agruparPorZona } from '../zonas';
 
 /**
  * PA-05 · Ruta /salon. El plano del salón en UNA consulta: GET /api/mesas (CU-16) con el resumen del pedido activo de
@@ -105,16 +104,5 @@ function CuadriculaCargando() {
         <Skeleton key={i} className="h-28" />
       ))}
     </div>
-  );
-}
-
-function agruparPorZona(mesas: MesaDto[]): [string, MesaDto[]][] {
-  const porZona = new Map<string, MesaDto[]>();
-  for (const mesa of [...mesas].sort((a, b) => a.numero - b.numero)) {
-    const zona = mesa.zona?.trim() || SIN_ZONA;
-    porZona.set(zona, [...(porZona.get(zona) ?? []), mesa]);
-  }
-  return [...porZona].sort(([a], [b]) =>
-    a === SIN_ZONA ? 1 : b === SIN_ZONA ? -1 : a.localeCompare(b, 'es'),
   );
 }

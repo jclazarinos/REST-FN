@@ -15,7 +15,7 @@ export interface ErrorDelPedido {
   sinRed: boolean;
 }
 
-export type Accion = 'crear' | 'modificar';
+export type Accion = 'crear' | 'modificar' | 'cambiar-mesa';
 
 /**
  * RF-09 · Conflictos del pedido. Mesero, cocina y caja editan el mismo pedido a la vez. Sobre el traductor de RF-04:
@@ -23,6 +23,8 @@ export type Accion = 'crear' | 'modificar';
  *  - 409 al modificar (RN-73: cambió la versión) → "Otra persona modificó este pedido. Se recargaron los datos."
  *  - 422 (RN-29 cuenta ya pedida, RN-24 agotado, RN-68, RN-71, RN-85) → el motivo del backend.
  *  - 404 → "Este pedido no existe o lo atiende otro mesero" y vuelta al salón.
+ *  - Al cambiar de mesa (PA-13) el 409 y el 404 suelen ser de la MESA elegida: el motivo del backend (RN-64: "La mesa 7
+ *    ya tiene un pedido abierto.") y se elige otra. Si lo que falta es el pedido, su recarga lo descubre.
  * En 409 y 422 se recargan el pedido, las mesas, los pedidos y la carta (un agotado cambia la carta). El borrador por
  * enviar NUNCA se toca: la persona lo reenvía. Ninguna escritura se reintenta sola (mutations retry: 0).
  */
@@ -34,7 +36,8 @@ export function useErroresDelPedido(pedidoId: string | undefined) {
     (error: unknown, accion: Accion): ErrorDelPedido => {
       const status = error instanceof ErrorApi ? error.status : undefined;
 
-      if (status === 409 || status === 422) {
+      const mesaElegida = accion === 'cambiar-mesa';
+      if (status === 409 || status === 422 || (status === 404 && mesaElegida)) {
         invalidarSalon();
         void queryClient.invalidateQueries({ queryKey: getGetApiCartaQueryKey() });
         if (pedidoId) {
@@ -47,7 +50,9 @@ export function useErroresDelPedido(pedidoId: string | undefined) {
           ...(accion === 'modificar' && {
             409: 'Otra persona modificó este pedido. Se recargaron los datos.',
           }),
-          404: 'Este pedido no existe o lo atiende otro mesero.',
+          404: mesaElegida
+            ? 'Esa mesa ya no existe en este local.'
+            : 'Este pedido no existe o lo atiende otro mesero.',
         },
         generico: 'No se pudo guardar. Inténtalo de nuevo.',
       });
@@ -55,7 +60,7 @@ export function useErroresDelPedido(pedidoId: string | undefined) {
 
       return {
         mensaje: errorDeCampo || mensaje,
-        volverAlSalon: status === 404 || (status === 409 && accion === 'crear'),
+        volverAlSalon: (status === 404 && !mesaElegida) || (status === 409 && accion === 'crear'),
         sinRed: status === 0,
       };
     },

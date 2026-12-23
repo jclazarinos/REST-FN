@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CircleAlert, Clock } from 'lucide-react';
+import { ArrowLeft, ArrowRightLeft, CircleAlert, Clock } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useBlocker, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -36,6 +36,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useTienePermiso } from '@/features/auth';
 import { aDetalles, useBorrador, type Borrador } from '../borrador';
 import { CartaDelDia } from '../componentes/carta-del-dia';
+import { DialogoCambiarMesa } from '../componentes/dialogo-cambiar-mesa';
 import { DialogoConfirmacion } from '../componentes/dialogo-confirmacion';
 import { PlatosEnviados, type PermisosDelPlato } from '../componentes/platos-enviados';
 import { PorEnviar } from '../componentes/por-enviar';
@@ -64,6 +65,7 @@ interface Aviso {
 type Dialogo =
   | { tipo: 'pedir-cuenta' }
   | { tipo: 'cancelar-pedido' }
+  | { tipo: 'cambiar-mesa' }
   | { tipo: 'quitar'; detalle: PedidoDetalleDto; conMotivo: boolean };
 
 function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
@@ -191,6 +193,8 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
   const estado = datos?.estado;
   const activo = !datos || estado === 'Abierto' || estado === 'PorCobrar';
   const editable = puedeCrear && (!datos || estado === 'Abierto');
+  // PA-13: solo un pedido de Salón (RN-27) que sigue en la mesa.
+  const puedeCambiarMesa = puedeCrear && !!datos && activo && datos.tipo === 'Salon';
   const platosActivos = datos?.detalles.filter((d) => d.estadoCocina !== 'Cancelado') ?? [];
 
   const permisosDelPlato: PermisosDelPlato = {
@@ -326,6 +330,16 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
           </div>
           <p className="text-sm text-muted-foreground">{subtitulo}</p>
         </div>
+        {puedeCambiarMesa && (
+          <Button
+            variant="outline"
+            disabled={ocupado}
+            onClick={() => setDialogo({ tipo: 'cambiar-mesa' })}
+          >
+            <ArrowRightLeft aria-hidden />
+            Cambiar de mesa
+          </Button>
+        )}
       </header>
 
       {aviso && <AvisoDeLaComanda aviso={aviso} ocupado={ocupado} onReintentar={enviar} />}
@@ -365,6 +379,19 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
       )}
 
       {avisoAlSalir}
+
+      {datos && (
+        <DialogoCambiarMesa
+          abierto={puedeCambiarMesa && dialogo?.tipo === 'cambiar-mesa'}
+          pedido={datos}
+          onCerrar={() => setDialogo(null)}
+          onCambiado={(p) => {
+            guardado(p);
+            toast.success(`Pedido pasado a la mesa ${p.mesaNumero}.`);
+          }}
+          onRechazado={(e) => fallo(e, 'modificar')}
+        />
+      )}
 
       {datos && (
         <Dialogos
