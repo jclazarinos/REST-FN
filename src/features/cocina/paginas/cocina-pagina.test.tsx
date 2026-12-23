@@ -129,15 +129,19 @@ describe('PA-17 Cola de cocina', () => {
     expect(screen.getByRole('tab', { name: 'Pase' })).toHaveAttribute('aria-selected', 'true');
   });
 
-  it('Solo_se_pide_la_vista_abierta', async () => {
+  it.each([
+    ['cola', null],
+    ['pase', 'Listo'],
+  ])('Solo_se_pide_la_vista_abierta (%s)', async (vista, estado) => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     conSesion();
     const { lecturas } = cocinaEnElServidor([]);
-    renderizarApp('/cocina?vista=pase');
-    await screen.findByRole('tab', { name: 'Pase' });
+    renderizarApp(`/cocina?vista=${vista}`);
+    await screen.findByText(/^No hay platos/);
 
     await vi.advanceTimersByTimeAsync(11_000);
-    expect(lecturas).not.toContain(null); // la cola no se consulta mientras se mira el pase
+    expect(lecturas.length).toBeGreaterThan(1); // se repitió…
+    expect(new Set(lecturas)).toEqual(new Set([estado])); // …y nunca preguntó por la otra vista
   });
 
   it('Sin_cocina_actualizar_la_cola_es_de_solo_lectura', async () => {
