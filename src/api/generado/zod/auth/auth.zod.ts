@@ -7,7 +7,7 @@
 import * as zod from 'zod';
 
 /**
- * @summary Inicia sesión y devuelve access token + refresh token.
+ * @summary Inicia sesión y devuelve access token + refresh token. Más de 10 intentos por minuto desde una IP: 429 (RN-122).
  */
 export const PostApiAuthLoginBody = zod.object({
   email: zod.string(),
@@ -170,6 +170,67 @@ export const PostApiAuthLogoutBody = zod.object({
 });
 
 export const PostApiAuthLogoutResponse = zod.void();
+
+/**
+ * @summary CU-58: cambia la propia contraseña. Corta las demás sesiones (RN-120) y devuelve tokens nuevos para seguir en
+esta. La actual incorrecta o una nueva igual a la actual: 422 (no 401, para no disparar la renovación de sesión).
+ */
+export const postApiAuthCambiarPasswordBodyNuevaMin = 8;
+export const postApiAuthCambiarPasswordBodyNuevaMax = 100;
+
+export const PostApiAuthCambiarPasswordBody = zod
+  .object({
+    actual: zod.string(),
+    nueva: zod
+      .string()
+      .min(postApiAuthCambiarPasswordBodyNuevaMin)
+      .max(postApiAuthCambiarPasswordBodyNuevaMax),
+  })
+  .describe(
+    'CU-58: la propia contraseña. La actual se pide siempre, aunque haya sesión (un equipo compartido).',
+  );
+
+export const PostApiAuthCambiarPasswordResponse = zod.object({
+  accessToken: zod.string(),
+  accessTokenExpiraEn: zod.iso.datetime({ offset: true }),
+  refreshToken: zod.string(),
+  refreshTokenExpiraEn: zod.iso.datetime({ offset: true }),
+  usuario: zod
+    .object({
+      id: zod.uuid(),
+      nombre: zod.string(),
+      email: zod.string(),
+      esSuperAdmin: zod.boolean(),
+      activo: zod.boolean(),
+      creadoEn: zod.iso.datetime({ offset: true }),
+    })
+    .describe('Usuario visible por la API. NUNCA incluye PasswordHash.'),
+  esSuperAdmin: zod.boolean(),
+  local: zod.union([
+    zod.null(),
+    zod
+      .object({
+        id: zod.uuid(),
+        nombre: zod.string(),
+        rol: zod.string().nullable(),
+      })
+      .describe(
+        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).',
+      ),
+  ]),
+  localesDisponibles: zod.array(
+    zod
+      .object({
+        id: zod.uuid(),
+        nombre: zod.string(),
+        rol: zod.string().nullable(),
+      })
+      .describe(
+        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).',
+      ),
+  ),
+  permisos: zod.array(zod.string()),
+});
 
 /**
  * @summary Datos del usuario autenticado.

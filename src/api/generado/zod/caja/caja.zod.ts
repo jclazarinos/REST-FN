@@ -47,6 +47,50 @@ export const PostApiCajaTurnosResponse = zod
         total: zod.number(),
       }),
     ),
+    ajustes: zod.array(
+      zod
+        .object({
+          id: zod.uuid(),
+          pagoId: zod.uuid(),
+          turnoCajaId: zod.uuid(),
+          metodoOrigen: zod
+            .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+            .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+          metodoDestino: zod
+            .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+            .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+          monto: zod.number(),
+          motivo: zod.string(),
+          registradoPorId: zod.uuid(),
+          registradoPor: zod.string(),
+          creadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
+        ),
+    ),
+    ajustesPosteriores: zod.array(
+      zod
+        .object({
+          id: zod.uuid(),
+          pagoId: zod.uuid(),
+          turnoCajaId: zod.uuid(),
+          metodoOrigen: zod
+            .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+            .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+          metodoDestino: zod
+            .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+            .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+          monto: zod.number(),
+          motivo: zod.string(),
+          registradoPorId: zod.uuid(),
+          registradoPor: zod.string(),
+          creadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
+        ),
+    ),
   })
   .describe('El turno con lo cobrado por método (CU-46, CU-31 detalle).');
 
@@ -130,6 +174,50 @@ export const GetApiCajaTurnosActualResponse = zod
         total: zod.number(),
       }),
     ),
+    ajustes: zod.array(
+      zod
+        .object({
+          id: zod.uuid(),
+          pagoId: zod.uuid(),
+          turnoCajaId: zod.uuid(),
+          metodoOrigen: zod
+            .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+            .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+          metodoDestino: zod
+            .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+            .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+          monto: zod.number(),
+          motivo: zod.string(),
+          registradoPorId: zod.uuid(),
+          registradoPor: zod.string(),
+          creadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
+        ),
+    ),
+    ajustesPosteriores: zod.array(
+      zod
+        .object({
+          id: zod.uuid(),
+          pagoId: zod.uuid(),
+          turnoCajaId: zod.uuid(),
+          metodoOrigen: zod
+            .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+            .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+          metodoDestino: zod
+            .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+            .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+          monto: zod.number(),
+          motivo: zod.string(),
+          registradoPorId: zod.uuid(),
+          registradoPor: zod.string(),
+          creadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
+        ),
+    ),
   })
   .describe('El turno con lo cobrado por método (CU-46, CU-31 detalle).');
 
@@ -181,6 +269,50 @@ export const PostApiCajaTurnosActualCerrarResponse = zod
         total: zod.number(),
       }),
     ),
+    ajustes: zod.array(
+      zod
+        .object({
+          id: zod.uuid(),
+          pagoId: zod.uuid(),
+          turnoCajaId: zod.uuid(),
+          metodoOrigen: zod
+            .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+            .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+          metodoDestino: zod
+            .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+            .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+          monto: zod.number(),
+          motivo: zod.string(),
+          registradoPorId: zod.uuid(),
+          registradoPor: zod.string(),
+          creadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
+        ),
+    ),
+    ajustesPosteriores: zod.array(
+      zod
+        .object({
+          id: zod.uuid(),
+          pagoId: zod.uuid(),
+          turnoCajaId: zod.uuid(),
+          metodoOrigen: zod
+            .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+            .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+          metodoDestino: zod
+            .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+            .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+          monto: zod.number(),
+          motivo: zod.string(),
+          registradoPorId: zod.uuid(),
+          registradoPor: zod.string(),
+          creadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
+        ),
+    ),
   })
   .describe('El turno con lo cobrado por método (CU-46, CU-31 detalle).');
 
@@ -213,6 +345,50 @@ export const ObtenerTurnoResponse = zod
         pagos: zod.int(),
         total: zod.number(),
       }),
+    ),
+    ajustes: zod.array(
+      zod
+        .object({
+          id: zod.uuid(),
+          pagoId: zod.uuid(),
+          turnoCajaId: zod.uuid(),
+          metodoOrigen: zod
+            .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+            .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+          metodoDestino: zod
+            .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+            .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+          monto: zod.number(),
+          motivo: zod.string(),
+          registradoPorId: zod.uuid(),
+          registradoPor: zod.string(),
+          creadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
+        ),
+    ),
+    ajustesPosteriores: zod.array(
+      zod
+        .object({
+          id: zod.uuid(),
+          pagoId: zod.uuid(),
+          turnoCajaId: zod.uuid(),
+          metodoOrigen: zod
+            .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+            .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+          metodoDestino: zod
+            .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+            .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+          monto: zod.number(),
+          motivo: zod.string(),
+          registradoPorId: zod.uuid(),
+          registradoPor: zod.string(),
+          creadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
+        ),
     ),
   })
   .describe('El turno con lo cobrado por método (CU-46, CU-31 detalle).');

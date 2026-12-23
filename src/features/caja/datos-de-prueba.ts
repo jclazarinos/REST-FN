@@ -1,7 +1,9 @@
 import type {
+  AjusteDto,
   ComprobanteDto,
   CuentaDto,
   CuentasDelPedidoDto,
+  PagoDto,
   PedidoDetalleDto,
   PedidoDto,
   TurnoDto,
@@ -26,6 +28,8 @@ export function turno(cambios: Partial<TurnoDto> = {}): TurnoDto {
       { metodo: 'Efectivo', pagos: 3, total: 120.5 },
       { metodo: 'Yape', pagos: 2, total: 230 },
     ],
+    ajustes: [],
+    ajustesPosteriores: [],
     ...cambios,
   };
 }
@@ -79,7 +83,8 @@ export function pedidoPorCobrar(cambios: Partial<PedidoDto> = {}): PedidoDto {
 }
 
 export function cuenta(numero: number, monto: number, cambios: Partial<CuentaDto> = {}): CuentaDto {
-  const pagado = cambios.pagos?.reduce((s, p) => s + p.monto, 0) ?? 0;
+  // Como el backend (RN-125): un pago anulado aparece en la lista, pero no suma.
+  const pagado = cambios.pagos?.filter((p) => !p.anuladoEn).reduce((s, p) => s + p.monto, 0) ?? 0;
   return {
     numero,
     etiqueta: null,
@@ -112,14 +117,41 @@ export function cuentas(
   };
 }
 
-export function pago(id: string, metodo: CuentaDto['pagos'][number]['metodo'], monto: number) {
+export function pago(
+  id: string,
+  metodo: PagoDto['metodo'],
+  monto: number,
+  cambios: Partial<PagoDto> = {},
+): PagoDto {
   return {
     id,
     metodo,
     monto,
     referencia: null,
     turnoCajaId: 'turno-1',
+    turnoAbierto: true,
     creadoEn: '2026-12-19T20:00:00Z',
+    anuladoEn: null,
+    motivoAnulacion: null,
+    ajuste: null,
+    ...cambios,
+  };
+}
+
+/** Un ajuste de método (CU-64) para PagoDto.ajuste o TurnoDto.ajustes. */
+export function ajuste(cambios: Partial<AjusteDto> = {}): AjusteDto {
+  return {
+    id: 'ajuste-1',
+    pagoId: 'pago-1',
+    turnoCajaId: 'turno-2',
+    metodoOrigen: 'Efectivo',
+    metodoDestino: 'Yape',
+    monto: 25,
+    motivo: 'Era Yape, se marcó Efectivo',
+    registradoPorId: 'admin-1',
+    registradoPor: 'Rosa Díaz',
+    creadoEn: '2026-12-20T14:10:00Z',
+    ...cambios,
   };
 }
 

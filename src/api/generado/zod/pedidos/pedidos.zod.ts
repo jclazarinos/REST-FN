@@ -565,6 +565,224 @@ export const PostApiPedidosIdPedirCuentaResponse = zod
   );
 
 /**
+ * @summary CU-60: PorCobrar → Abierto (pidieron la cuenta y luego otro plato); vuelve a admitir platos. Dividido o con pagos
+(RN-123), o si no está PorCobrar: 422.
+ */
+export const PostApiPedidosIdReabrirParams = zod.object({
+  id: zod.uuid(),
+});
+
+export const PostApiPedidosIdReabrirResponse = zod
+  .object({
+    id: zod.uuid(),
+    fecha: zod.iso.date(),
+    numero: zod.int(),
+    tipo: zod.enum(['Salon', 'ParaLlevar', 'Delivery']),
+    estado: zod
+      .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
+      .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
+    mesaId: zod.uuid().nullable(),
+    mesaNumero: zod.int().nullable(),
+    meseroId: zod.uuid(),
+    mesero: zod.string(),
+    observaciones: zod.string().nullable(),
+    subtotal: zod.number(),
+    descuento: zod.number(),
+    total: zod.number(),
+    creadoEn: zod.iso.datetime({ offset: true }),
+    detalles: zod.array(
+      zod.object({
+        id: zod.uuid(),
+        productoId: zod.uuid(),
+        producto: zod.string(),
+        cantidad: zod.int(),
+        precioUnitario: zod.number(),
+        importe: zod.number(),
+        nota: zod.string().nullable(),
+        estadoCocina: zod
+          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
+          .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
+        motivoCancelacion: zod.string().nullable(),
+      }),
+    ),
+    entrega: zod.union([
+      zod.null(),
+      zod
+        .object({
+          id: zod.uuid(),
+          estado: zod
+            .enum(['Pendiente', 'EnCamino', 'Entregado', 'Fallido', 'Cancelada'])
+            .describe(
+              'RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales.',
+            ),
+          direccion: zod.string(),
+          referencia: zod.string().nullable(),
+          nombreContacto: zod.string(),
+          telefonoContacto: zod.string(),
+          proveedor: zod.string(),
+          costoEnvio: zod.number().nullable(),
+          motivoFallo: zod.string().nullable(),
+          despachadoEn: zod.iso.datetime({ offset: true }).nullable(),
+          entregadoEn: zod.iso.datetime({ offset: true }).nullable(),
+        })
+        .describe(
+          'La entrega de un pedido Delivery. Va dentro de PedidoDto (null en Salón y ParaLlevar).',
+        ),
+    ]),
+    cliente: zod.union([
+      zod.null(),
+      zod
+        .object({
+          id: zod.uuid(),
+          nombres: zod.string(),
+          tipo: zod
+            .enum(['Cliente', 'Colaborador'])
+            .describe(
+              'Colaborador: personal de la empresa (promociones dirigidas); puede vincularse a un usuario (RN-100).',
+            ),
+        })
+        .describe('CU-53: a nombre de quién está el pedido (Fase 2).'),
+    ]),
+    promocion: zod.union([
+      zod.null(),
+      zod
+        .object({
+          id: zod.uuid(),
+          nombre: zod.string(),
+          tipoDescuento: zod
+            .enum(['Porcentaje', 'MontoFijo'])
+            .describe(
+              'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
+            ),
+          valor: zod.number(),
+          dirigidaA: zod
+            .enum(['Todos', 'Clientes', 'Colaboradores'])
+            .describe(
+              'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
+            ),
+        })
+        .describe(
+          'CU-54: la promoción aplicada. Tipo, valor y público son la copia congelada en el pedido (RN-105), no los de hoy de la\npromoción; el nombre sí es el actual.',
+        ),
+    ]),
+  })
+  .describe(
+    'Un pedido con sus platos. Subtotal y Total no se guardan (RN-31): se calculan con los platos no cancelados.\nNumero es el del día en la sede: "#12" junto con Fecha. Entrega solo viene en los pedidos Delivery (RN-36).',
+  );
+
+/**
+ * @summary CU-61: lleva el pedido de Salón (Abierto o PorCobrar) a otra mesa; la anterior queda libre. Para llevar, delivery o
+cerrado: 422. Mesa de otro local: 404; inactiva: 422 (RN-65); ocupada: 409 (RN-64). La misma mesa: 200 sin cambios.
+ */
+export const PutApiPedidosIdMesaParams = zod.object({
+  id: zod.uuid(),
+});
+
+export const PutApiPedidosIdMesaBody = zod
+  .object({
+    mesaId: zod.uuid().nullable(),
+  })
+  .describe('CU-61: la mesa nueva del pedido de Salón (del local, activa y libre).');
+
+export const PutApiPedidosIdMesaResponse = zod
+  .object({
+    id: zod.uuid(),
+    fecha: zod.iso.date(),
+    numero: zod.int(),
+    tipo: zod.enum(['Salon', 'ParaLlevar', 'Delivery']),
+    estado: zod
+      .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
+      .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
+    mesaId: zod.uuid().nullable(),
+    mesaNumero: zod.int().nullable(),
+    meseroId: zod.uuid(),
+    mesero: zod.string(),
+    observaciones: zod.string().nullable(),
+    subtotal: zod.number(),
+    descuento: zod.number(),
+    total: zod.number(),
+    creadoEn: zod.iso.datetime({ offset: true }),
+    detalles: zod.array(
+      zod.object({
+        id: zod.uuid(),
+        productoId: zod.uuid(),
+        producto: zod.string(),
+        cantidad: zod.int(),
+        precioUnitario: zod.number(),
+        importe: zod.number(),
+        nota: zod.string().nullable(),
+        estadoCocina: zod
+          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
+          .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
+        motivoCancelacion: zod.string().nullable(),
+      }),
+    ),
+    entrega: zod.union([
+      zod.null(),
+      zod
+        .object({
+          id: zod.uuid(),
+          estado: zod
+            .enum(['Pendiente', 'EnCamino', 'Entregado', 'Fallido', 'Cancelada'])
+            .describe(
+              'RN-74: Pendiente → EnCamino → Entregado | Fallido, solo hacia adelante.\nPendiente → Cancelada solo cuando se cancela su pedido. Entregado, Fallido y Cancelada son finales.',
+            ),
+          direccion: zod.string(),
+          referencia: zod.string().nullable(),
+          nombreContacto: zod.string(),
+          telefonoContacto: zod.string(),
+          proveedor: zod.string(),
+          costoEnvio: zod.number().nullable(),
+          motivoFallo: zod.string().nullable(),
+          despachadoEn: zod.iso.datetime({ offset: true }).nullable(),
+          entregadoEn: zod.iso.datetime({ offset: true }).nullable(),
+        })
+        .describe(
+          'La entrega de un pedido Delivery. Va dentro de PedidoDto (null en Salón y ParaLlevar).',
+        ),
+    ]),
+    cliente: zod.union([
+      zod.null(),
+      zod
+        .object({
+          id: zod.uuid(),
+          nombres: zod.string(),
+          tipo: zod
+            .enum(['Cliente', 'Colaborador'])
+            .describe(
+              'Colaborador: personal de la empresa (promociones dirigidas); puede vincularse a un usuario (RN-100).',
+            ),
+        })
+        .describe('CU-53: a nombre de quién está el pedido (Fase 2).'),
+    ]),
+    promocion: zod.union([
+      zod.null(),
+      zod
+        .object({
+          id: zod.uuid(),
+          nombre: zod.string(),
+          tipoDescuento: zod
+            .enum(['Porcentaje', 'MontoFijo'])
+            .describe(
+              'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
+            ),
+          valor: zod.number(),
+          dirigidaA: zod
+            .enum(['Todos', 'Clientes', 'Colaboradores'])
+            .describe(
+              'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
+            ),
+        })
+        .describe(
+          'CU-54: la promoción aplicada. Tipo, valor y público son la copia congelada en el pedido (RN-105), no los de hoy de la\npromoción; el nombre sí es el actual.',
+        ),
+    ]),
+  })
+  .describe(
+    'Un pedido con sus platos. Subtotal y Total no se guardan (RN-31): se calculan con los platos no cancelados.\nNumero es el del día en la sede: "#12" junto con Fecha. Entrega solo viene en los pedidos Delivery (RN-36).',
+  );
+
+/**
  * @summary CU-21: Abierto o PorCobrar → Cancelado, con motivo obligatorio (400). Cancela los platos no entregados
 y libera la mesa. Si ya está Pagado o Cancelado: 422.
  */

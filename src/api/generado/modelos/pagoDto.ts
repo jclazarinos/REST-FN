@@ -4,8 +4,15 @@
  * RestSistem.Api | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { AjusteDto } from './ajusteDto';
 import type { MetodoPago } from './metodoPago';
 
+/**
+ * Un pago de la cuenta. Anulado (CU-62): sigue en la lista con cuándo y por qué, pero no suma (RN-125).
+ * Ajustado (CU-64): lleva su ajuste de método; lo cobrado no cambia (RN-131).
+ * TurnoAbierto (RN-133): el turno donde se registró sigue abierto. Le dice al cliente si ofrecer anular (RN-124) o
+ * ajustar (RN-129) sin pedir caja.ver_cierres; es informativo: quien decide sigue siendo el backend (422).
+ */
 export interface PagoDto {
   id: string;
   metodo: MetodoPago;
@@ -13,5 +20,11 @@ export interface PagoDto {
   /** @nullable */
   referencia: string | null;
   turnoCajaId: string;
+  turnoAbierto: boolean;
   creadoEn: string;
+  /** @nullable */
+  anuladoEn: string | null;
+  /** @nullable */
+  motivoAnulacion: string | null;
+  ajuste: null | AjusteDto;
 }

@@ -4,6 +4,7 @@
  * RestSistem.Api | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { AjusteDto } from './ajusteDto';
 import type { TotalPorMetodoDto } from './totalPorMetodoDto';
 
 /**
@@ -27,4 +28,6 @@ export interface TurnoDto {
   /** @nullable */
   observaciones: string | null;
   totalesPorMetodo: TotalPorMetodoDto[];
+  ajustes: AjusteDto[];
+  ajustesPosteriores: AjusteDto[];
 }

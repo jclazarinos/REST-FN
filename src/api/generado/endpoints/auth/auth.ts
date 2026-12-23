@@ -23,10 +23,12 @@ import type {
 import type {
   AuthResponse,
   CambiarLocalRequest,
+  CambiarPasswordRequest,
   LoginRequest,
   ProblemDetails,
   RefreshRequest,
   UsuarioDetalleDto,
+  ValidationProblemDetails,
 } from '../../modelos';
 
 import { clienteHttp } from '../../../cliente-http';
@@ -89,7 +91,7 @@ export const getPostApiAuthLoginUrl = () => {
 };
 
 /**
- * @summary Inicia sesión y devuelve access token + refresh token.
+ * @summary Inicia sesión y devuelve access token + refresh token. Más de 10 intentos por minuto desde una IP: 429 (RN-122).
  */
 export const postApiAuthLogin = async (
   loginRequest: LoginRequest,
@@ -148,7 +150,7 @@ export type PostApiAuthLoginMutationBody = BodyType<LoginRequest>;
 export type PostApiAuthLoginMutationError = ErrorType<ProblemDetails>;
 export type PostApiAuthLoginMutationVariables = { data: BodyType<LoginRequest> };
 
-/** @summary Inicia sesión y devuelve access token + refresh token. */
+/** @summary Inicia sesión y devuelve access token + refresh token. Más de 10 intentos por minuto desde una IP: 429 (RN-122). */
 export const usePostApiAuthLogin = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<
@@ -423,6 +425,102 @@ export const usePostApiAuthLogout = <TError = ErrorType<unknown>, TContext = unk
   TContext
 > => {
   return useMutation(getPostApiAuthLogoutMutationOptions(options), queryClient);
+};
+export const getPostApiAuthCambiarPasswordUrl = () => {
+  return `/api/auth/cambiar-password`;
+};
+
+/**
+ * @summary CU-58: cambia la propia contraseña. Corta las demás sesiones (RN-120) y devuelve tokens nuevos para seguir en
+esta. La actual incorrecta o una nueva igual a la actual: 422 (no 401, para no disparar la renovación de sesión).
+ */
+export const postApiAuthCambiarPassword = async (
+  cambiarPasswordRequest: CambiarPasswordRequest,
+  options?: Parameters<typeof clienteHttp>[1],
+): Promise<AuthResponse> => {
+  return clienteHttp<AuthResponse>(getPostApiAuthCambiarPasswordUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(cambiarPasswordRequest),
+  });
+};
+
+export const getPostApiAuthCambiarPasswordMutationKey = () =>
+  ['postApiAuthCambiarPassword'] as const;
+
+export const getPostApiAuthCambiarPasswordMutationOptions = <
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postApiAuthCambiarPassword>>,
+    TError,
+    PostApiAuthCambiarPasswordMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof clienteHttp>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof postApiAuthCambiarPassword>>,
+  TError,
+  PostApiAuthCambiarPasswordMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPostApiAuthCambiarPasswordMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof postApiAuthCambiarPassword>>,
+    PostApiAuthCambiarPasswordMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return postApiAuthCambiarPassword(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PostApiAuthCambiarPasswordMutationResult = NonNullable<
+  Awaited<ReturnType<typeof postApiAuthCambiarPassword>>
+>;
+export type PostApiAuthCambiarPasswordMutationBody = BodyType<CambiarPasswordRequest>;
+export type PostApiAuthCambiarPasswordMutationError = ErrorType<
+  ValidationProblemDetails | ProblemDetails
+>;
+export type PostApiAuthCambiarPasswordMutationVariables = {
+  data: BodyType<CambiarPasswordRequest>;
+};
+
+/**
+ * @summary CU-58: cambia la propia contraseña. Corta las demás sesiones (RN-120) y devuelve tokens nuevos para seguir en
+esta. La actual incorrecta o una nueva igual a la actual: 422 (no 401, para no disparar la renovación de sesión).
+ */
+export const usePostApiAuthCambiarPassword = <
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof postApiAuthCambiarPassword>>,
+      TError,
+      PostApiAuthCambiarPasswordMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof postApiAuthCambiarPassword>>,
+  TError,
+  PostApiAuthCambiarPasswordMutationVariables,
+  TContext
+> => {
+  return useMutation(getPostApiAuthCambiarPasswordMutationOptions(options), queryClient);
 };
 export const getGetApiAuthMeUrl = () => {
   return `/api/auth/me`;

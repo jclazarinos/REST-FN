@@ -21,10 +21,12 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ActualizarUsuarioRequest,
   AsignarLocalRequest,
   CrearUsuarioRequest,
   GetApiUsuariosParams,
   ProblemDetails,
+  RestablecerPasswordRequest,
   ResultadoPaginadoOfUsuarioDto,
   UsuarioDetalleDto,
   ValidationProblemDetails,
@@ -439,6 +441,198 @@ export function useObtenerUsuario<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getPutApiUsuariosIdUrl = (id: string) => {
+  return `/api/usuarios/${id}`;
+};
+
+/**
+ * @summary CU-57: corrige el nombre o activa y desactiva a la persona (el email no cambia). Desactivarla corta sus sesiones
+(RN-120). Fuera de tu local: 404 (RN-08); a ti mismo: 403 (RN-09).
+ */
+export const putApiUsuariosId = async (
+  id: string,
+  actualizarUsuarioRequest: ActualizarUsuarioRequest,
+  options?: Parameters<typeof clienteHttp>[1],
+): Promise<UsuarioDetalleDto> => {
+  return clienteHttp<UsuarioDetalleDto>(getPutApiUsuariosIdUrl(id), {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(actualizarUsuarioRequest),
+  });
+};
+
+export const getPutApiUsuariosIdMutationKey = () => ['putApiUsuariosId'] as const;
+
+export const getPutApiUsuariosIdMutationOptions = <
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof putApiUsuariosId>>,
+    TError,
+    PutApiUsuariosIdMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof clienteHttp>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof putApiUsuariosId>>,
+  TError,
+  PutApiUsuariosIdMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPutApiUsuariosIdMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof putApiUsuariosId>>,
+    PutApiUsuariosIdMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return putApiUsuariosId(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PutApiUsuariosIdMutationResult = NonNullable<
+  Awaited<ReturnType<typeof putApiUsuariosId>>
+>;
+export type PutApiUsuariosIdMutationBody = BodyType<ActualizarUsuarioRequest>;
+export type PutApiUsuariosIdMutationError = ErrorType<ValidationProblemDetails | ProblemDetails>;
+export type PutApiUsuariosIdMutationVariables = {
+  id: string;
+  data: BodyType<ActualizarUsuarioRequest>;
+};
+
+/**
+ * @summary CU-57: corrige el nombre o activa y desactiva a la persona (el email no cambia). Desactivarla corta sus sesiones
+(RN-120). Fuera de tu local: 404 (RN-08); a ti mismo: 403 (RN-09).
+ */
+export const usePutApiUsuariosId = <
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof putApiUsuariosId>>,
+      TError,
+      PutApiUsuariosIdMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof putApiUsuariosId>>,
+  TError,
+  PutApiUsuariosIdMutationVariables,
+  TContext
+> => {
+  return useMutation(getPutApiUsuariosIdMutationOptions(options), queryClient);
+};
+export const getPostApiUsuariosIdPasswordUrl = (id: string) => {
+  return `/api/usuarios/${id}/password`;
+};
+
+/**
+ * @summary CU-59: contraseña temporal para quien olvidó la suya; corta sus sesiones (RN-120). Fuera de tu local: 404 (RN-08);
+la propia: 403 (se cambia con POST /api/auth/cambiar-password).
+ */
+export const postApiUsuariosIdPassword = async (
+  id: string,
+  restablecerPasswordRequest: RestablecerPasswordRequest,
+  options?: Parameters<typeof clienteHttp>[1],
+): Promise<unknown> => {
+  return clienteHttp<unknown>(getPostApiUsuariosIdPasswordUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(restablecerPasswordRequest),
+  });
+};
+
+export const getPostApiUsuariosIdPasswordMutationKey = () => ['postApiUsuariosIdPassword'] as const;
+
+export const getPostApiUsuariosIdPasswordMutationOptions = <
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postApiUsuariosIdPassword>>,
+    TError,
+    PostApiUsuariosIdPasswordMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof clienteHttp>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof postApiUsuariosIdPassword>>,
+  TError,
+  PostApiUsuariosIdPasswordMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPostApiUsuariosIdPasswordMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof postApiUsuariosIdPassword>>,
+    PostApiUsuariosIdPasswordMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return postApiUsuariosIdPassword(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PostApiUsuariosIdPasswordMutationResult = NonNullable<
+  Awaited<ReturnType<typeof postApiUsuariosIdPassword>>
+>;
+export type PostApiUsuariosIdPasswordMutationBody = BodyType<RestablecerPasswordRequest>;
+export type PostApiUsuariosIdPasswordMutationError = ErrorType<
+  ValidationProblemDetails | ProblemDetails
+>;
+export type PostApiUsuariosIdPasswordMutationVariables = {
+  id: string;
+  data: BodyType<RestablecerPasswordRequest>;
+};
+
+/**
+ * @summary CU-59: contraseña temporal para quien olvidó la suya; corta sus sesiones (RN-120). Fuera de tu local: 404 (RN-08);
+la propia: 403 (se cambia con POST /api/auth/cambiar-password).
+ */
+export const usePostApiUsuariosIdPassword = <
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof postApiUsuariosIdPassword>>,
+      TError,
+      PostApiUsuariosIdPasswordMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof postApiUsuariosIdPassword>>,
+  TError,
+  PostApiUsuariosIdPasswordMutationVariables,
+  TContext
+> => {
+  return useMutation(getPostApiUsuariosIdPasswordMutationOptions(options), queryClient);
+};
 export const getPutApiUsuariosIdLocalesLocalIdUrl = (id: string, localId: string) => {
   return `/api/usuarios/${id}/locales/${localId}`;
 };

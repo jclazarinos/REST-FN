@@ -44,16 +44,46 @@ export const GetApiPedidosPedidoIdCuentasResponse = zod
             }),
           ),
           pagos: zod.array(
-            zod.object({
-              id: zod.uuid(),
-              metodo: zod
-                .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
-                .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
-              monto: zod.number(),
-              referencia: zod.string().nullable(),
-              turnoCajaId: zod.uuid(),
-              creadoEn: zod.iso.datetime({ offset: true }),
-            }),
+            zod
+              .object({
+                id: zod.uuid(),
+                metodo: zod
+                  .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                  .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                monto: zod.number(),
+                referencia: zod.string().nullable(),
+                turnoCajaId: zod.uuid(),
+                turnoAbierto: zod.boolean(),
+                creadoEn: zod.iso.datetime({ offset: true }),
+                anuladoEn: zod.iso.datetime({ offset: true }).nullable(),
+                motivoAnulacion: zod.string().nullable(),
+                ajuste: zod.union([
+                  zod.null(),
+                  zod
+                    .object({
+                      id: zod.uuid(),
+                      pagoId: zod.uuid(),
+                      turnoCajaId: zod.uuid(),
+                      metodoOrigen: zod
+                        .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                        .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                      metodoDestino: zod
+                        .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                        .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                      monto: zod.number(),
+                      motivo: zod.string(),
+                      registradoPorId: zod.uuid(),
+                      registradoPor: zod.string(),
+                      creadoEn: zod.iso.datetime({ offset: true }),
+                    })
+                    .describe(
+                      'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
+                    ),
+                ]),
+              })
+              .describe(
+                'Un pago de la cuenta. Anulado (CU-62): sigue en la lista con cuándo y por qué, pero no suma (RN-125).\nAjustado (CU-64): lleva su ajuste de método; lo cobrado no cambia (RN-131).\nTurnoAbierto (RN-133): el turno donde se registró sigue abierto. Le dice al cliente si ofrecer anular (RN-124) o\najustar (RN-129) sin pedir caja.ver_cierres; es informativo: quien decide sigue siendo el backend (422).',
+              ),
           ),
           comprobantes: zod.array(
             zod
@@ -190,16 +220,46 @@ export const PutApiPedidosPedidoIdDivisionResponse = zod
             }),
           ),
           pagos: zod.array(
-            zod.object({
-              id: zod.uuid(),
-              metodo: zod
-                .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
-                .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
-              monto: zod.number(),
-              referencia: zod.string().nullable(),
-              turnoCajaId: zod.uuid(),
-              creadoEn: zod.iso.datetime({ offset: true }),
-            }),
+            zod
+              .object({
+                id: zod.uuid(),
+                metodo: zod
+                  .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                  .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                monto: zod.number(),
+                referencia: zod.string().nullable(),
+                turnoCajaId: zod.uuid(),
+                turnoAbierto: zod.boolean(),
+                creadoEn: zod.iso.datetime({ offset: true }),
+                anuladoEn: zod.iso.datetime({ offset: true }).nullable(),
+                motivoAnulacion: zod.string().nullable(),
+                ajuste: zod.union([
+                  zod.null(),
+                  zod
+                    .object({
+                      id: zod.uuid(),
+                      pagoId: zod.uuid(),
+                      turnoCajaId: zod.uuid(),
+                      metodoOrigen: zod
+                        .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                        .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                      metodoDestino: zod
+                        .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                        .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                      monto: zod.number(),
+                      motivo: zod.string(),
+                      registradoPorId: zod.uuid(),
+                      registradoPor: zod.string(),
+                      creadoEn: zod.iso.datetime({ offset: true }),
+                    })
+                    .describe(
+                      'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
+                    ),
+                ]),
+              })
+              .describe(
+                'Un pago de la cuenta. Anulado (CU-62): sigue en la lista con cuándo y por qué, pero no suma (RN-125).\nAjustado (CU-64): lleva su ajuste de método; lo cobrado no cambia (RN-131).\nTurnoAbierto (RN-133): el turno donde se registró sigue abierto. Le dice al cliente si ofrecer anular (RN-124) o\najustar (RN-129) sin pedir caja.ver_cierres; es informativo: quien decide sigue siendo el backend (422).',
+              ),
           ),
           comprobantes: zod.array(
             zod
@@ -268,16 +328,46 @@ export const DeleteApiPedidosPedidoIdDivisionResponse = zod
             }),
           ),
           pagos: zod.array(
-            zod.object({
-              id: zod.uuid(),
-              metodo: zod
-                .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
-                .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
-              monto: zod.number(),
-              referencia: zod.string().nullable(),
-              turnoCajaId: zod.uuid(),
-              creadoEn: zod.iso.datetime({ offset: true }),
-            }),
+            zod
+              .object({
+                id: zod.uuid(),
+                metodo: zod
+                  .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                  .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                monto: zod.number(),
+                referencia: zod.string().nullable(),
+                turnoCajaId: zod.uuid(),
+                turnoAbierto: zod.boolean(),
+                creadoEn: zod.iso.datetime({ offset: true }),
+                anuladoEn: zod.iso.datetime({ offset: true }).nullable(),
+                motivoAnulacion: zod.string().nullable(),
+                ajuste: zod.union([
+                  zod.null(),
+                  zod
+                    .object({
+                      id: zod.uuid(),
+                      pagoId: zod.uuid(),
+                      turnoCajaId: zod.uuid(),
+                      metodoOrigen: zod
+                        .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                        .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                      metodoDestino: zod
+                        .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                        .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                      monto: zod.number(),
+                      motivo: zod.string(),
+                      registradoPorId: zod.uuid(),
+                      registradoPor: zod.string(),
+                      creadoEn: zod.iso.datetime({ offset: true }),
+                    })
+                    .describe(
+                      'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
+                    ),
+                ]),
+              })
+              .describe(
+                'Un pago de la cuenta. Anulado (CU-62): sigue en la lista con cuándo y por qué, pero no suma (RN-125).\nAjustado (CU-64): lleva su ajuste de método; lo cobrado no cambia (RN-131).\nTurnoAbierto (RN-133): el turno donde se registró sigue abierto. Le dice al cliente si ofrecer anular (RN-124) o\najustar (RN-129) sin pedir caja.ver_cierres; es informativo: quien decide sigue siendo el backend (422).',
+              ),
           ),
           comprobantes: zod.array(
             zod
@@ -385,16 +475,313 @@ export const PostApiPedidosPedidoIdPagosResponse = zod
             }),
           ),
           pagos: zod.array(
+            zod
+              .object({
+                id: zod.uuid(),
+                metodo: zod
+                  .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                  .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                monto: zod.number(),
+                referencia: zod.string().nullable(),
+                turnoCajaId: zod.uuid(),
+                turnoAbierto: zod.boolean(),
+                creadoEn: zod.iso.datetime({ offset: true }),
+                anuladoEn: zod.iso.datetime({ offset: true }).nullable(),
+                motivoAnulacion: zod.string().nullable(),
+                ajuste: zod.union([
+                  zod.null(),
+                  zod
+                    .object({
+                      id: zod.uuid(),
+                      pagoId: zod.uuid(),
+                      turnoCajaId: zod.uuid(),
+                      metodoOrigen: zod
+                        .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                        .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                      metodoDestino: zod
+                        .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                        .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                      monto: zod.number(),
+                      motivo: zod.string(),
+                      registradoPorId: zod.uuid(),
+                      registradoPor: zod.string(),
+                      creadoEn: zod.iso.datetime({ offset: true }),
+                    })
+                    .describe(
+                      'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
+                    ),
+                ]),
+              })
+              .describe(
+                'Un pago de la cuenta. Anulado (CU-62): sigue en la lista con cuándo y por qué, pero no suma (RN-125).\nAjustado (CU-64): lleva su ajuste de método; lo cobrado no cambia (RN-131).\nTurnoAbierto (RN-133): el turno donde se registró sigue abierto. Le dice al cliente si ofrecer anular (RN-124) o\najustar (RN-129) sin pedir caja.ver_cierres; es informativo: quien decide sigue siendo el backend (422).',
+              ),
+          ),
+          comprobantes: zod.array(
+            zod
+              .object({
+                id: zod.uuid(),
+                tipo: zod
+                  .enum(['NotaVenta', 'Boleta', 'Factura'])
+                  .describe(
+                    'NotaVenta es interna (no va a SUNAT, RN-49); Boleta y Factura son electrónicas.',
+                  ),
+                numero: zod.string(),
+                estadoSunat: zod.union([
+                  zod.null(),
+                  zod.enum(['Pendiente', 'Aceptado', 'Rechazado']),
+                ]),
+              })
+              .describe(
+                'CU-47: un comprobante VIGENTE (Emitido) de la cuenta, para reimprimirlo y no emitir otro igual (RN-45).',
+              ),
+          ),
+        })
+        .describe(
+          'Comprobantes: los vigentes de la cuenta (un anulado no aparece), del primero al último. Con una boleta o factura entre\nellos ya no se emite otra (RN-45: 409); una nota de venta no lo impide.',
+        ),
+    ),
+  })
+  .describe(
+    'CU-47: cómo va el cobro de un pedido. Sin dividir no hay cuentas y Saldo = Total. Total sigue RN-31;\ncon cuentas, sus montos suman exactamente el total (RN-40).',
+  );
+
+/**
+ * @summary CU-62: anula un pago mal registrado (no se borra: queda con quién, cuándo y por qué, y deja de contar). Solo con el
+turno del pago abierto, sin comprobante vigente en su cuenta y si no se anuló antes: si no, 422. Si el pedido estaba
+Pagado vuelve a PorCobrar; si su mesa ya tiene otro pedido activo: 409. Sin motivo: 400. Pedido o pago ajeno: 404.
+ */
+export const PostApiPedidosPedidoIdPagosPagoIdAnularParams = zod.object({
+  pedidoId: zod.uuid(),
+  pagoId: zod.uuid(),
+});
+
+export const postApiPedidosPedidoIdPagosPagoIdAnularBodyMotivoMin = 0;
+export const postApiPedidosPedidoIdPagosPagoIdAnularBodyMotivoMax = 200;
+
+export const PostApiPedidosPedidoIdPagosPagoIdAnularBody = zod
+  .object({
+    motivo: zod
+      .string()
+      .min(postApiPedidosPedidoIdPagosPagoIdAnularBodyMotivoMin)
+      .max(postApiPedidosPedidoIdPagosPagoIdAnularBodyMotivoMax),
+  })
+  .describe('CU-62: el motivo es obligatorio (RN-125: queda en el rastro del pago).');
+
+export const PostApiPedidosPedidoIdPagosPagoIdAnularResponse = zod
+  .object({
+    pedidoId: zod.uuid(),
+    estado: zod
+      .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
+      .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
+    modo: zod
+      .enum(['Unica', 'PorItems', 'PartesIguales', 'Montos'])
+      .describe('Cómo se repartirá la cuenta al cobrar (lo usa Caja).'),
+    total: zod.number(),
+    pagado: zod.number(),
+    saldo: zod.number(),
+    cuentas: zod.array(
+      zod
+        .object({
+          numero: zod.int(),
+          etiqueta: zod.string().nullable(),
+          monto: zod.number(),
+          pagado: zod.number(),
+          saldo: zod.number(),
+          estado: zod
+            .enum(['Pendiente', 'Pagada'])
+            .describe('RN-83: Pagada cuando sus pagos suman su monto.'),
+          items: zod.array(
             zod.object({
-              id: zod.uuid(),
-              metodo: zod
-                .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
-                .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
-              monto: zod.number(),
-              referencia: zod.string().nullable(),
-              turnoCajaId: zod.uuid(),
-              creadoEn: zod.iso.datetime({ offset: true }),
+              detalleId: zod.uuid(),
+              producto: zod.string(),
+              cantidad: zod.int(),
             }),
+          ),
+          pagos: zod.array(
+            zod
+              .object({
+                id: zod.uuid(),
+                metodo: zod
+                  .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                  .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                monto: zod.number(),
+                referencia: zod.string().nullable(),
+                turnoCajaId: zod.uuid(),
+                turnoAbierto: zod.boolean(),
+                creadoEn: zod.iso.datetime({ offset: true }),
+                anuladoEn: zod.iso.datetime({ offset: true }).nullable(),
+                motivoAnulacion: zod.string().nullable(),
+                ajuste: zod.union([
+                  zod.null(),
+                  zod
+                    .object({
+                      id: zod.uuid(),
+                      pagoId: zod.uuid(),
+                      turnoCajaId: zod.uuid(),
+                      metodoOrigen: zod
+                        .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                        .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                      metodoDestino: zod
+                        .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                        .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                      monto: zod.number(),
+                      motivo: zod.string(),
+                      registradoPorId: zod.uuid(),
+                      registradoPor: zod.string(),
+                      creadoEn: zod.iso.datetime({ offset: true }),
+                    })
+                    .describe(
+                      'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
+                    ),
+                ]),
+              })
+              .describe(
+                'Un pago de la cuenta. Anulado (CU-62): sigue en la lista con cuándo y por qué, pero no suma (RN-125).\nAjustado (CU-64): lleva su ajuste de método; lo cobrado no cambia (RN-131).\nTurnoAbierto (RN-133): el turno donde se registró sigue abierto. Le dice al cliente si ofrecer anular (RN-124) o\najustar (RN-129) sin pedir caja.ver_cierres; es informativo: quien decide sigue siendo el backend (422).',
+              ),
+          ),
+          comprobantes: zod.array(
+            zod
+              .object({
+                id: zod.uuid(),
+                tipo: zod
+                  .enum(['NotaVenta', 'Boleta', 'Factura'])
+                  .describe(
+                    'NotaVenta es interna (no va a SUNAT, RN-49); Boleta y Factura son electrónicas.',
+                  ),
+                numero: zod.string(),
+                estadoSunat: zod.union([
+                  zod.null(),
+                  zod.enum(['Pendiente', 'Aceptado', 'Rechazado']),
+                ]),
+              })
+              .describe(
+                'CU-47: un comprobante VIGENTE (Emitido) de la cuenta, para reimprimirlo y no emitir otro igual (RN-45).',
+              ),
+          ),
+        })
+        .describe(
+          'Comprobantes: los vigentes de la cuenta (un anulado no aparece), del primero al último. Con una boleta o factura entre\nellos ya no se emite otra (RN-45: 409); una nota de venta no lo impide.',
+        ),
+    ),
+  })
+  .describe(
+    'CU-47: cómo va el cobro de un pedido. Sin dividir no hay cuentas y Saldo = Total. Total sigue RN-31;\ncon cuentas, sus montos suman exactamente el total (RN-40).',
+  );
+
+/**
+ * @summary CU-64: corrige el método de un pago de un turno YA CERRADO (ese cierre no se toca). Se anota en un turno abierto
+del local (el propio si no se indica turnoCajaId) y mueve el monto (todo o parte) a otro método en los reportes;
+lo cobrado y el esperado del turno abierto no cambian. Turno del pago abierto (usa anular), pago anulado, mismo
+método, monto fuera de rango o sin turno donde anotarlo: 422. Ya ajustado: 409. Sin motivo: 400. Ajeno: 404.
+ */
+export const PostApiPedidosPedidoIdPagosPagoIdAjusteParams = zod.object({
+  pedidoId: zod.uuid(),
+  pagoId: zod.uuid(),
+});
+
+export const postApiPedidosPedidoIdPagosPagoIdAjusteBodyMontoMin = 0.01;
+export const postApiPedidosPedidoIdPagosPagoIdAjusteBodyMontoMax = 99999999.99;
+
+export const postApiPedidosPedidoIdPagosPagoIdAjusteBodyMotivoMin = 0;
+export const postApiPedidosPedidoIdPagosPagoIdAjusteBodyMotivoMax = 200;
+
+export const PostApiPedidosPedidoIdPagosPagoIdAjusteBody = zod
+  .object({
+    turnoCajaId: zod
+      .uuid()
+      .nullish()
+      .describe('Turno abierto del local donde se anota; si no se indica, el propio.'),
+    metodo: zod.union([
+      zod.null(),
+      zod
+        .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+        .describe('El método correcto (destino).'),
+    ]),
+    monto: zod
+      .number()
+      .min(postApiPedidosPedidoIdPagosPagoIdAjusteBodyMontoMin)
+      .max(postApiPedidosPedidoIdPagosPagoIdAjusteBodyMontoMax)
+      .nullable(),
+    motivo: zod
+      .string()
+      .min(postApiPedidosPedidoIdPagosPagoIdAjusteBodyMotivoMin)
+      .max(postApiPedidosPedidoIdPagosPagoIdAjusteBodyMotivoMax),
+  })
+  .describe(
+    'CU-64: pasa un monto del pago (todo o parte) a otro método. Sin turno: el turno abierto de quien ajusta.',
+  );
+
+export const PostApiPedidosPedidoIdPagosPagoIdAjusteResponse = zod
+  .object({
+    pedidoId: zod.uuid(),
+    estado: zod
+      .enum(['Abierto', 'PorCobrar', 'Pagado', 'Cancelado'])
+      .describe('Abierto → PorCobrar → Pagado · Cancelado. Pagado lo pone el módulo Caja.'),
+    modo: zod
+      .enum(['Unica', 'PorItems', 'PartesIguales', 'Montos'])
+      .describe('Cómo se repartirá la cuenta al cobrar (lo usa Caja).'),
+    total: zod.number(),
+    pagado: zod.number(),
+    saldo: zod.number(),
+    cuentas: zod.array(
+      zod
+        .object({
+          numero: zod.int(),
+          etiqueta: zod.string().nullable(),
+          monto: zod.number(),
+          pagado: zod.number(),
+          saldo: zod.number(),
+          estado: zod
+            .enum(['Pendiente', 'Pagada'])
+            .describe('RN-83: Pagada cuando sus pagos suman su monto.'),
+          items: zod.array(
+            zod.object({
+              detalleId: zod.uuid(),
+              producto: zod.string(),
+              cantidad: zod.int(),
+            }),
+          ),
+          pagos: zod.array(
+            zod
+              .object({
+                id: zod.uuid(),
+                metodo: zod
+                  .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                  .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                monto: zod.number(),
+                referencia: zod.string().nullable(),
+                turnoCajaId: zod.uuid(),
+                turnoAbierto: zod.boolean(),
+                creadoEn: zod.iso.datetime({ offset: true }),
+                anuladoEn: zod.iso.datetime({ offset: true }).nullable(),
+                motivoAnulacion: zod.string().nullable(),
+                ajuste: zod.union([
+                  zod.null(),
+                  zod
+                    .object({
+                      id: zod.uuid(),
+                      pagoId: zod.uuid(),
+                      turnoCajaId: zod.uuid(),
+                      metodoOrigen: zod
+                        .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                        .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                      metodoDestino: zod
+                        .enum(['Efectivo', 'Tarjeta', 'Yape', 'Plin', 'Transferencia'])
+                        .describe('Solo Efectivo entra al cuadre de la caja física (RN-44).'),
+                      monto: zod.number(),
+                      motivo: zod.string(),
+                      registradoPorId: zod.uuid(),
+                      registradoPor: zod.string(),
+                      creadoEn: zod.iso.datetime({ offset: true }),
+                    })
+                    .describe(
+                      'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
+                    ),
+                ]),
+              })
+              .describe(
+                'Un pago de la cuenta. Anulado (CU-62): sigue en la lista con cuándo y por qué, pero no suma (RN-125).\nAjustado (CU-64): lleva su ajuste de método; lo cobrado no cambia (RN-131).\nTurnoAbierto (RN-133): el turno donde se registró sigue abierto. Le dice al cliente si ofrecer anular (RN-124) o\najustar (RN-129) sin pedir caja.ver_cierres; es informativo: quien decide sigue siendo el backend (422).',
+              ),
           ),
           comprobantes: zod.array(
             zod

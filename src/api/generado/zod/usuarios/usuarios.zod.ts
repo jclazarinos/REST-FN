@@ -122,6 +122,73 @@ export const ObtenerUsuarioResponse = zod.object({
 });
 
 /**
+ * @summary CU-57: corrige el nombre o activa y desactiva a la persona (el email no cambia). Desactivarla corta sus sesiones
+(RN-120). Fuera de tu local: 404 (RN-08); a ti mismo: 403 (RN-09).
+ */
+export const PutApiUsuariosIdParams = zod.object({
+  id: zod.uuid(),
+});
+
+export const putApiUsuariosIdBodyNombreMin = 2;
+export const putApiUsuariosIdBodyNombreMax = 100;
+
+export const PutApiUsuariosIdBody = zod
+  .object({
+    nombre: zod.string().min(putApiUsuariosIdBodyNombreMin).max(putApiUsuariosIdBodyNombreMax),
+    activo: zod
+      .boolean()
+      .nullable()
+      .describe(
+        'bool? + [Required]: un cuerpo sin "activo" responde 400 en vez de desactivar a la persona sin querer.',
+      ),
+  })
+  .describe(
+    'CU-57: corrige el nombre o activa y desactiva a la persona. El email no cambia (es su usuario de acceso).',
+  );
+
+export const PutApiUsuariosIdResponse = zod.object({
+  id: zod.uuid(),
+  nombre: zod.string(),
+  email: zod.string(),
+  esSuperAdmin: zod.boolean(),
+  activo: zod.boolean(),
+  creadoEn: zod.iso.datetime({ offset: true }),
+  locales: zod.array(
+    zod
+      .object({
+        localId: zod.uuid(),
+        local: zod.string(),
+        rolId: zod.uuid(),
+        rol: zod.string(),
+        activo: zod.boolean(),
+      })
+      .describe('Un local donde trabaja el usuario y con qué rol.'),
+  ),
+});
+
+/**
+ * @summary CU-59: contraseña temporal para quien olvidó la suya; corta sus sesiones (RN-120). Fuera de tu local: 404 (RN-08);
+la propia: 403 (se cambia con POST /api/auth/cambiar-password).
+ */
+export const PostApiUsuariosIdPasswordParams = zod.object({
+  id: zod.uuid(),
+});
+
+export const postApiUsuariosIdPasswordBodyNuevaMin = 8;
+export const postApiUsuariosIdPasswordBodyNuevaMax = 100;
+
+export const PostApiUsuariosIdPasswordBody = zod
+  .object({
+    nueva: zod
+      .string()
+      .min(postApiUsuariosIdPasswordBodyNuevaMin)
+      .max(postApiUsuariosIdPasswordBodyNuevaMax),
+  })
+  .describe('CU-59: contraseña temporal que el administrador le comunica en persona.');
+
+export const PostApiUsuariosIdPasswordResponse = zod.void();
+
+/**
  * @summary Asigna (o cambia) el rol del usuario en un local. Idempotente.
  */
 export const PutApiUsuariosIdLocalesLocalIdParams = zod.object({

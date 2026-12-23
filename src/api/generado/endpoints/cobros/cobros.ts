@@ -21,6 +21,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AjustarPagoRequest,
+  AnularPagoRequest,
   CuentasDelPedidoDto,
   DividirCuentaRequest,
   ProblemDetails,
@@ -518,4 +520,222 @@ export const usePostApiPedidosPedidoIdPagos = <
   TContext
 > => {
   return useMutation(getPostApiPedidosPedidoIdPagosMutationOptions(options), queryClient);
+};
+export const getPostApiPedidosPedidoIdPagosPagoIdAnularUrl = (pedidoId: string, pagoId: string) => {
+  return `/api/pedidos/${pedidoId}/pagos/${pagoId}/anular`;
+};
+
+/**
+ * @summary CU-62: anula un pago mal registrado (no se borra: queda con quién, cuándo y por qué, y deja de contar). Solo con el
+turno del pago abierto, sin comprobante vigente en su cuenta y si no se anuló antes: si no, 422. Si el pedido estaba
+Pagado vuelve a PorCobrar; si su mesa ya tiene otro pedido activo: 409. Sin motivo: 400. Pedido o pago ajeno: 404.
+ */
+export const postApiPedidosPedidoIdPagosPagoIdAnular = async (
+  pedidoId: string,
+  pagoId: string,
+  anularPagoRequest: AnularPagoRequest,
+  options?: Parameters<typeof clienteHttp>[1],
+): Promise<CuentasDelPedidoDto> => {
+  return clienteHttp<CuentasDelPedidoDto>(
+    getPostApiPedidosPedidoIdPagosPagoIdAnularUrl(pedidoId, pagoId),
+    {
+      ...options,
+      method: 'POST',
+      headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+      body: JSON.stringify(anularPagoRequest),
+    },
+  );
+};
+
+export const getPostApiPedidosPedidoIdPagosPagoIdAnularMutationKey = () =>
+  ['postApiPedidosPedidoIdPagosPagoIdAnular'] as const;
+
+export const getPostApiPedidosPedidoIdPagosPagoIdAnularMutationOptions = <
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postApiPedidosPedidoIdPagosPagoIdAnular>>,
+    TError,
+    PostApiPedidosPedidoIdPagosPagoIdAnularMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof clienteHttp>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof postApiPedidosPedidoIdPagosPagoIdAnular>>,
+  TError,
+  PostApiPedidosPedidoIdPagosPagoIdAnularMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPostApiPedidosPedidoIdPagosPagoIdAnularMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof postApiPedidosPedidoIdPagosPagoIdAnular>>,
+    PostApiPedidosPedidoIdPagosPagoIdAnularMutationVariables
+  > = (props) => {
+    const { pedidoId, pagoId, data } = props ?? {};
+
+    return postApiPedidosPedidoIdPagosPagoIdAnular(pedidoId, pagoId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PostApiPedidosPedidoIdPagosPagoIdAnularMutationResult = NonNullable<
+  Awaited<ReturnType<typeof postApiPedidosPedidoIdPagosPagoIdAnular>>
+>;
+export type PostApiPedidosPedidoIdPagosPagoIdAnularMutationBody = BodyType<AnularPagoRequest>;
+export type PostApiPedidosPedidoIdPagosPagoIdAnularMutationError = ErrorType<
+  ValidationProblemDetails | ProblemDetails
+>;
+export type PostApiPedidosPedidoIdPagosPagoIdAnularMutationVariables = {
+  pedidoId: string;
+  pagoId: string;
+  data: BodyType<AnularPagoRequest>;
+};
+
+/**
+ * @summary CU-62: anula un pago mal registrado (no se borra: queda con quién, cuándo y por qué, y deja de contar). Solo con el
+turno del pago abierto, sin comprobante vigente en su cuenta y si no se anuló antes: si no, 422. Si el pedido estaba
+Pagado vuelve a PorCobrar; si su mesa ya tiene otro pedido activo: 409. Sin motivo: 400. Pedido o pago ajeno: 404.
+ */
+export const usePostApiPedidosPedidoIdPagosPagoIdAnular = <
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof postApiPedidosPedidoIdPagosPagoIdAnular>>,
+      TError,
+      PostApiPedidosPedidoIdPagosPagoIdAnularMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof postApiPedidosPedidoIdPagosPagoIdAnular>>,
+  TError,
+  PostApiPedidosPedidoIdPagosPagoIdAnularMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getPostApiPedidosPedidoIdPagosPagoIdAnularMutationOptions(options),
+    queryClient,
+  );
+};
+export const getPostApiPedidosPedidoIdPagosPagoIdAjusteUrl = (pedidoId: string, pagoId: string) => {
+  return `/api/pedidos/${pedidoId}/pagos/${pagoId}/ajuste`;
+};
+
+/**
+ * @summary CU-64: corrige el método de un pago de un turno YA CERRADO (ese cierre no se toca). Se anota en un turno abierto
+del local (el propio si no se indica turnoCajaId) y mueve el monto (todo o parte) a otro método en los reportes;
+lo cobrado y el esperado del turno abierto no cambian. Turno del pago abierto (usa anular), pago anulado, mismo
+método, monto fuera de rango o sin turno donde anotarlo: 422. Ya ajustado: 409. Sin motivo: 400. Ajeno: 404.
+ */
+export const postApiPedidosPedidoIdPagosPagoIdAjuste = async (
+  pedidoId: string,
+  pagoId: string,
+  ajustarPagoRequest: AjustarPagoRequest,
+  options?: Parameters<typeof clienteHttp>[1],
+): Promise<CuentasDelPedidoDto> => {
+  return clienteHttp<CuentasDelPedidoDto>(
+    getPostApiPedidosPedidoIdPagosPagoIdAjusteUrl(pedidoId, pagoId),
+    {
+      ...options,
+      method: 'POST',
+      headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+      body: JSON.stringify(ajustarPagoRequest),
+    },
+  );
+};
+
+export const getPostApiPedidosPedidoIdPagosPagoIdAjusteMutationKey = () =>
+  ['postApiPedidosPedidoIdPagosPagoIdAjuste'] as const;
+
+export const getPostApiPedidosPedidoIdPagosPagoIdAjusteMutationOptions = <
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postApiPedidosPedidoIdPagosPagoIdAjuste>>,
+    TError,
+    PostApiPedidosPedidoIdPagosPagoIdAjusteMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof clienteHttp>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof postApiPedidosPedidoIdPagosPagoIdAjuste>>,
+  TError,
+  PostApiPedidosPedidoIdPagosPagoIdAjusteMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPostApiPedidosPedidoIdPagosPagoIdAjusteMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof postApiPedidosPedidoIdPagosPagoIdAjuste>>,
+    PostApiPedidosPedidoIdPagosPagoIdAjusteMutationVariables
+  > = (props) => {
+    const { pedidoId, pagoId, data } = props ?? {};
+
+    return postApiPedidosPedidoIdPagosPagoIdAjuste(pedidoId, pagoId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PostApiPedidosPedidoIdPagosPagoIdAjusteMutationResult = NonNullable<
+  Awaited<ReturnType<typeof postApiPedidosPedidoIdPagosPagoIdAjuste>>
+>;
+export type PostApiPedidosPedidoIdPagosPagoIdAjusteMutationBody = BodyType<AjustarPagoRequest>;
+export type PostApiPedidosPedidoIdPagosPagoIdAjusteMutationError = ErrorType<
+  ValidationProblemDetails | ProblemDetails
+>;
+export type PostApiPedidosPedidoIdPagosPagoIdAjusteMutationVariables = {
+  pedidoId: string;
+  pagoId: string;
+  data: BodyType<AjustarPagoRequest>;
+};
+
+/**
+ * @summary CU-64: corrige el método de un pago de un turno YA CERRADO (ese cierre no se toca). Se anota en un turno abierto
+del local (el propio si no se indica turnoCajaId) y mueve el monto (todo o parte) a otro método en los reportes;
+lo cobrado y el esperado del turno abierto no cambian. Turno del pago abierto (usa anular), pago anulado, mismo
+método, monto fuera de rango o sin turno donde anotarlo: 422. Ya ajustado: 409. Sin motivo: 400. Ajeno: 404.
+ */
+export const usePostApiPedidosPedidoIdPagosPagoIdAjuste = <
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof postApiPedidosPedidoIdPagosPagoIdAjuste>>,
+      TError,
+      PostApiPedidosPedidoIdPagosPagoIdAjusteMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof postApiPedidosPedidoIdPagosPagoIdAjuste>>,
+  TError,
+  PostApiPedidosPedidoIdPagosPagoIdAjusteMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getPostApiPedidosPedidoIdPagosPagoIdAjusteMutationOptions(options),
+    queryClient,
+  );
 };

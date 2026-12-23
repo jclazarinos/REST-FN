@@ -6,7 +6,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:5241/"
+      "url": "http://localhost:8080/"
     }
   ],
   "paths": {
@@ -15,7 +15,7 @@
         "tags": [
           "Auth"
         ],
-        "summary": "Inicia sesión y devuelve access token + refresh token.",
+        "summary": "Inicia sesión y devuelve access token + refresh token. Más de 10 intentos por minuto desde una IP: 429 (RN-122).",
         "requestBody": {
           "content": {
             "application/json": {
@@ -49,6 +49,16 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
             "content": {
               "application/json": {
                 "schema": {
@@ -201,6 +211,76 @@
             "description": "No Content",
             "content": {
               "application/json": {}
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/cambiar-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "CU-58: cambia la propia contraseña. Corta las demás sesiones (RN-120) y devuelve tokens nuevos para seguir en\nesta. La actual incorrecta o una nueva igual a la actual: 422 (no 401, para no disparar la renovación de sesión).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambiarPasswordRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambiarPasswordRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambiarPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
             }
           }
         }
@@ -1576,6 +1656,226 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/RegistrarPagoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CuentasDelPedidoDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pedidos/{pedidoId}/pagos/{pagoId}/anular": {
+      "post": {
+        "tags": [
+          "Cobros"
+        ],
+        "summary": "CU-62: anula un pago mal registrado (no se borra: queda con quién, cuándo y por qué, y deja de contar). Solo con el\nturno del pago abierto, sin comprobante vigente en su cuenta y si no se anuló antes: si no, 422. Si el pedido estaba\nPagado vuelve a PorCobrar; si su mesa ya tiene otro pedido activo: 409. Sin motivo: 400. Pedido o pago ajeno: 404.",
+        "parameters": [
+          {
+            "name": "pedidoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "pagoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnularPagoRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnularPagoRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnularPagoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CuentasDelPedidoDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pedidos/{pedidoId}/pagos/{pagoId}/ajuste": {
+      "post": {
+        "tags": [
+          "Cobros"
+        ],
+        "summary": "CU-64: corrige el método de un pago de un turno YA CERRADO (ese cierre no se toca). Se anota en un turno abierto\ndel local (el propio si no se indica turnoCajaId) y mueve el monto (todo o parte) a otro método en los reportes;\nlo cobrado y el esperado del turno abierto no cambian. Turno del pago abierto (usa anular), pago anulado, mismo\nmétodo, monto fuera de rango o sin turno donde anotarlo: 422. Ya ajustado: 409. Sin motivo: 400. Ajeno: 404.",
+        "parameters": [
+          {
+            "name": "pedidoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "pagoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AjustarPagoRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AjustarPagoRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AjustarPagoRequest"
               }
             }
           },
@@ -4216,6 +4516,178 @@
         }
       }
     },
+    "/api/pedidos/{id}/reabrir": {
+      "post": {
+        "tags": [
+          "Pedidos"
+        ],
+        "summary": "CU-60: PorCobrar → Abierto (pidieron la cuenta y luego otro plato); vuelve a admitir platos. Dividido o con pagos\n(RN-123), o si no está PorCobrar: 422.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pedidos/{id}/mesa": {
+      "put": {
+        "tags": [
+          "Pedidos"
+        ],
+        "summary": "CU-61: lleva el pedido de Salón (Abierto o PorCobrar) a otra mesa; la anterior queda libre. Para llevar, delivery o\ncerrado: 422. Mesa de otro local: 404; inactiva: 422 (RN-65); ocupada: 409 (RN-64). La misma mesa: 200 sin cambios.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambiarMesaRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambiarMesaRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambiarMesaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/pedidos/{id}/cancelar": {
       "post": {
         "tags": [
@@ -6804,6 +7276,162 @@
             }
           }
         }
+      },
+      "put": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "CU-57: corrige el nombre o activa y desactiva a la persona (el email no cambia). Desactivarla corta sus sesiones\n(RN-120). Fuera de tu local: 404 (RN-08); a ti mismo: 403 (RN-09).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActualizarUsuarioRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActualizarUsuarioRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActualizarUsuarioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsuarioDetalleDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios/{id}/password": {
+      "post": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "CU-59: contraseña temporal para quien olvidó la suya; corta sus sesiones (RN-120). Fuera de tu local: 404 (RN-08);\nla propia: 403 (se cambia con POST /api/auth/cambiar-password).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestablecerPasswordRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestablecerPasswordRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestablecerPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/usuarios/{id}/locales/{localId}": {
@@ -7001,6 +7629,28 @@
           }
         }
       },
+      "ActualizarUsuarioRequest": {
+        "required": [
+          "nombre",
+          "activo"
+        ],
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "maxLength": 100,
+            "minLength": 2,
+            "type": "string"
+          },
+          "activo": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "bool? + [Required]: un cuerpo sin \"activo\" responde 400 en vez de desactivar a la persona sin querer."
+          }
+        },
+        "description": "CU-57: corrige el nombre o activa y desactiva a la persona. El email no cambia (es su usuario de acceso)."
+      },
       "AgregarDetallesRequest": {
         "required": [
           "detalles"
@@ -7018,6 +7668,104 @@
         },
         "description": "CU-18. Al menos un plato: agregar \"nada\" es un error del cliente."
       },
+      "AjustarPagoRequest": {
+        "required": [
+          "metodo",
+          "monto",
+          "motivo"
+        ],
+        "type": "object",
+        "properties": {
+          "turnoCajaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Turno abierto del local donde se anota; si no se indica, el propio.",
+            "format": "uuid"
+          },
+          "metodo": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "El método correcto (destino).",
+                "$ref": "#/components/schemas/MetodoPago"
+              }
+            ]
+          },
+          "monto": {
+            "maximum": 99999999.99,
+            "minimum": 0.01,
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "motivo": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "description": "CU-64: pasa un monto del pago (todo o parte) a otro método. Sin turno: el turno abierto de quien ajusta."
+      },
+      "AjusteDto": {
+        "required": [
+          "id",
+          "pagoId",
+          "turnoCajaId",
+          "metodoOrigen",
+          "metodoDestino",
+          "monto",
+          "motivo",
+          "registradoPorId",
+          "registradoPor",
+          "creadoEn"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "pagoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "turnoCajaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "metodoOrigen": {
+            "$ref": "#/components/schemas/MetodoPago"
+          },
+          "metodoDestino": {
+            "$ref": "#/components/schemas/MetodoPago"
+          },
+          "monto": {
+            "type": "number",
+            "format": "double"
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "registradoPorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "registradoPor": {
+            "type": "string"
+          },
+          "creadoEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia)."
+      },
       "AnularComprobanteRequest": {
         "required": [
           "motivo"
@@ -7031,6 +7779,20 @@
           }
         },
         "description": "CU-34: motivo obligatorio (400 si falta o está en blanco; la BD lo exige además con un CHECK)."
+      },
+      "AnularPagoRequest": {
+        "required": [
+          "motivo"
+        ],
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "description": "CU-62: el motivo es obligatorio (RN-125: queda en el rastro del pago)."
       },
       "AplicarDescuentoRequest": {
         "required": [
@@ -7230,6 +7992,40 @@
             "format": "uuid"
           }
         }
+      },
+      "CambiarMesaRequest": {
+        "required": [
+          "mesaId"
+        ],
+        "type": "object",
+        "properties": {
+          "mesaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        },
+        "description": "CU-61: la mesa nueva del pedido de Salón (del local, activa y libre)."
+      },
+      "CambiarPasswordRequest": {
+        "required": [
+          "actual",
+          "nueva"
+        ],
+        "type": "object",
+        "properties": {
+          "actual": {
+            "type": "string"
+          },
+          "nueva": {
+            "maxLength": 100,
+            "minLength": 8,
+            "type": "string"
+          }
+        },
+        "description": "CU-58: la propia contraseña. La actual se pide siempre, aunque haya sesión (un equipo compartido)."
       },
       "CancelarDetalleRequest": {
         "type": "object",
@@ -9423,7 +10219,11 @@
           "monto",
           "referencia",
           "turnoCajaId",
-          "creadoEn"
+          "turnoAbierto",
+          "creadoEn",
+          "anuladoEn",
+          "motivoAnulacion",
+          "ajuste"
         ],
         "type": "object",
         "properties": {
@@ -9448,11 +10248,38 @@
             "type": "string",
             "format": "uuid"
           },
+          "turnoAbierto": {
+            "type": "boolean"
+          },
           "creadoEn": {
             "type": "string",
             "format": "date-time"
+          },
+          "anuladoEn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "motivoAnulacion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ajuste": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AjusteDto"
+              }
+            ]
           }
-        }
+        },
+        "description": "Un pago de la cuenta. Anulado (CU-62): sigue en la lista con cuándo y por qué, pero no suma (RN-125).\nAjustado (CU-64): lleva su ajuste de método; lo cobrado no cambia (RN-131).\nTurnoAbierto (RN-133): el turno donde se registró sigue abierto. Le dice al cliente si ofrecer anular (RN-124) o\najustar (RN-129) sin pedir caja.ver_cierres; es informativo: quien decide sigue siendo el backend (422)."
       },
       "PedidoActivoMesaDto": {
         "required": [
@@ -10390,6 +11217,20 @@
         },
         "description": "Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida)."
       },
+      "RestablecerPasswordRequest": {
+        "required": [
+          "nueva"
+        ],
+        "type": "object",
+        "properties": {
+          "nueva": {
+            "maxLength": 100,
+            "minLength": 8,
+            "type": "string"
+          }
+        },
+        "description": "CU-59: contraseña temporal que el administrador le comunica en persona."
+      },
       "ResultadoPaginadoOfCategoriaDto": {
         "required": [
           "items",
@@ -10964,7 +11805,9 @@
           "montoDeclarado",
           "diferencia",
           "observaciones",
-          "totalesPorMetodo"
+          "totalesPorMetodo",
+          "ajustes",
+          "ajustesPosteriores"
         ],
         "type": "object",
         "properties": {
@@ -11029,6 +11872,18 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TotalPorMetodoDto"
+            }
+          },
+          "ajustes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AjusteDto"
+            }
+          },
+          "ajustesPosteriores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AjusteDto"
             }
           }
         },

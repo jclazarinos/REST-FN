@@ -23,6 +23,7 @@ import type {
 import type {
   AgregarDetallesRequest,
   AplicarDescuentoRequest,
+  CambiarMesaRequest,
   CancelarDetalleRequest,
   CancelarPedidoRequest,
   CrearPedidoRequest,
@@ -654,6 +655,187 @@ export const usePostApiPedidosIdPedirCuenta = <
   TContext
 > => {
   return useMutation(getPostApiPedidosIdPedirCuentaMutationOptions(options), queryClient);
+};
+export const getPostApiPedidosIdReabrirUrl = (id: string) => {
+  return `/api/pedidos/${id}/reabrir`;
+};
+
+/**
+ * @summary CU-60: PorCobrar → Abierto (pidieron la cuenta y luego otro plato); vuelve a admitir platos. Dividido o con pagos
+(RN-123), o si no está PorCobrar: 422.
+ */
+export const postApiPedidosIdReabrir = async (
+  id: string,
+  options?: Parameters<typeof clienteHttp>[1],
+): Promise<PedidoDto> => {
+  return clienteHttp<PedidoDto>(getPostApiPedidosIdReabrirUrl(id), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getPostApiPedidosIdReabrirMutationKey = () => ['postApiPedidosIdReabrir'] as const;
+
+export const getPostApiPedidosIdReabrirMutationOptions = <
+  TError = ErrorType<ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postApiPedidosIdReabrir>>,
+    TError,
+    PostApiPedidosIdReabrirMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof clienteHttp>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof postApiPedidosIdReabrir>>,
+  TError,
+  PostApiPedidosIdReabrirMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPostApiPedidosIdReabrirMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof postApiPedidosIdReabrir>>,
+    PostApiPedidosIdReabrirMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return postApiPedidosIdReabrir(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PostApiPedidosIdReabrirMutationResult = NonNullable<
+  Awaited<ReturnType<typeof postApiPedidosIdReabrir>>
+>;
+
+export type PostApiPedidosIdReabrirMutationError = ErrorType<ProblemDetails>;
+export type PostApiPedidosIdReabrirMutationVariables = { id: string };
+
+/**
+ * @summary CU-60: PorCobrar → Abierto (pidieron la cuenta y luego otro plato); vuelve a admitir platos. Dividido o con pagos
+(RN-123), o si no está PorCobrar: 422.
+ */
+export const usePostApiPedidosIdReabrir = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof postApiPedidosIdReabrir>>,
+      TError,
+      PostApiPedidosIdReabrirMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof postApiPedidosIdReabrir>>,
+  TError,
+  PostApiPedidosIdReabrirMutationVariables,
+  TContext
+> => {
+  return useMutation(getPostApiPedidosIdReabrirMutationOptions(options), queryClient);
+};
+export const getPutApiPedidosIdMesaUrl = (id: string) => {
+  return `/api/pedidos/${id}/mesa`;
+};
+
+/**
+ * @summary CU-61: lleva el pedido de Salón (Abierto o PorCobrar) a otra mesa; la anterior queda libre. Para llevar, delivery o
+cerrado: 422. Mesa de otro local: 404; inactiva: 422 (RN-65); ocupada: 409 (RN-64). La misma mesa: 200 sin cambios.
+ */
+export const putApiPedidosIdMesa = async (
+  id: string,
+  cambiarMesaRequest: CambiarMesaRequest,
+  options?: Parameters<typeof clienteHttp>[1],
+): Promise<PedidoDto> => {
+  return clienteHttp<PedidoDto>(getPutApiPedidosIdMesaUrl(id), {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(cambiarMesaRequest),
+  });
+};
+
+export const getPutApiPedidosIdMesaMutationKey = () => ['putApiPedidosIdMesa'] as const;
+
+export const getPutApiPedidosIdMesaMutationOptions = <
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof putApiPedidosIdMesa>>,
+    TError,
+    PutApiPedidosIdMesaMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof clienteHttp>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof putApiPedidosIdMesa>>,
+  TError,
+  PutApiPedidosIdMesaMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPutApiPedidosIdMesaMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof putApiPedidosIdMesa>>,
+    PutApiPedidosIdMesaMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return putApiPedidosIdMesa(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PutApiPedidosIdMesaMutationResult = NonNullable<
+  Awaited<ReturnType<typeof putApiPedidosIdMesa>>
+>;
+export type PutApiPedidosIdMesaMutationBody = BodyType<CambiarMesaRequest>;
+export type PutApiPedidosIdMesaMutationError = ErrorType<ValidationProblemDetails | ProblemDetails>;
+export type PutApiPedidosIdMesaMutationVariables = {
+  id: string;
+  data: BodyType<CambiarMesaRequest>;
+};
+
+/**
+ * @summary CU-61: lleva el pedido de Salón (Abierto o PorCobrar) a otra mesa; la anterior queda libre. Para llevar, delivery o
+cerrado: 422. Mesa de otro local: 404; inactiva: 422 (RN-65); ocupada: 409 (RN-64). La misma mesa: 200 sin cambios.
+ */
+export const usePutApiPedidosIdMesa = <
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof putApiPedidosIdMesa>>,
+      TError,
+      PutApiPedidosIdMesaMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof putApiPedidosIdMesa>>,
+  TError,
+  PutApiPedidosIdMesaMutationVariables,
+  TContext
+> => {
+  return useMutation(getPutApiPedidosIdMesaMutationOptions(options), queryClient);
 };
 export const getPostApiPedidosIdCancelarUrl = (id: string) => {
   return `/api/pedidos/${id}/cancelar`;
