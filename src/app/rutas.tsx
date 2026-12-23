@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
 import { ElegirLocalPagina, LoginPagina, RutaProtegida } from '@/features/auth';
 import { CobrarPagina, MiTurnoPagina, PorCobrarPagina } from '@/features/caja';
+import { CocinaPagina } from '@/features/cocina';
 import { EmpresaPagina } from '@/features/empresas';
 import { Permisos, type Permiso } from '@/compartido/permisos';
 import { ComandaPagina, PedidosDeHoyPagina, PlanoSalonPagina } from '@/features/salon';
@@ -24,6 +25,7 @@ import { SECCIONES } from './secciones';
 /** Las secciones que ya tienen módulo: su página reemplaza a "próximamente". */
 const PAGINAS: Partial<Record<string, ReactNode>> = {
   '/salon': <PlanoSalonPagina />,
+  '/cocina': <CocinaPagina />,
   '/caja': <MiTurnoPagina />,
   '/administracion': <AdministracionPagina />,
 };

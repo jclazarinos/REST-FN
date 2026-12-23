@@ -1,4 +1,4 @@
-import type { EstadoCocina, EstadoPedido } from '@/api/generado/modelos';
+import type { EstadoPedido } from '@/api/generado/modelos';
 import type { badgeVariants } from '@/components/ui/badge';
 import type { VariantProps } from 'class-variance-authority';
 
@@ -12,12 +12,5 @@ export const ESTADO_PEDIDO: Record<EstadoPedido, { texto: string; variante: Vari
   Cancelado: { texto: 'Cancelado', variante: 'destructive' },
 };
 
-export const ESTADO_COCINA: Record<EstadoCocina, { texto: string; variante: VarianteEtiqueta }> = {
-  Pendiente: { texto: 'Pendiente', variante: 'outline' },
-  EnPreparacion: { texto: 'En preparación', variante: 'advertencia' },
-  Listo: { texto: 'Listo', variante: 'exito' },
-  Entregado: { texto: 'Entregado', variante: 'apagado' },
-  Cancelado: { texto: 'Cancelado', variante: 'destructive' },
-};
-
+export { ESTADO_COCINA } from '@/compartido/estado-cocina';
 export { describirTipo } from '@/compartido/pedido';
