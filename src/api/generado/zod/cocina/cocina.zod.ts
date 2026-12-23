@@ -21,6 +21,8 @@ export const GetApiCocinaPlatosResponseItem = zod
     pedidoNumero: zod.int(),
     tipo: zod.enum(['Salon', 'ParaLlevar', 'Delivery']),
     mesaNumero: zod.int().nullable(),
+    meseroId: zod.uuid(),
+    mesero: zod.string(),
     productoId: zod.uuid(),
     producto: zod.string(),
     cantidad: zod.int(),
@@ -33,7 +35,7 @@ export const GetApiCocinaPlatosResponseItem = zod
     listoEn: zod.iso.datetime({ offset: true }).nullable(),
   })
   .describe(
-    'Un plato visto desde la cocina o el pase: qué preparar (producto, cantidad, nota) y para quién\n(#pedido del día, mesa o "Para llevar"). Los tiempos sirven para ver cuánto lleva esperando.',
+    'Un plato visto desde la cocina o el pase: qué preparar (producto, cantidad, nota) y para quién\n(#pedido del día, mesa o "Para llevar"). Los tiempos sirven para ver cuánto lleva esperando.\nMeseroId y Mesero (RN-134): de quién es el pedido. El pase muestra todo el local, pero sin pedidos.ver_todos solo se\nentrega lo propio (RN-32); es informativo: quien decide sigue siendo el backend al entregar (CU-43, 404).',
   );
 export const GetApiCocinaPlatosResponse = zod.array(GetApiCocinaPlatosResponseItem);
 
@@ -65,6 +67,8 @@ export const PutApiCocinaPlatosDetalleIdEstadoResponse = zod
     pedidoNumero: zod.int(),
     tipo: zod.enum(['Salon', 'ParaLlevar', 'Delivery']),
     mesaNumero: zod.int().nullable(),
+    meseroId: zod.uuid(),
+    mesero: zod.string(),
     productoId: zod.uuid(),
     producto: zod.string(),
     cantidad: zod.int(),
@@ -77,5 +81,5 @@ export const PutApiCocinaPlatosDetalleIdEstadoResponse = zod
     listoEn: zod.iso.datetime({ offset: true }).nullable(),
   })
   .describe(
-    'Un plato visto desde la cocina o el pase: qué preparar (producto, cantidad, nota) y para quién\n(#pedido del día, mesa o "Para llevar"). Los tiempos sirven para ver cuánto lleva esperando.',
+    'Un plato visto desde la cocina o el pase: qué preparar (producto, cantidad, nota) y para quién\n(#pedido del día, mesa o "Para llevar"). Los tiempos sirven para ver cuánto lleva esperando.\nMeseroId y Mesero (RN-134): de quién es el pedido. El pase muestra todo el local, pero sin pedidos.ver_todos solo se\nentrega lo propio (RN-32); es informativo: quien decide sigue siendo el backend al entregar (CU-43, 404).',
   );

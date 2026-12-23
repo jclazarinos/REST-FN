@@ -10,6 +10,8 @@ import type { TipoPedido } from './tipoPedido';
 /**
  * Un plato visto desde la cocina o el pase: qué preparar (producto, cantidad, nota) y para quién
  * (#pedido del día, mesa o "Para llevar"). Los tiempos sirven para ver cuánto lleva esperando.
+ * MeseroId y Mesero (RN-134): de quién es el pedido. El pase muestra todo el local, pero sin pedidos.ver_todos solo se
+ * entrega lo propio (RN-32); es informativo: quien decide sigue siendo el backend al entregar (CU-43, 404).
  */
 export interface PlatoCocinaDto {
   id: string;
@@ -18,6 +20,8 @@ export interface PlatoCocinaDto {
   tipo: TipoPedido;
   /** @nullable */
   mesaNumero: number | null;
+  meseroId: string;
+  mesero: string;
   productoId: string;
   producto: string;
   cantidad: number;
