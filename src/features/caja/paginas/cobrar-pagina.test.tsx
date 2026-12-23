@@ -2,7 +2,12 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
-import type { CuentasDelPedidoDto, PedidoDto, TurnoDto } from '@/api/generado/modelos';
+import type {
+  CuentasDelPedidoDto,
+  PedidoDto,
+  TurnoDto,
+  TurnoResumenDto,
+} from '@/api/generado/modelos';
 import { config } from '@/compartido/config';
 import { Permisos } from '@/compartido/permisos';
 import { iniciarSesion } from '@/features/auth';
@@ -688,7 +693,11 @@ describe('PA-15 Anular un pago', () => {
 
   it.each([
     [422, problema(422, 'El turno de este pago ya cerró.'), 'El turno de este pago ya cerró.'],
-    [409, problema(409), 'Otra persona modificó este pedido. Se recargaron los datos.'],
+    [
+      409,
+      problema(409, 'La mesa 4 ya tiene otro pedido activo.'), // RN-64: el detail nombra la causa
+      'La mesa 4 ya tiene otro pedido activo.',
+    ],
     [
       0,
       HttpResponse.error(),
@@ -705,6 +714,224 @@ describe('PA-15 Anular un pago', () => {
 
       const d = await anularConMotivo();
       await userEvent.click(within(d).getByRole('button', { name: 'Anular pago' }));
+
+      const aviso = await screen.findByRole('alert');
+      expect(aviso).toHaveTextContent(texto);
+      expect(within(aviso).queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument();
+      await waitFor(() => expect(lecturasDeCuentas.total).toBeGreaterThan(1));
+    },
+  );
+});
+
+describe('PA-16 Ajustar un pago', () => {
+  const RUTA = '/api/pedidos/pedido-12/pagos/p1/ajuste';
+  const MOTIVO = 'Era Yape, se marcó Efectivo';
+  const deAyer = (cambios: Parameters<typeof pago>[3] = {}) =>
+    pago('p1', 'Efectivo', 145.5, { turnoAbierto: false, ...cambios });
+  const pagado = (p = deAyer()) => cuentas([cuenta(1, 145.5, { pagos: [p] })]);
+  const botonAjustar = /^Ajustar método del pago de S\/\s145\.50 en Efectivo$/;
+  const admin = () => conSesion(permisosDeRol.administradorLocal);
+  /** Un turno abierto como lo lista GET /api/caja/turnos (TurnoResumenDto: sin totales por método ni ajustes). */
+  const resumen = (id: string, cajero: string, abiertoEn: string): TurnoResumenDto => {
+    const t = turno({ id, cajero, abiertoEn });
+    return {
+      id: t.id,
+      cajeroId: t.cajeroId,
+      cajero: t.cajero,
+      montoInicial: t.montoInicial,
+      abiertoEn: t.abiertoEn,
+      cerradoEn: null,
+      abierto: true,
+      totalCobrado: t.totalCobrado,
+      efectivoEsperado: t.efectivoEsperado,
+      montoDeclarado: null,
+      diferencia: null,
+      observaciones: null,
+    };
+  };
+
+  /** GET /api/caja/turnos?abiertos=true (caja.ver_cierres): el propio (turno-1) y el de Rosa. */
+  function turnosAbiertos(
+    items = [
+      resumen('turno-1', 'Ana Torres', '2026-12-20T13:00:00Z'),
+      resumen('turno-2', 'Rosa Díaz', '2026-12-20T13:30:00Z'),
+    ],
+  ) {
+    servidor.use(
+      http.get(url('/api/caja/turnos'), () =>
+        HttpResponse.json({ items, pagina: 1, tamano: 100, total: items.length, totalPaginas: 1 }),
+      ),
+    );
+  }
+
+  async function abrirAjuste(opciones: Escenario = {}) {
+    const r = await abrirCobro({
+      pedido: pedidoPorCobrar({ estado: 'Pagado' }),
+      cuentas: [pagado()],
+      ...opciones,
+    });
+    await userEvent.click(screen.getByRole('button', { name: botonAjustar }));
+    const d = await screen.findByRole('alertdialog', { name: 'Ajustar el método del pago' });
+    return { ...r, d };
+  }
+
+  async function completar(
+    d: HTMLElement,
+    { metodo = 'Yape', monto = '25', motivo = MOTIVO } = {},
+  ) {
+    if (metodo) await userEvent.click(within(d).getByRole('radio', { name: metodo }));
+    const campo = within(d).getByLabelText('Monto que se mueve');
+    await userEvent.clear(campo);
+    await userEvent.type(campo, monto);
+    if (motivo) await userEvent.type(within(d).getByLabelText('Motivo'), motivo);
+  }
+
+  it('Ajustar_mueve_el_monto_al_metodo_elegido_en_mi_turno', async () => {
+    admin();
+    turnosAbiertos();
+    const despues = pagado(deAyer({ ajuste: ajuste({ pagoId: 'p1', monto: 25 }) }));
+    const cuerpos = alEnviar('post', RUTA, despues);
+    const { d } = await abrirAjuste({
+      pedido: pedidoPorCobrar({ estado: 'Pagado' }),
+      cuentas: [pagado(), despues],
+    });
+
+    // El propio va primero y ya elegido.
+    expect(await within(d).findByRole('radio', { name: 'Mi turno' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await completar(d);
+    await userEvent.click(within(d).getByRole('button', { name: 'Registrar ajuste' }));
+
+    expect(await screen.findByText('Ajuste registrado.')).toBeInTheDocument();
+    // Con el propio no se manda el turno: el backend usa el de quien ajusta (RN-132).
+    expect(cuerpos).toEqual([{ turnoCajaId: null, metodo: 'Yape', monto: 25, motivo: MOTIVO }]);
+    // Ya ajustado: RF-14 lo muestra y no se ofrece otro ajuste (RN-130).
+    expect(await within(tarjeta('Cuenta 1')).findByText('Ajustado')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: botonAjustar })).not.toBeInTheDocument();
+  });
+
+  it('Ajustar_en_otro_turno_abierto_con_ver_cierres', async () => {
+    admin();
+    turnosAbiertos();
+    const cuerpos = alEnviar('post', RUTA, pagado(deAyer({ ajuste: ajuste({ pagoId: 'p1' }) })));
+    const { d } = await abrirAjuste();
+
+    await completar(d, { monto: '145.50' });
+    await userEvent.click(await within(d).findByRole('radio', { name: 'Rosa Díaz · desde 08:30' }));
+    await userEvent.click(within(d).getByRole('button', { name: 'Registrar ajuste' }));
+
+    await screen.findByText('Ajuste registrado.');
+    expect(cuerpos).toEqual([
+      { turnoCajaId: 'turno-2', metodo: 'Yape', monto: 145.5, motivo: MOTIVO },
+    ]);
+  });
+
+  it('Monto_mayor_al_pago_no_se_envia', async () => {
+    admin();
+    turnosAbiertos();
+    const cuerpos = alEnviar('post', RUTA, pagado());
+    const { d } = await abrirAjuste();
+
+    await completar(d, { monto: '200' });
+    await userEvent.click(within(d).getByRole('button', { name: 'Registrar ajuste' }));
+
+    expect(await within(d).findByText('No puede superar el pago (S/ 145.50).')).toBeInTheDocument();
+    expect(cuerpos).toHaveLength(0);
+  });
+
+  it('El_metodo_de_origen_no_se_ofrece_y_hay_que_elegir_uno', async () => {
+    admin();
+    turnosAbiertos();
+    const cuerpos = alEnviar('post', RUTA, pagado());
+    const { d } = await abrirAjuste();
+
+    // RN-131: el destino es distinto del origen.
+    expect(within(d).queryByRole('radio', { name: 'Efectivo' })).not.toBeInTheDocument();
+    await completar(d, { metodo: '' });
+    await userEvent.click(within(d).getByRole('button', { name: 'Registrar ajuste' }));
+
+    expect(await within(d).findByText('Elige el método correcto.')).toBeInTheDocument();
+    expect(cuerpos).toHaveLength(0);
+  });
+
+  it('Sin_turno_abierto_no_se_puede_ajustar', async () => {
+    admin();
+    turnosAbiertos([]);
+    const { d } = await abrirAjuste({
+      pedido: pedidoPorCobrar({ estado: 'Pagado' }),
+      cuentas: [pagado()],
+      turno: [null],
+    });
+
+    const aviso = await within(d).findByRole('status');
+    expect(aviso).toHaveTextContent('Para ajustar hace falta un turno abierto en este local.');
+    expect(within(aviso).getByRole('link', { name: 'Ir a Mi turno' })).toHaveAttribute(
+      'href',
+      '/caja',
+    );
+    expect(within(d).getByRole('button', { name: 'Registrar ajuste' })).toBeDisabled();
+  });
+
+  it('Pago_ya_ajustado_o_de_turno_abierto_no_ofrece_ajustar', async () => {
+    admin();
+    turnosAbiertos();
+    const ajustado = deAyer({ ajuste: ajuste({ pagoId: 'p1' }) });
+    const deHoy = pago('p2', 'Efectivo', 145.5); // turno abierto: se anula, no se ajusta
+    await abrirCobro({
+      pedido: pedidoPorCobrar({ estado: 'Pagado' }),
+      cuentas: [
+        cuentas([cuenta(1, 145.5, { pagos: [ajustado] }), cuenta(2, 145.5, { pagos: [deHoy] })]),
+      ],
+    });
+
+    expect(screen.queryByRole('button', { name: /^Ajustar método/ })).not.toBeInTheDocument();
+    expect(
+      within(tarjeta('Cuenta 2')).getByRole('button', { name: /^Anular pago de/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('Sin_pagos_anular_no_ofrece_ajustar', async () => {
+    conSesion(permisosDeRol.cajero);
+    await abrirCobro({ pedido: pedidoPorCobrar({ estado: 'Pagado' }), cuentas: [pagado()] });
+
+    expect(screen.queryByRole('button', { name: botonAjustar })).not.toBeInTheDocument();
+  });
+
+  it('Doble_toque_en_registrar_envia_un_solo_ajuste', async () => {
+    admin();
+    turnosAbiertos();
+    const cuerpos = alEnviar('post', RUTA, pagado(deAyer({ ajuste: ajuste({ pagoId: 'p1' }) })));
+    const { d } = await abrirAjuste();
+
+    await completar(d);
+    const registrar = within(d).getByRole('button', { name: 'Registrar ajuste' });
+    fireEvent.click(registrar);
+    fireEvent.click(registrar);
+
+    await screen.findByText('Ajuste registrado.');
+    expect(cuerpos).toHaveLength(1);
+  });
+
+  it.each([
+    [409, problema(409, 'Este pago ya tiene un ajuste.'), 'Este pago ya tiene un ajuste.'],
+    [422, problema(422, 'El turno elegido ya cerró.'), 'El turno elegido ya cerró.'],
+    [
+      0,
+      HttpResponse.error(),
+      'No se pudo confirmar el ajuste: se recargaron las cuentas. Revísalas antes de reintentar.',
+    ],
+  ])(
+    'Error_%s_al_ajustar_muestra_el_motivo_y_recarga_sin_reintentar',
+    async (_, respuesta, texto) => {
+      admin();
+      turnosAbiertos();
+      alEnviar('post', RUTA, respuesta);
+      const { d, lecturasDeCuentas } = await abrirAjuste();
+
+      await completar(d);
+      await userEvent.click(within(d).getByRole('button', { name: 'Registrar ajuste' }));
 
       const aviso = await screen.findByRole('alert');
       expect(aviso).toHaveTextContent(texto);

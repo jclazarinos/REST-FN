@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSesion, useTienePermiso } from '@/features/auth';
 import { DialogoCliente, DialogoDescuento, DialogoPromocion } from '../componentes/ajustes-pedido';
+import { DialogoAjustarPago } from '../componentes/dialogo-ajustar-pago';
 import { DialogoAnularPago } from '../componentes/dialogo-anular-pago';
 import { DialogoDivision } from '../componentes/dialogo-division';
 import { DialogoPago, type CuentaACobrar } from '../componentes/dialogo-pago';
@@ -51,7 +52,8 @@ type Dialogo =
   | { tipo: 'cliente' }
   | { tipo: 'comprobante'; cuenta: CuentaDto }
   | { tipo: 'reimprimir'; comprobanteId: string }
-  | { tipo: 'anular'; pago: PagoDto };
+  | { tipo: 'anular'; pago: PagoDto }
+  | { tipo: 'ajustar'; pago: PagoDto };
 
 function Cobro({ pedidoId }: { pedidoId: string }) {
   const queryClient = useQueryClient();
@@ -63,7 +65,7 @@ function Cobro({ pedidoId }: { pedidoId: string }) {
   const aplicaPromociones = useTienePermiso(Permisos.PromocionesAplicar);
   const gestionaClientes = useTienePermiso(Permisos.ClientesGestionar);
   const emite = useTienePermiso(Permisos.ComprobantesEmitir);
-  const anula = useTienePermiso(Permisos.PagosAnular);
+  const corrigePagos = useTienePermiso(Permisos.PagosAnular); // anular (PA-15) o ajustar (PA-16)
 
   const pedido = useObtenerPedido(pedidoId, { query: alDia(INTERVALO_COBRO) });
   const cuentas = useGetApiPedidosPedidoIdCuentas(pedidoId, { query: alDia(INTERVALO_COBRO) });
@@ -339,8 +341,9 @@ function Cobro({ pedidoId }: { pedidoId: string }) {
                 cuenta={cuenta}
                 puedeCobrar={puedeCobrar && !ocupado}
                 puedeEmitir={emite}
-                puedeAnular={anula}
+                corrigePagos={corrigePagos}
                 onAnular={(pago) => setDialogo({ tipo: 'anular', pago })}
+                onAjustar={(pago) => setDialogo({ tipo: 'ajustar', pago })}
                 onCobrar={() =>
                   setDialogo({
                     tipo: 'pago',
@@ -372,6 +375,13 @@ function Cobro({ pedidoId }: { pedidoId: string }) {
         onCerrar={() => setDialogo(null)}
         onAnulado={anulado}
         onError={(e) => fallo(e, 'anulacion')}
+      />
+      <DialogoAjustarPago
+        pedidoId={pedidoId}
+        pago={dialogo?.tipo === 'ajustar' ? dialogo.pago : null}
+        onCerrar={() => setDialogo(null)}
+        onAjustado={(nuevas) => hecho('Ajuste registrado.', nuevas)}
+        onError={(e) => fallo(e, 'ajuste')}
       />
       <DialogoDivision
         abierto={dialogo?.tipo === 'division'}
@@ -426,8 +436,9 @@ function TarjetaCuenta({
   cuenta,
   puedeCobrar,
   puedeEmitir,
-  puedeAnular,
+  corrigePagos,
   onAnular,
+  onAjustar,
   onCobrar,
   onEmitir,
   onReimprimir,
@@ -435,8 +446,10 @@ function TarjetaCuenta({
   cuenta: CuentaDto & { virtual?: boolean };
   puedeCobrar: boolean;
   puedeEmitir: boolean;
-  puedeAnular: boolean;
+  /** pagos.anular: "Anular o ajustar un pago mal registrado" (PA-15, PA-16). */
+  corrigePagos: boolean;
   onAnular: (pago: PagoDto) => void;
+  onAjustar: (pago: PagoDto) => void;
   onCobrar: () => void;
   onEmitir: () => void;
   onReimprimir: (comprobanteId: string) => void;
@@ -475,12 +488,13 @@ function TarjetaCuenta({
         pagos={cuenta.pagos}
         etiqueta={`Pagos de ${nombre}`}
         acciones={
-          puedeAnular
+          corrigePagos
             ? (pago) => (
                 <AccionesDelPago
                   pago={pago}
                   comprobantes={cuenta.comprobantes}
                   onAnular={() => onAnular(pago)}
+                  onAjustar={() => onAjustar(pago)}
                 />
               )
             : undefined
@@ -518,20 +532,39 @@ function TarjetaCuenta({
 }
 
 /**
- * PA-15 · Lo que se puede hacer con un pago VIGENTE (ListaPagos no llama esto para los anulados, RF-14).
- * Se anula solo con su turno abierto (RN-124, dato de RN-133) y sin comprobante vigente en la cuenta: primero se anula
- * el comprobante (CU-34). Con el turno ya cerrado, la salida es ajustar (PA-16).
+ * PA-15 y PA-16 · Corregir un pago VIGENTE mal registrado (pagos.anular; ListaPagos no llama esto para los anulados).
+ *  - Turno del pago abierto (RN-133): se ANULA, sin comprobante vigente en la cuenta (RN-124; primero el comprobante,
+ *    CU-34), y se registra de nuevo bien.
+ *  - Turno ya cerrado (su cierre cuadró, RN-44): se AJUSTA el método, una sola vez por pago (RN-129, RN-130). El
+ *    comprobante no importa: lo cobrado no cambia.
  */
 function AccionesDelPago({
   pago,
   comprobantes,
   onAnular,
+  onAjustar,
 }: {
   pago: PagoDto;
   comprobantes: CuentaDto['comprobantes'];
   onAnular: () => void;
+  onAjustar: () => void;
 }) {
-  if (!pago.turnoAbierto) return null;
+  const cual = `${formatearSoles(pago.monto)} en ${TEXTO_METODO[pago.metodo]}`;
+  if (!pago.turnoAbierto) {
+    if (pago.ajuste) return null; // ya ajustado: RF-14 lo muestra
+    return (
+      <div className="flex justify-end">
+        <Button
+          size="sm"
+          variant="outline"
+          aria-label={`Ajustar método del pago de ${cual}`}
+          onClick={onAjustar}
+        >
+          Ajustar método
+        </Button>
+      </div>
+    );
+  }
   if (comprobantes.length > 0) {
     const cuales = comprobantes
       .map((c) => `la ${TEXTO_TIPO_COMPROBANTE[c.tipo].toLowerCase()} ${c.numero}`)
@@ -544,7 +577,7 @@ function AccionesDelPago({
         size="sm"
         variant="outline"
         className="border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
-        aria-label={`Anular pago de ${formatearSoles(pago.monto)} en ${TEXTO_METODO[pago.metodo]}`}
+        aria-label={`Anular pago de ${cual}`}
         onClick={onAnular}
       >
         Anular

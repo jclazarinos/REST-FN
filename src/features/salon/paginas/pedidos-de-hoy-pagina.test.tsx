@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -188,5 +188,59 @@ describe('PA-07 Pedidos de hoy', () => {
     const aviso = await screen.findByRole('alert');
     await userEvent.click(within(aviso).getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByRole('link', { name: /12$/ })).toBeInTheDocument();
+  });
+});
+
+describe('PA-16 Pedidos de otro día y enlace al cobro', () => {
+  it('Pedidos_de_otra_fecha_se_filtran_por_la_url', async () => {
+    conSesion();
+    const consultas = pedidosEnElServidor([resumen(7, { estado: 'Pagado' })]);
+    const router = renderizarApp('/salon/pedidos?fecha=2026-12-17');
+
+    expect(
+      await screen.findByRole('heading', { name: 'Pedidos del 17/12/2026' }),
+    ).toBeInTheDocument();
+    expect(consultas[0]).toMatchObject({ Fecha: '2026-12-17' });
+    const dia = screen.getByLabelText('Día');
+    expect(dia).toHaveValue('2026-12-17');
+    expect(dia).toHaveAttribute('max', '2026-12-18'); // hoy en Lima
+
+    fireEvent.change(dia, { target: { value: '2026-12-16' } });
+
+    await waitFor(() => expect(consultas.at(-1)).toMatchObject({ Fecha: '2026-12-16' }));
+    expect(router.state.location.search).toBe('?fecha=2026-12-16');
+    // Volver a hoy limpia el parámetro: la URL de hoy es la de siempre.
+    fireEvent.change(dia, { target: { value: '2026-12-18' } });
+    await waitFor(() => expect(router.state.location.search).toBe(''));
+    expect(screen.getByRole('heading', { name: 'Pedidos de hoy' })).toBeInTheDocument();
+  });
+
+  it('Una_fecha_futura_o_invalida_muestra_hoy', async () => {
+    conSesion();
+    const consultas = pedidosEnElServidor([]);
+    renderizarApp('/salon/pedidos?fecha=2026-12-25');
+
+    expect(await screen.findByText('Aún no hay pedidos hoy.')).toBeInTheDocument();
+    expect(consultas[0]).toMatchObject({ Fecha: '2026-12-18' });
+  });
+
+  it('Ver_cobro_solo_con_permiso_de_pagos', async () => {
+    conSesion(permisosDeRol.cajero); // pagos.registrar
+    pedidosEnElServidor([resumen(12, { estado: 'PorCobrar' }), resumen(14, { estado: 'Abierto' })]);
+    renderizarApp('/salon/pedidos');
+
+    const cobro = await screen.findByRole('link', { name: 'Ver cobro del pedido n.º 12' });
+    expect(cobro).toHaveAttribute('href', '/caja/pedidos/pedido-12');
+    // Un pedido aún Abierto no tiene cobro que ver.
+    expect(within(fila(14)).queryByRole('link', { name: /^Ver cobro/ })).not.toBeInTheDocument();
+  });
+
+  it('Sin_permiso_de_pagos_no_hay_ver_cobro', async () => {
+    conSesion(permisosDeRol.mesero);
+    pedidosEnElServidor([resumen(12, { estado: 'PorCobrar' })]);
+    renderizarApp('/salon/pedidos');
+
+    await screen.findByRole('link', { name: /12$/ });
+    expect(screen.queryByRole('link', { name: /^Ver cobro/ })).not.toBeInTheDocument();
   });
 });

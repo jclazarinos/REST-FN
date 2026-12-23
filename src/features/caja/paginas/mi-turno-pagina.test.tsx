@@ -8,7 +8,7 @@ import { iniciarSesion } from '@/features/auth';
 import { crearAuth, permisosDeRol } from '@/test/datos';
 import { renderizarApp } from '@/test/renderizar';
 import { servidor } from '@/test/servidor';
-import { turno } from '../datos-de-prueba';
+import { ajuste, turno } from '../datos-de-prueba';
 
 const url = (ruta: string) => `${config.apiUrl}${ruta}`;
 
@@ -200,5 +200,39 @@ describe('RF-13 Ticket de 80 mm', () => {
     await screen.findByRole('heading', { name: 'Turno abierto' });
 
     await waitFor(() => expect(screen.queryByTestId('zona-impresion')).not.toBeInTheDocument());
+  });
+});
+
+describe('PA-16 Ajustes anotados en el turno', () => {
+  it('Mi_turno_lista_los_ajustes_anotados', async () => {
+    conSesion();
+    turnoActual(
+      turno({
+        ajustes: [
+          ajuste({ monto: 25, motivo: 'Era Yape, se marcó Efectivo', registradoPor: 'Rosa Díaz' }),
+        ],
+      }),
+    );
+    renderizarApp('/caja');
+
+    const seccion = await screen.findByRole('region', { name: 'Ajustes anotados en este turno' });
+    expect(within(seccion).getByText('No cambian tu efectivo esperado.')).toBeInTheDocument();
+    const item = within(seccion).getByRole('listitem');
+    expect(item).toHaveTextContent('09:10 · Efectivo a Yape');
+    expect(item).toHaveTextContent('S/ 25.00');
+    expect(item).toHaveTextContent('Era Yape, se marcó Efectivo · por Rosa Díaz');
+    // RN-132: el esperado no cambia por un ajuste.
+    expect(screen.getByText('Efectivo esperado').nextSibling).toHaveTextContent('S/ 320.50');
+  });
+
+  it('Sin_ajustes_no_muestra_la_seccion', async () => {
+    conSesion();
+    turnoActual(turno());
+    renderizarApp('/caja');
+
+    await screen.findByRole('heading', { name: 'Turno abierto' });
+    expect(
+      screen.queryByRole('region', { name: 'Ajustes anotados en este turno' }),
+    ).not.toBeInTheDocument();
   });
 });

@@ -10,6 +10,8 @@ import { cn } from '@/compartido/utils';
 import { EstadoDeError } from '@/components/estado-de-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTienePermiso } from '@/features/auth';
 import { describirTipo, ESTADO_PEDIDO } from '../estados';
@@ -25,26 +27,38 @@ const FILTROS: { estado: EstadoPedido | null; texto: string }[] = [
 ];
 
 /**
- * PA-07 · Ruta /salon/pedidos. Los pedidos de HOY en Lima (RF-06), del más reciente al más antiguo: GET /api/pedidos
- * paginado en el servidor (CU-19). Sin pedidos.ver_todos el backend devuelve solo los propios (RN-32) y no se muestra el
- * mesero. El filtro y la página van en la URL (?estado=Abierto&pagina=2), sin parpadeo al cambiar (keepPreviousData).
- * Sirve sobre todo para los Para llevar, que no están en el plano. Tocar uno abre su comanda.
+ * PA-07 · Ruta /salon/pedidos. Los pedidos de un día de Lima (RF-06; hoy por defecto), del más reciente al más antiguo:
+ * GET /api/pedidos paginado en el servidor (CU-19). Sin pedidos.ver_todos el backend devuelve solo los propios (RN-32) y
+ * no se muestra el mesero. El día, el filtro y la página van en la URL (?fecha=2026-12-21&estado=Pagado&pagina=2), sin
+ * parpadeo al cambiar (keepPreviousData). Sirve sobre todo para los Para llevar, que no están en el plano. Tocar uno
+ * abre su comanda; quien cobra o corrige pagos ve además "Ver cobro" (PA-16: el pedido de ayer cuyo pago se ajusta).
  */
 export function PedidosDeHoyPagina() {
   const navigate = useNavigate();
   const [parametros, setParametros] = useSearchParams();
   const verTodos = useTienePermiso(Permisos.PedidosVerTodos);
+  // Dos llamadas fijas: con `||` el segundo hook solo correría a veces (reglas de los hooks).
+  const registraPagos = useTienePermiso(Permisos.PagosRegistrar);
+  const corrigePagos = useTienePermiso(Permisos.PagosAnular);
+  const verCobro = registraPagos || corrigePagos;
   const hoy = useMemo(() => hoyEnLima(), []);
+  const fecha = leerFecha(parametros.get('fecha'), hoy);
+  const esHoy = fecha === hoy;
   const estado = leerEstado(parametros.get('estado'));
   const pagina = Math.max(1, Number.parseInt(parametros.get('pagina') ?? '', 10) || 1);
 
   const pedidos = useGetApiPedidos(
-    { Fecha: hoy, Pagina: pagina, Tamano: TAMANO_PAGINA, ...(estado && { Estado: estado }) },
+    { Fecha: fecha, Pagina: pagina, Tamano: TAMANO_PAGINA, ...(estado && { Estado: estado }) },
     { query: { placeholderData: keepPreviousData } },
   );
 
-  function irA(cambios: { estado?: EstadoPedido | null; pagina?: number }) {
+  function irA(cambios: { fecha?: string; estado?: EstadoPedido | null; pagina?: number }) {
     const siguiente = new URLSearchParams(parametros);
+    if (cambios.fecha !== undefined) {
+      if (cambios.fecha && cambios.fecha !== hoy) siguiente.set('fecha', cambios.fecha);
+      else siguiente.delete('fecha');
+      siguiente.delete('pagina'); // otro día empieza en la primera página
+    }
     if ('estado' in cambios) {
       if (cambios.estado) siguiente.set('estado', cambios.estado);
       else siguiente.delete('estado');
@@ -70,11 +84,24 @@ export function PedidosDeHoyPagina() {
             <ArrowLeft aria-hidden />
           </Link>
         </Button>
-        <div>
-          <h1 className="text-2xl font-semibold">Pedidos de hoy</h1>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-2xl font-semibold">
+            {esHoy ? 'Pedidos de hoy' : `Pedidos del ${formatearDia(fecha)}`}
+          </h1>
           <p className="text-sm text-muted-foreground">
-            {formatearDia(hoy)} · {verTodos ? 'Todos los pedidos del local' : 'Tus pedidos'}
+            {formatearDia(fecha)} · {verTodos ? 'Todos los pedidos del local' : 'Tus pedidos'}
           </p>
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="pedidos-fecha">Día</Label>
+          <Input
+            id="pedidos-fecha"
+            type="date"
+            className="w-44"
+            max={hoy}
+            value={fecha}
+            onChange={(e) => irA({ fecha: e.target.value })}
+          />
         </div>
       </header>
 
@@ -98,15 +125,20 @@ export function PedidosDeHoyPagina() {
         <EstadoDeError error={pedidos.error} onReintentar={() => void pedidos.refetch()} />
       ) : datos!.items.length === 0 ? (
         <p className="rounded-lg border bg-card p-6 text-center text-muted-foreground">
-          {estado
-            ? `Hoy no hay pedidos en estado "${ESTADO_PEDIDO[estado].texto}".`
-            : 'Aún no hay pedidos hoy.'}
+          {esHoy
+            ? estado
+              ? `Hoy no hay pedidos en estado "${ESTADO_PEDIDO[estado].texto}".`
+              : 'Aún no hay pedidos hoy.'
+            : estado
+              ? `Ese día no hubo pedidos en estado "${ESTADO_PEDIDO[estado].texto}".`
+              : 'Ese día no hubo pedidos.'}
         </p>
       ) : (
         <>
           <TablaDePedidos
             pedidos={datos!.items}
             verTodos={verTodos}
+            verCobro={verCobro}
             actualizando={pedidos.isPlaceholderData}
             onAbrir={(p) => navigate(`/salon/pedidos/${p.id}`)}
           />
@@ -142,6 +174,8 @@ export function PedidosDeHoyPagina() {
 interface TablaProps {
   pedidos: PedidoResumenDto[];
   verTodos: boolean;
+  /** pagos.registrar o pagos.anular: enlace al cobro de los pedidos Por cobrar o Pagado. */
+  verCobro: boolean;
   actualizando: boolean;
   onAbrir: (p: PedidoResumenDto) => void;
 }
@@ -150,7 +184,7 @@ interface TablaProps {
  * Una sola tabla: en tablet horizontal y escritorio (lg) se ve como tabla; más angosta, cada fila es una tarjeta
  * (/diseno-ui: nada de scroll horizontal). Toda la fila es tocable; el n.º es el enlace para el teclado.
  */
-function TablaDePedidos({ pedidos, verTodos, actualizando, onAbrir }: TablaProps) {
+function TablaDePedidos({ pedidos, verTodos, verCobro, actualizando, onAbrir }: TablaProps) {
   const celda = 'px-3 lg:py-3';
   return (
     <table
@@ -166,6 +200,11 @@ function TablaDePedidos({ pedidos, verTodos, actualizando, onAbrir }: TablaProps
           {verTodos && <th className={celda}>Mesero</th>}
           <th className={cn(celda, 'text-right')}>Platos</th>
           <th className={cn(celda, 'text-right')}>Total</th>
+          {verCobro && (
+            <th className={celda}>
+              <span className="sr-only">Cobro</span>
+            </th>
+          )}
         </tr>
       </thead>
       <tbody className="max-lg:grid max-lg:gap-3 max-lg:sm:grid-cols-2">
@@ -208,6 +247,25 @@ function TablaDePedidos({ pedidos, verTodos, actualizando, onAbrir }: TablaProps
               <td className={cn(celda, 'text-right font-semibold tabular-nums')}>
                 {formatearSoles(p.total)}
               </td>
+              {verCobro && (
+                <td className={cn(celda, 'max-lg:col-span-2 lg:text-right')}>
+                  {(p.estado === 'PorCobrar' || p.estado === 'Pagado') && (
+                    <Button
+                      asChild
+                      size="sm"
+                      variant="outline"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <Link
+                        to={`/caja/pedidos/${p.id}`}
+                        aria-label={`Ver cobro del pedido n.º ${p.numero}`}
+                      >
+                        Ver cobro
+                      </Link>
+                    </Button>
+                  )}
+                </td>
+              )}
             </tr>
           );
         })}
@@ -225,6 +283,11 @@ function FilasCargando() {
       ))}
     </div>
   );
+}
+
+/** ?fecha=AAAA-MM-DD válida y no futura (los pedidos no existen todavía); si no, hoy. */
+function leerFecha(valor: string | null, hoy: string): string {
+  return valor && /^\d{4}-\d{2}-\d{2}$/.test(valor) && valor <= hoy ? valor : hoy;
 }
 
 function leerEstado(valor: string | null): EstadoPedido | null {

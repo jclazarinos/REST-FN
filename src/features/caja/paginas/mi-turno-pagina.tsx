@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { Printer, ReceiptText, Wallet } from 'lucide-react';
+import { ArrowRight, Printer, ReceiptText, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
@@ -10,9 +10,9 @@ import {
   usePostApiCajaTurnos,
   usePostApiCajaTurnosActualCerrar,
 } from '@/api/generado/endpoints/caja/caja';
-import type { TurnoDto } from '@/api/generado/modelos';
+import type { AjusteDto, TurnoDto } from '@/api/generado/modelos';
 import { esConflicto, mostrarEnFormulario } from '@/compartido/errores';
-import { formatearFechaHora, formatearSoles } from '@/compartido/formato';
+import { formatearFechaHora, formatearHora, formatearSoles } from '@/compartido/formato';
 import { imprimir } from '@/compartido/impresion';
 import { esquemaMonto, restar } from '@/compartido/montos';
 import { Permisos } from '@/compartido/permisos';
@@ -165,6 +165,7 @@ function TurnoAbierto({ turno, onCerrado }: { turno: TurnoDto; onCerrado: (t: Tu
           />
         </dl>
         <CobradoPorMetodo turno={turno} />
+        <AjustesDelTurno ajustes={turno.ajustes} />
         <Button asChild size="lg" className="w-full">
           <Link to="/caja/por-cobrar">
             <ReceiptText aria-hidden />
@@ -201,6 +202,39 @@ function CobradoPorMetodo({ turno }: { turno: TurnoDto }) {
         ))}
       </tbody>
     </table>
+  );
+}
+
+/**
+ * PA-16 · Los ajustes de método anotados en este turno (CU-64) sobre pagos de turnos ya cerrados. No cambian el
+ * efectivo esperado ni lo cobrado (RN-132): nadie movió dinero hoy; solo corrigen los reportes del día del pedido.
+ */
+function AjustesDelTurno({ ajustes }: { ajustes: AjusteDto[] }) {
+  if (ajustes.length === 0) return null;
+  return (
+    <section aria-labelledby="titulo-ajustes" className="space-y-2">
+      <h3 id="titulo-ajustes" className="text-sm font-medium">
+        Ajustes anotados en este turno
+      </h3>
+      <p className="text-sm text-muted-foreground">No cambian tu efectivo esperado.</p>
+      <ul className="divide-y rounded-md border text-sm">
+        {ajustes.map((a) => (
+          <li key={a.id} className="space-y-1 p-3">
+            <div className="flex justify-between gap-3">
+              <span>
+                {formatearHora(a.creadoEn)} · {TEXTO_METODO[a.metodoOrigen]}{' '}
+                <ArrowRight aria-hidden className="inline size-3" />
+                <span className="sr-only"> a </span> {TEXTO_METODO[a.metodoDestino]}
+              </span>
+              <span className="tabular-nums">{formatearSoles(a.monto)}</span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {a.motivo} · por {a.registradoPor}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
