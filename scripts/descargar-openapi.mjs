@@ -28,7 +28,11 @@ if (!respuesta.ok) {
 
 const documento = await respuesta.json();
 await mkdir(new URL('../openapi/', import.meta.url), { recursive: true });
-await writeFile(destino, JSON.stringify(documento, null, 2) + '\n');
+// Los comentarios del backend llegan con \r\n si se compiló en Windows y con \n desde el contenedor (Linux): se guardan
+// siempre con \n, para que el diff del contrato muestre solo lo que cambió.
+const conSaltosUnix = (_clave, valor) =>
+  typeof valor === 'string' ? valor.replaceAll('\r\n', '\n') : valor;
+await writeFile(destino, JSON.stringify(documento, conSaltosUnix, 2) + '\n');
 const rutas = Object.keys(documento.paths ?? {}).length;
 console.log(
   `✓ openapi/restsistem.json actualizado (${rutas} rutas, OpenAPI ${documento.openapi}).`,
