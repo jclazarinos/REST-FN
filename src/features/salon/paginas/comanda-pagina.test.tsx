@@ -566,6 +566,143 @@ describe('RF-09 Conflictos del pedido', () => {
   });
 });
 
+describe('PA-14 Reabrir pedido', () => {
+  const RUTA = '/api/pedidos/pedido-12/reabrir';
+  const porCobrar = () => pedido({ estado: 'PorCobrar' });
+  const botonReabrir = () => screen.queryByRole('button', { name: 'Reabrir pedido' });
+
+  it('Reabrir_vuelve_a_abierto_y_muestra_la_carta', async () => {
+    conSesion();
+    cartaEnElServidor();
+    pedidoEnElServidor(porCobrar(), pedido());
+    const cuerpos = alEnviar(RUTA, pedido());
+    const queryClient = crearQueryClientDePrueba();
+    const clavePorCobrar = getGetApiPedidosQueryKey({ Estado: 'PorCobrar' });
+    queryClient.setQueryData(getGetApiMesasQueryKey(), []);
+    queryClient.setQueryData(clavePorCobrar, { items: [], pagina: 1, tamano: 20, total: 0 });
+    renderizarApp('/salon/pedidos/pedido-12', { queryClient });
+    await screen.findByText('Cuenta pedida: el pedido espera el cobro en caja.');
+    expect(screen.queryByRole('tablist', { name: 'Categorías de la carta' })).toBeNull();
+
+    await usuario.click(botonReabrir()!);
+
+    expect(
+      await screen.findByText('Pedido reabierto: ya puedes agregar platos.'),
+    ).toBeInTheDocument();
+    expect(cuerpos).toHaveLength(1);
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument(); // sin confirmación: es reversible
+    expect(
+      await screen.findByRole('tablist', { name: 'Categorías de la carta' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/^Cuenta pedida/)).not.toBeInTheDocument();
+    expect(botonEnviar()).toBeInTheDocument();
+    // El plano deja de decir "Cuenta pedida" y el pedido sale de Por cobrar.
+    expect(queryClient.getQueryState(getGetApiMesasQueryKey())?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(clavePorCobrar)?.isInvalidated).toBe(true);
+  });
+
+  it('Reabrir_pasa_a_la_vista_carta_en_tablet_vertical', async () => {
+    conSesion();
+    cartaEnElServidor();
+    pedidoEnElServidor(pedido());
+    alEnviar('/api/pedidos/pedido-12/pedir-cuenta', porCobrar());
+    alEnviar(RUTA, pedido());
+    await abrirPedido();
+    await usuario.click(screen.getByRole('button', { name: /^Comanda \(/ }));
+    await usuario.click(screen.getByRole('button', { name: 'Pedir la cuenta' }));
+    const dialogo = await screen.findByRole('alertdialog');
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Pedir la cuenta' }));
+
+    await usuario.click(await screen.findByRole('button', { name: 'Reabrir pedido' }));
+
+    expect(await screen.findByRole('button', { name: 'Carta' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  it('Reabrir_recupera_los_platos_por_enviar', async () => {
+    conSesion();
+    cartaEnElServidor();
+    // Otro equipo pidió la cuenta mientras había un plato sin enviar (RF-07: el borrador no se pierde).
+    pedidoEnElServidor(pedido(), porCobrar());
+    alEnviar('/api/pedidos/pedido-12/detalles', problema(422, 'El pedido ya pidió la cuenta.'));
+    alEnviar(RUTA, pedido());
+    await abrirPedido();
+    await elegir('Ceviche');
+    await usuario.click(botonEnviar());
+
+    await usuario.click(await screen.findByRole('button', { name: 'Reabrir pedido' }));
+
+    await screen.findByText('Pedido reabierto: ya puedes agregar platos.');
+    expect(porEnviar('Ceviche')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument(); // el aviso del 422 ya no aplica
+  });
+
+  it('Sin_pedidos_crear_no_ofrece_reabrir', async () => {
+    conSesion(['pedidos.ver_todos']);
+    cartaEnElServidor();
+    pedidoEnElServidor(porCobrar());
+    await abrirPedido();
+
+    expect(screen.getByText(/^Cuenta pedida/)).toBeInTheDocument();
+    expect(botonReabrir()).not.toBeInTheDocument();
+  });
+
+  it.each(['Abierto', 'Pagado', 'Cancelado'] as const)('%s_no_ofrece_reabrir', async (estado) => {
+    conSesion();
+    cartaEnElServidor();
+    pedidoEnElServidor(pedido({ estado }));
+    await abrirPedido();
+
+    expect(botonReabrir()).not.toBeInTheDocument();
+  });
+
+  it('Error_422_RN123_muestra_deshaz_la_division_y_recarga', async () => {
+    conSesion();
+    cartaEnElServidor();
+    const lecturas = pedidoEnElServidor(porCobrar());
+    const motivo = 'La cuenta ya está dividida: deshaz la división para reabrir el pedido.';
+    alEnviar(RUTA, problema(422, motivo));
+    await abrirPedido();
+
+    await usuario.click(botonReabrir()!);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(motivo);
+    await waitFor(() => expect(lecturas.total).toBe(2));
+    expect(botonReabrir()).toBeEnabled();
+  });
+
+  it('Error_409_aplica_RF09', async () => {
+    conSesion();
+    cartaEnElServidor();
+    const lecturas = pedidoEnElServidor(porCobrar());
+    alEnviar(RUTA, problema(409, 'Otra persona modificó este pedido al mismo tiempo.'));
+    await abrirPedido();
+
+    await usuario.click(botonReabrir()!);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Otra persona modificó este pedido. Se recargaron los datos.',
+    );
+    await waitFor(() => expect(lecturas.total).toBe(2));
+  });
+
+  it('Error_404_ofrece_volver_al_salon', async () => {
+    conSesion();
+    cartaEnElServidor();
+    pedidoEnElServidor(porCobrar());
+    alEnviar(RUTA, problema(404, 'Pedido no encontrado.'));
+    await abrirPedido();
+
+    await usuario.click(botonReabrir()!);
+
+    const aviso = await screen.findByRole('alert');
+    expect(aviso).toHaveTextContent('Este pedido no existe o lo atiende otro mesero.');
+    expect(within(aviso).getByRole('link', { name: 'Volver al salón' })).toBeInTheDocument();
+  });
+});
+
 describe('RF-08 Salón al día (comanda)', () => {
   afterEach(() => vi.useRealTimers());
 

@@ -15,6 +15,7 @@ import {
   usePostApiPedidosIdDetallesDetalleIdCancelar,
   usePostApiPedidosIdDetallesDetalleIdEntregar,
   usePostApiPedidosIdPedirCuenta,
+  usePostApiPedidosIdReabrir,
 } from '@/api/generado/endpoints/pedidos/pedidos';
 import type { PedidoDetalleDto, PedidoDto } from '@/api/generado/modelos';
 import { formatearHora, formatearSoles } from '@/compartido/formato';
@@ -106,8 +107,9 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
   const pedirCuenta = usePostApiPedidosIdPedirCuenta({
     mutation: { meta: { errorEnPantalla: true } },
   });
+  const reabrir = usePostApiPedidosIdReabrir({ mutation: { meta: { errorEnPantalla: true } } });
   const cancelar = usePostApiPedidosIdCancelar({ mutation: { meta: { errorEnPantalla: true } } });
-  const ocupado = [crear, agregar, entregar, quitar, pedirCuenta, cancelar].some(
+  const ocupado = [crear, agregar, entregar, quitar, pedirCuenta, reabrir, cancelar].some(
     (m) => m.isPending,
   );
 
@@ -163,6 +165,24 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
         },
       );
     }
+  }
+
+  /**
+   * PA-14 (CU-60): pidieron la cuenta y luego otro plato. Sin confirmación: se deshace pidiendo la cuenta otra vez. Si
+   * Caja ya dividió o cobró, el backend responde 422 con el motivo (RN-123); aquí no se cargan las cuentas para saberlo.
+   */
+  function reabrirPedido(id: string) {
+    reabrir.mutate(
+      { id },
+      {
+        onSuccess: (p) => {
+          guardado(p);
+          setVista('carta'); // en tablet vertical estaba en Comanda: se reabre para agregar platos
+          toast.success('Pedido reabierto: ya puedes agregar platos.');
+        },
+        onError: (e) => fallo(e, 'modificar'),
+      },
+    );
   }
 
   // ---------- Carga ----------
@@ -248,13 +268,17 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
       {editable && <PorEnviar borrador={borrador} agotados={agotados} deshabilitado={ocupado} />}
 
       {estado === 'PorCobrar' && (
-        <p
-          role="status"
-          className="flex items-center gap-2 rounded-md border border-advertencia bg-card p-3 text-sm"
-        >
-          <Clock className="size-4 shrink-0" aria-hidden />
-          Cuenta pedida: el pedido espera el cobro en caja.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-advertencia bg-card p-3 text-sm">
+          <p role="status" className="flex items-center gap-2">
+            <Clock className="size-4 shrink-0" aria-hidden />
+            Cuenta pedida: el pedido espera el cobro en caja.
+          </p>
+          {datos && puedeCrear && (
+            <Button variant="outline" disabled={ocupado} onClick={() => reabrirPedido(datos.id)}>
+              {reabrir.isPending ? 'Reabriendo…' : 'Reabrir pedido'}
+            </Button>
+          )}
+        </div>
       )}
 
       {/* Totales y acciones pegados abajo: la acción principal siempre a la vista, aunque la comanda sea larga
