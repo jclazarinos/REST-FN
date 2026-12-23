@@ -4,6 +4,7 @@ import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import type { CuentasDelPedidoDto, PedidoDto, TurnoDto } from '@/api/generado/modelos';
 import { config } from '@/compartido/config';
+import { Permisos } from '@/compartido/permisos';
 import { iniciarSesion } from '@/features/auth';
 import { crearAuth, permisosDeRol } from '@/test/datos';
 import { renderizarApp } from '@/test/renderizar';
@@ -540,6 +541,177 @@ describe('RF-12 Un pago se registra una sola vez', () => {
     await screen.findByRole('alertdialog', { name: 'Comprobante de la cuenta 1' });
     expect(cuerpos).toHaveLength(1);
   });
+});
+
+describe('PA-15 Anular un pago', () => {
+  const RUTA = '/api/pedidos/pedido-12/pagos/p1/anular';
+  const MOTIVO = 'Monto mal digitado';
+  const botonAnular = (monto: string, metodo = 'Efectivo') =>
+    new RegExp(`^Anular pago de S/\\s${monto.replace('.', '\\.')} en ${metodo}$`);
+  const anuladoP1 = (monto: number) =>
+    pago('p1', 'Efectivo', monto, { anuladoEn: '2026-12-19T20:30:00Z', motivoAnulacion: MOTIVO });
+  const admin = () => conSesion(permisosDeRol.administradorLocal);
+
+  async function anularConMotivo(monto = '50.00', motivo = MOTIVO) {
+    await userEvent.click(screen.getByRole('button', { name: botonAnular(monto) }));
+    const d = await screen.findByRole('alertdialog', { name: /^¿Anular el pago de/ });
+    if (motivo) await userEvent.type(within(d).getByLabelText('Motivo'), motivo);
+    return d;
+  }
+
+  it('Anular_pago_con_motivo_devuelve_el_saldo_y_reaparece_cobrar', async () => {
+    admin();
+    const despues = cuentas([cuenta(1, 145.5, { pagos: [anuladoP1(50)] })]);
+    const cuerpos = alEnviar('post', RUTA, despues);
+    await abrirCobro({
+      cuentas: [cuentas([cuenta(1, 145.5, { pagos: [pago('p1', 'Efectivo', 50)] })]), despues],
+    });
+    expect(screen.getByRole('button', { name: cobrar('95.50') })).toBeInTheDocument();
+
+    const d = await anularConMotivo();
+    expect(d).toHaveAccessibleName(/^¿Anular el pago de S\/\s50\.00 en Efectivo de las 15:00\?$/);
+    await userEvent.click(within(d).getByRole('button', { name: 'Anular pago' }));
+
+    expect(await screen.findByText('Pago anulado.')).toBeInTheDocument();
+    expect(cuerpos).toEqual([{ motivo: MOTIVO }]);
+    expect(await screen.findByRole('button', { name: cobrar('145.50') })).toBeInTheDocument();
+    // El anulado queda como rastro (RF-14) y ya no ofrece anularse otra vez.
+    expect(within(tarjeta('Cuenta 1')).getByText('Anulado')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: botonAnular('50.00') })).not.toBeInTheDocument();
+  });
+
+  it('Anular_un_pago_de_pedido_pagado_avisa_que_volvio_a_por_cobrar', async () => {
+    admin();
+    alEnviar('post', RUTA, cuentas([cuenta(1, 145.5, { pagos: [anuladoP1(145.5)] })]));
+    await abrirCobro({
+      pedido: pedidoPorCobrar({ estado: 'Pagado' }),
+      cuentas: [cuentas([cuenta(1, 145.5, { pagos: [pago('p1', 'Efectivo', 145.5)] })])],
+    });
+
+    const d = await anularConMotivo('145.50');
+    await userEvent.click(within(d).getByRole('button', { name: 'Anular pago' }));
+
+    expect(
+      await screen.findByText('Pago anulado. El pedido volvió a Por cobrar.'),
+    ).toBeInTheDocument();
+  });
+
+  it('Sin_motivo_no_se_envia', async () => {
+    admin();
+    const cuerpos = alEnviar('post', RUTA, cuentas([]));
+    await abrirCobro({
+      cuentas: [cuentas([cuenta(1, 145.5, { pagos: [pago('p1', 'Efectivo', 50)] })])],
+    });
+
+    const d = await anularConMotivo('50.00', '   ');
+    await userEvent.click(within(d).getByRole('button', { name: 'Anular pago' }));
+
+    expect(
+      await within(d).findByText('Escribe el motivo: queda registrado en el pago.'),
+    ).toBeInTheDocument();
+    expect(within(d).getByLabelText('Motivo')).toHaveAttribute('aria-invalid', 'true');
+    expect(cuerpos).toHaveLength(0);
+  });
+
+  it('Sin_pagos_anular_no_aparece_anular', async () => {
+    conSesion(permisosDeRol.cajero); // registra pagos, pero anularlos es de un administrador
+    await abrirCobro({
+      cuentas: [cuentas([cuenta(1, 145.5, { pagos: [pago('p1', 'Efectivo', 50)] })])],
+    });
+
+    expect(screen.queryByRole('button', { name: botonAnular('50.00') })).not.toBeInTheDocument();
+  });
+
+  it('Turno_cerrado_no_ofrece_anular', async () => {
+    admin();
+    const deAyer = pago('p1', 'Efectivo', 50, { turnoAbierto: false }); // RN-124: su cierre ya cuadró
+    await abrirCobro({ cuentas: [cuentas([cuenta(1, 145.5, { pagos: [deAyer] })])] });
+
+    expect(screen.queryByRole('button', { name: botonAnular('50.00') })).not.toBeInTheDocument();
+  });
+
+  it('Con_comprobante_vigente_pide_anularlo_primero', async () => {
+    admin();
+    const conBoleta = cuenta(1, 145.5, {
+      pagos: [pago('p1', 'Efectivo', 145.5)],
+      comprobantes: [{ id: 'comp-1', tipo: 'Boleta', numero: 'B001-123', estadoSunat: 'Aceptado' }],
+    });
+    await abrirCobro({
+      pedido: pedidoPorCobrar({ estado: 'Pagado' }),
+      cuentas: [cuentas([conBoleta])],
+    });
+
+    expect(
+      within(tarjeta('Cuenta 1')).getByText('Para anularlo, primero anula la boleta B001-123.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: botonAnular('145.50') })).not.toBeInTheDocument();
+  });
+
+  it('Solo_con_pagos_anular_entra_al_cobro', async () => {
+    conSesion([Permisos.PagosAnular]);
+    await abrirCobro({
+      cuentas: [cuentas([cuenta(1, 145.5, { pagos: [pago('p1', 'Efectivo', 50)] })])],
+    });
+
+    expect(screen.getByRole('button', { name: botonAnular('50.00') })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: cobrar('95.50') })).toBeDisabled();
+  });
+
+  it('Con_un_pago_anulado_ya_no_se_ofrece_dividir', async () => {
+    conSesion(permisosDeRol.cajero);
+    // Lo pagado volvió a 0, pero el rastro del anulado no se borra: dividir respondería 422 (RN-125, RN-37).
+    await abrirCobro({
+      cuentas: [cuentas([cuenta(1, 145.5, { pagos: [anuladoP1(50)] })])],
+    });
+
+    expect(screen.queryByRole('button', { name: 'Dividir cuenta' })).not.toBeInTheDocument();
+    expect(
+      screen.getByText('Con pagos registrados, la división ya no se puede cambiar.'),
+    ).toBeInTheDocument();
+  });
+
+  it('Doble_toque_en_anular_envia_una_sola_anulacion', async () => {
+    admin();
+    const cuerpos = alEnviar('post', RUTA, cuentas([cuenta(1, 145.5, { pagos: [anuladoP1(50)] })]));
+    await abrirCobro({
+      cuentas: [cuentas([cuenta(1, 145.5, { pagos: [pago('p1', 'Efectivo', 50)] })])],
+    });
+
+    const d = await anularConMotivo();
+    const confirmar = within(d).getByRole('button', { name: 'Anular pago' });
+    fireEvent.click(confirmar);
+    fireEvent.click(confirmar);
+
+    expect(await screen.findByText('Pago anulado.')).toBeInTheDocument();
+    expect(cuerpos).toHaveLength(1);
+  });
+
+  it.each([
+    [422, problema(422, 'El turno de este pago ya cerró.'), 'El turno de este pago ya cerró.'],
+    [409, problema(409), 'Otra persona modificó este pedido. Se recargaron los datos.'],
+    [
+      0,
+      HttpResponse.error(),
+      'No se pudo confirmar la anulación: se recargaron las cuentas. Revísalas antes de reintentar.',
+    ],
+  ])(
+    'Error_%s_al_anular_muestra_el_motivo_y_recarga_sin_reintentar',
+    async (_, respuesta, texto) => {
+      admin();
+      alEnviar('post', RUTA, respuesta);
+      const { lecturasDeCuentas } = await abrirCobro({
+        cuentas: [cuentas([cuenta(1, 145.5, { pagos: [pago('p1', 'Efectivo', 50)] })])],
+      });
+
+      const d = await anularConMotivo();
+      await userEvent.click(within(d).getByRole('button', { name: 'Anular pago' }));
+
+      const aviso = await screen.findByRole('alert');
+      expect(aviso).toHaveTextContent(texto);
+      expect(within(aviso).queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument();
+      await waitFor(() => expect(lecturasDeCuentas.total).toBeGreaterThan(1));
+    },
+  );
 });
 
 describe('RF-14 Pagos anulados y ajustados a la vista', () => {

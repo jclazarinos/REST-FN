@@ -54,6 +54,7 @@ export const permisosDeRol = {
     'caja.operar',
     'caja.ver_cierres',
     'pagos.registrar',
+    'pagos.anular',
     'cuentas.dividir',
     'comprobantes.emitir',
     'comprobantes.anular',

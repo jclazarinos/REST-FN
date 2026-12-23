@@ -58,7 +58,15 @@ function rutasDeCaja(): RouteObject[] {
   );
   return [
     { path: '/caja/por-cobrar', element: conPagos(<PorCobrarPagina />) },
-    { path: '/caja/pedidos/:pedidoId', element: conPagos(<CobrarPagina />) },
+    {
+      // PA-15: quien solo anula pagos (pagos.anular) también entra al cobro; cada acción se muestra según su permiso.
+      path: '/caja/pedidos/:pedidoId',
+      element: (
+        <RutaProtegida permiso={[Permisos.PagosRegistrar, Permisos.PagosAnular]}>
+          <CobrarPagina />
+        </RutaProtegida>
+      ),
+    },
   ];
 }
 

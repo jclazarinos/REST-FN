@@ -27,6 +27,7 @@ export const Permisos = {
   CajaOperar: 'caja.operar',
   CajaVerCierres: 'caja.ver_cierres',
   PagosRegistrar: 'pagos.registrar',
+  PagosAnular: 'pagos.anular',
   CuentasDividir: 'cuentas.dividir',
   ComprobantesEmitir: 'comprobantes.emitir',
   ComprobantesAnular: 'comprobantes.anular',

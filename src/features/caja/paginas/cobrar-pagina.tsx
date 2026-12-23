@@ -11,7 +11,7 @@ import {
   usePutApiPedidosPedidoIdDivision,
 } from '@/api/generado/endpoints/cobros/cobros';
 import { useObtenerPedido } from '@/api/generado/endpoints/pedidos/pedidos';
-import type { CuentaDto, CuentasDelPedidoDto, PedidoDto } from '@/api/generado/modelos';
+import type { CuentaDto, CuentasDelPedidoDto, PagoDto, PedidoDto } from '@/api/generado/modelos';
 import { alDia } from '@/compartido/al-dia';
 import { formatearHora, formatearSoles } from '@/compartido/formato';
 import { describirTipo } from '@/compartido/pedido';
@@ -23,13 +23,14 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSesion, useTienePermiso } from '@/features/auth';
 import { DialogoCliente, DialogoDescuento, DialogoPromocion } from '../componentes/ajustes-pedido';
+import { DialogoAnularPago } from '../componentes/dialogo-anular-pago';
 import { DialogoDivision } from '../componentes/dialogo-division';
 import { DialogoPago, type CuentaACobrar } from '../componentes/dialogo-pago';
 import { EmitirComprobante, ReimprimirComprobante } from '../componentes/emitir-comprobante';
 import { ListaPagos } from '../componentes/lista-pagos';
 import { INTERVALO_COBRO, useRecargarCobro } from '../consultas';
 import { useErroresDelCobro, type AccionDeCobro } from '../errores-cobro';
-import { nombreDeCuenta, TEXTO_TIPO_COMPROBANTE } from '../estados';
+import { nombreDeCuenta, TEXTO_METODO, TEXTO_TIPO_COMPROBANTE } from '../estados';
 import { useTurnoActual } from '../turno';
 
 /**
@@ -49,7 +50,8 @@ type Dialogo =
   | { tipo: 'promocion' }
   | { tipo: 'cliente' }
   | { tipo: 'comprobante'; cuenta: CuentaDto }
-  | { tipo: 'reimprimir'; comprobanteId: string };
+  | { tipo: 'reimprimir'; comprobanteId: string }
+  | { tipo: 'anular'; pago: PagoDto };
 
 function Cobro({ pedidoId }: { pedidoId: string }) {
   const queryClient = useQueryClient();
@@ -61,6 +63,7 @@ function Cobro({ pedidoId }: { pedidoId: string }) {
   const aplicaPromociones = useTienePermiso(Permisos.PromocionesAplicar);
   const gestionaClientes = useTienePermiso(Permisos.ClientesGestionar);
   const emite = useTienePermiso(Permisos.ComprobantesEmitir);
+  const anula = useTienePermiso(Permisos.PagosAnular);
 
   const pedido = useObtenerPedido(pedidoId, { query: alDia(INTERVALO_COBRO) });
   const cuentas = useGetApiPedidosPedidoIdCuentas(pedidoId, { query: alDia(INTERVALO_COBRO) });
@@ -101,6 +104,12 @@ function Cobro({ pedidoId }: { pedidoId: string }) {
     if (emite && cuenta?.estado === 'Pagada') setDialogo({ tipo: 'comprobante', cuenta });
   }
 
+  function anulado(nuevas: CuentasDelPedidoDto) {
+    // Si el pedido estaba Pagado, vuelve a Por cobrar (RN-83 sin el pago) y su mesa se ocupa otra vez.
+    const volvio = pedido.data?.estado === 'Pagado' && nuevas.estado === 'PorCobrar';
+    hecho(volvio ? 'Pago anulado. El pedido volvió a Por cobrar.' : 'Pago anulado.', nuevas);
+  }
+
   // ---------- Carga ----------
 
   if (pedido.isPending || cuentas.isPending) return <CobroCargando />;
@@ -137,7 +146,9 @@ function Cobro({ pedidoId }: { pedidoId: string }) {
   const porCobrar = p.estado === 'PorCobrar';
   const sinTurno = !operaCaja || turno.data === null;
   const puedeCobrar = registraPagos && porCobrar && !sinTurno;
-  const sinPagos = c.pagado === 0;
+  // Ningún pago, ni siquiera anulado: el rastro de un anulado no se borra y con él la división ya no cambia (RN-125,
+  // RN-37: 422). Mirar `pagado` no basta: tras anular el único pago vuelve a 0.
+  const sinPagos = c.cuentas.every((x) => x.pagos.length === 0);
   const dividido = c.cuentas.length > 1;
   const ocupado = dividir.isPending || deshacer.isPending;
   const platos = p.detalles.filter((d) => d.estadoCocina !== 'Cancelado');
@@ -328,6 +339,8 @@ function Cobro({ pedidoId }: { pedidoId: string }) {
                 cuenta={cuenta}
                 puedeCobrar={puedeCobrar && !ocupado}
                 puedeEmitir={emite}
+                puedeAnular={anula}
+                onAnular={(pago) => setDialogo({ tipo: 'anular', pago })}
                 onCobrar={() =>
                   setDialogo({
                     tipo: 'pago',
@@ -352,6 +365,13 @@ function Cobro({ pedidoId }: { pedidoId: string }) {
         onCerrar={() => setDialogo(null)}
         onPagado={pagado}
         onError={(e) => fallo(e, 'pago')}
+      />
+      <DialogoAnularPago
+        pedidoId={pedidoId}
+        pago={dialogo?.tipo === 'anular' ? dialogo.pago : null}
+        onCerrar={() => setDialogo(null)}
+        onAnulado={anulado}
+        onError={(e) => fallo(e, 'anulacion')}
       />
       <DialogoDivision
         abierto={dialogo?.tipo === 'division'}
@@ -406,6 +426,8 @@ function TarjetaCuenta({
   cuenta,
   puedeCobrar,
   puedeEmitir,
+  puedeAnular,
+  onAnular,
   onCobrar,
   onEmitir,
   onReimprimir,
@@ -413,6 +435,8 @@ function TarjetaCuenta({
   cuenta: CuentaDto & { virtual?: boolean };
   puedeCobrar: boolean;
   puedeEmitir: boolean;
+  puedeAnular: boolean;
+  onAnular: (pago: PagoDto) => void;
   onCobrar: () => void;
   onEmitir: () => void;
   onReimprimir: (comprobanteId: string) => void;
@@ -447,7 +471,21 @@ function TarjetaCuenta({
           {cuenta.items.map((i) => `${i.cantidad} × ${i.producto}`).join(', ')}
         </p>
       )}
-      <ListaPagos pagos={cuenta.pagos} etiqueta={`Pagos de ${nombre}`} />
+      <ListaPagos
+        pagos={cuenta.pagos}
+        etiqueta={`Pagos de ${nombre}`}
+        acciones={
+          puedeAnular
+            ? (pago) => (
+                <AccionesDelPago
+                  pago={pago}
+                  comprobantes={cuenta.comprobantes}
+                  onAnular={() => onAnular(pago)}
+                />
+              )
+            : undefined
+        }
+      />
       {!pagada && (
         <Button className="w-full" size="lg" disabled={!puedeCobrar} onClick={onCobrar}>
           Cobrar {formatearSoles(cuenta.saldo)}
@@ -476,6 +514,42 @@ function TarjetaCuenta({
         </div>
       )}
     </li>
+  );
+}
+
+/**
+ * PA-15 · Lo que se puede hacer con un pago VIGENTE (ListaPagos no llama esto para los anulados, RF-14).
+ * Se anula solo con su turno abierto (RN-124, dato de RN-133) y sin comprobante vigente en la cuenta: primero se anula
+ * el comprobante (CU-34). Con el turno ya cerrado, la salida es ajustar (PA-16).
+ */
+function AccionesDelPago({
+  pago,
+  comprobantes,
+  onAnular,
+}: {
+  pago: PagoDto;
+  comprobantes: CuentaDto['comprobantes'];
+  onAnular: () => void;
+}) {
+  if (!pago.turnoAbierto) return null;
+  if (comprobantes.length > 0) {
+    const cuales = comprobantes
+      .map((c) => `la ${TEXTO_TIPO_COMPROBANTE[c.tipo].toLowerCase()} ${c.numero}`)
+      .join(' y ');
+    return <p className="text-xs text-muted-foreground">Para anularlo, primero anula {cuales}.</p>;
+  }
+  return (
+    <div className="flex justify-end">
+      <Button
+        size="sm"
+        variant="outline"
+        className="border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
+        aria-label={`Anular pago de ${formatearSoles(pago.monto)} en ${TEXTO_METODO[pago.metodo]}`}
+        onClick={onAnular}
+      >
+        Anular
+      </Button>
+    </div>
   );
 }
 

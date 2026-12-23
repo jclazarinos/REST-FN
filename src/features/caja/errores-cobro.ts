@@ -3,11 +3,19 @@ import { ErrorApi } from '@/api/error-api';
 import { mensajeDeError } from '@/compartido/errores';
 import { useRecargarCobro } from './consultas';
 
-export type AccionDeCobro = 'pago' | 'otra';
+export type AccionDeCobro = 'pago' | 'anulacion' | 'otra';
+
+/** Sin red no se sabe si llegó: se avisa así, sin ofrecer reintentar a ciegas. */
+const SIN_CONFIRMAR: Partial<Record<AccionDeCobro, string>> = {
+  pago: 'No se pudo confirmar el pago: se recargaron las cuentas. Revísalas antes de volver a cobrar.',
+  anulacion:
+    'No se pudo confirmar la anulación: se recargaron las cuentas. Revísalas antes de reintentar.',
+};
 
 /**
  * RF-12 · Un pago se registra una sola vez. Sobre el traductor de RF-04:
- *  - Sin red en un PAGO no se sabe si llegó: se recarga todo y se pide revisar las cuentas; nunca "Reintentar".
+ *  - Sin red en un PAGO (o en su anulación, PA-15) no se sabe si llegó: se recarga todo y se pide revisar las
+ *    cuentas; nunca "Reintentar".
  *  - 409 (RN-73) o 422 (supera el saldo, ya pagada, ya no está Por cobrar, sin turno…): se recarga todo y se muestra el
  *    motivo. Si el turno se cerró, la recarga lo descubre y la pantalla muestra el aviso de RF-10.
  * Ninguna escritura se reintenta sola (mutations retry: 0, app/query-client.ts).
@@ -22,9 +30,7 @@ export function useErroresDelCobro(pedidoId: string) {
 
       return mensajeDeError(error, {
         porCodigo: {
-          ...(accion === 'pago' && {
-            0: 'No se pudo confirmar el pago: se recargaron las cuentas. Revísalas antes de volver a cobrar.',
-          }),
+          ...(SIN_CONFIRMAR[accion] && { 0: SIN_CONFIRMAR[accion] }),
           409: 'Otra persona modificó este pedido. Se recargaron los datos.',
         },
         generico: 'No se pudo guardar. Inténtalo de nuevo.',
