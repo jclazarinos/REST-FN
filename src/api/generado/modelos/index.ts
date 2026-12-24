@@ -19,6 +19,7 @@ export * from './asignacionDto';
 export * from './asignarClienteRequest';
 export * from './asignarLocalRequest';
 export * from './authResponse';
+export * from './cajeroDto';
 export * from './cambiarDisponibilidadRequest';
 export * from './cambiarEstadoPlatoRequest';
 export * from './cambiarLocalRequest';

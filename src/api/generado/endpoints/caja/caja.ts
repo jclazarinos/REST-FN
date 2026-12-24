@@ -22,6 +22,7 @@ import type {
 
 import type {
   AbrirTurnoRequest,
+  CajeroDto,
   CerrarTurnoRequest,
   GetApiCajaTurnosParams,
   ProblemDetails,
@@ -550,6 +551,145 @@ export const usePostApiCajaTurnosActualCerrar = <
 > => {
   return useMutation(getPostApiCajaTurnosActualCerrarMutationOptions(options), queryClient);
 };
+export const getGetApiCajaTurnosCajerosUrl = () => {
+  return `/api/caja/turnos/cajeros`;
+};
+
+/**
+ * @summary CU-31: los cajeros con turnos en el local, por nombre (para filtrar los cierres).
+ */
+export const getApiCajaTurnosCajeros = async (
+  options?: Parameters<typeof clienteHttp>[1],
+): Promise<CajeroDto[]> => {
+  return clienteHttp<CajeroDto[]>(getGetApiCajaTurnosCajerosUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetApiCajaTurnosCajerosQueryKey = () => {
+  const queryKey = [`/api/caja/turnos/cajeros`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>,
+    ErrorType<ProblemDetails>
+  >;
+};
+
+export const getGetApiCajaTurnosCajerosQueryOptions = <
+  TData = Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>,
+  TError = ErrorType<ProblemDetails>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof clienteHttp>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetApiCajaTurnosCajerosQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>> = ({
+    signal,
+  }) => getApiCajaTurnosCajeros({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>, TError> };
+};
+
+export type GetApiCajaTurnosCajerosQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>
+>;
+export type GetApiCajaTurnosCajerosQueryError = ErrorType<ProblemDetails>;
+
+/** @summary CU-31: los cajeros con turnos en el local, por nombre (para filtrar los cierres). */
+export function useGetApiCajaTurnosCajeros<
+  TData = Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>,
+          TError,
+          Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>, TError>;
+};
+/** @summary CU-31: los cajeros con turnos en el local, por nombre (para filtrar los cierres). */
+export function useGetApiCajaTurnosCajeros<
+  TData = Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>,
+          TError,
+          Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>, TError>;
+};
+/** @summary CU-31: los cajeros con turnos en el local, por nombre (para filtrar los cierres). */
+export function useGetApiCajaTurnosCajeros<
+  TData = Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>, TError>;
+};
+/** @summary CU-31: los cajeros con turnos en el local, por nombre (para filtrar los cierres). */
+export function useGetApiCajaTurnosCajeros<
+  TData = Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>, TError>;
+} {
+  const queryOptions = getGetApiCajaTurnosCajerosQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiCajaTurnosCajeros>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getObtenerTurnoUrl = (id: string) => {
   return `/api/caja/turnos/${id}`;
 };

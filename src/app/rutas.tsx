@@ -1,7 +1,14 @@
 import type { ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
 import { ElegirLocalPagina, LoginPagina, MiCuentaPagina, RutaProtegida } from '@/features/auth';
-import { CobrarPagina, MiTurnoPagina, PorCobrarPagina } from '@/features/caja';
+import {
+  CierrePagina,
+  CierresPagina,
+  CobrarPagina,
+  ComprobantePagina,
+  ComprobantesPagina,
+  PorCobrarPagina,
+} from '@/features/caja';
 import { AgotadosPagina, CategoriasPagina, ProductoPagina } from '@/features/carta';
 import { CocinaPagina } from '@/features/cocina';
 import {
@@ -16,6 +23,7 @@ import { PersonalPagina, PersonaPagina } from '@/features/personal';
 import { Permisos, type Permiso } from '@/compartido/permisos';
 import { ComandaPagina, PedidosDeHoyPagina, PlanoSalonPagina } from '@/features/salon';
 import { AdministracionPagina } from './administracion-pagina';
+import { CajaSeccion } from './caja-seccion';
 import { CartaSeccion } from './carta-seccion';
 import { InicioPagina } from './inicio-pagina';
 import { Layout } from './layout';
@@ -37,7 +45,8 @@ const PAGINAS: Partial<Record<string, ReactNode>> = {
   '/salon': <PlanoSalonPagina />,
   '/cocina': <CocinaPagina />,
   '/delivery': <PanelDeliveryPagina />,
-  '/caja': <MiTurnoPagina />,
+  '/caja': <CajaSeccion />,
+  '/comprobantes': <ComprobantesPagina />,
   '/carta': <CartaSeccion />,
   '/administracion': <AdministracionPagina />,
 };
@@ -65,12 +74,26 @@ function rutasDelSalon(): RouteObject[] {
   ];
 }
 
-/** Caja (PA-08 a PA-11). Por cobrar es la única entrada al cobro (decisión del 2026-12-19). */
+/** Caja (PA-08 a PA-11, PA-38, PA-39 y PA-41). Por cobrar es la única entrada al cobro (decisión del 2026-12-19). */
 function rutasDeCaja(): RouteObject[] {
   const conPagos = (pagina: ReactNode) => (
     <RutaProtegida permiso={Permisos.PagosRegistrar}>{pagina}</RutaProtegida>
   );
+  const conCierres = (pagina: ReactNode) => (
+    <RutaProtegida permiso={Permisos.CajaVerCierres}>{pagina}</RutaProtegida>
+  );
   return [
+    { path: '/caja/cierres', element: conCierres(<CierresPagina />) },
+    { path: '/caja/cierres/:turnoId', element: conCierres(<CierrePagina />) },
+    {
+      // PA-41: verlo exige lo mismo que la sección (emitir o anular); cada acción se muestra según su permiso.
+      path: '/comprobantes/:comprobanteId',
+      element: (
+        <RutaProtegida permiso={SECCIONES.find((s) => s.ruta === '/comprobantes')!.permisos}>
+          <ComprobantePagina />
+        </RutaProtegida>
+      ),
+    },
     { path: '/caja/por-cobrar', element: conPagos(<PorCobrarPagina />) },
     {
       // PA-15: quien solo anula pagos (pagos.anular) también entra al cobro; cada acción se muestra según su permiso.

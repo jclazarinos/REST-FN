@@ -317,6 +317,17 @@ export const PostApiCajaTurnosActualCerrarResponse = zod
   .describe('El turno con lo cobrado por método (CU-46, CU-31 detalle).');
 
 /**
+ * @summary CU-31: los cajeros con turnos en el local, por nombre (para filtrar los cierres).
+ */
+export const GetApiCajaTurnosCajerosResponseItem = zod
+  .object({
+    id: zod.uuid(),
+    nombre: zod.string(),
+  })
+  .describe('Un cajero con turnos en el local: las opciones del filtro de los cierres (CU-31).');
+export const GetApiCajaTurnosCajerosResponse = zod.array(GetApiCajaTurnosCajerosResponseItem);
+
+/**
  * @summary CU-31: un turno del local con lo cobrado por método.
  */
 export const ObtenerTurnoParams = zod.object({

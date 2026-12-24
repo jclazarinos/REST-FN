@@ -579,6 +579,39 @@
         }
       }
     },
+    "/api/caja/turnos/cajeros": {
+      "get": {
+        "tags": [
+          "Caja"
+        ],
+        "summary": "CU-31: los cajeros con turnos en el local, por nombre (para filtrar los cierres).",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CajeroDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/caja/turnos/{id}": {
       "get": {
         "tags": [
@@ -2213,7 +2246,7 @@
         "tags": [
           "Comprobantes"
         ],
-        "summary": "CU-49: comprobantes del local, del más reciente al más antiguo (filtros: fecha, tipo, estado, estadoSunat, numero).",
+        "summary": "CU-49: comprobantes del local, del más reciente al más antiguo (filtros: fecha, tipo, estado, estadoSunat, bajaPendiente, numero).",
         "parameters": [
           {
             "name": "Fecha",
@@ -2242,6 +2275,14 @@
             "in": "query",
             "schema": {
               "$ref": "#/components/schemas/EstadoSunat"
+            }
+          },
+          {
+            "name": "BajaPendiente",
+            "in": "query",
+            "description": "RN-140: true, solo los anulados cuya baja SUNAT todavía no aceptó.",
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -2364,7 +2405,7 @@
         "tags": [
           "Comprobantes"
         ],
-        "summary": "CU-34: Emitido → Anulado con motivo; si SUNAT lo había aceptado, se comunica la baja. Ya anulado: 422.",
+        "summary": "CU-34: Emitido → Anulado con motivo; si SUNAT lo había aceptado, se comunica la baja (sin respuesta, queda pendiente, RN-140). Ya anulado: 422.",
         "parameters": [
           {
             "name": "id",
@@ -2455,7 +2496,7 @@
         "tags": [
           "Comprobantes"
         ],
-        "summary": "CU-37: reenvía a SUNAT una boleta o factura Pendiente. Aceptada, rechazada, anulada o nota de venta: 422.",
+        "summary": "CU-37 y CU-67: reenvía a SUNAT una boleta o factura Pendiente, o la baja pendiente de una anulada. Nada que\nreenviar (aceptada, rechazada, baja ya aceptada o nota de venta): 422.",
         "parameters": [
           {
             "name": "id",
@@ -8107,6 +8148,23 @@
           }
         }
       },
+      "CajeroDto": {
+        "required": [
+          "id",
+          "nombre"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nombre": {
+            "type": "string"
+          }
+        },
+        "description": "Un cajero con turnos en el local: las opciones del filtro de los cierres (CU-31)."
+      },
       "CambiarDisponibilidadRequest": {
         "required": [
           "agotado"
@@ -8546,6 +8604,7 @@
           "estado",
           "motivoAnulacion",
           "estadoSunat",
+          "bajaPendiente",
           "entornoSunat",
           "enlacePdf",
           "hash",
@@ -8637,6 +8696,9 @@
               }
             ]
           },
+          "bajaPendiente": {
+            "type": "boolean"
+          },
           "entornoSunat": {
             "type": [
               "null",
@@ -8695,6 +8757,7 @@
           "total",
           "estado",
           "estadoSunat",
+          "bajaPendiente",
           "creadoEn"
         ],
         "type": "object",
@@ -8741,12 +8804,15 @@
               }
             ]
           },
+          "bajaPendiente": {
+            "type": "boolean"
+          },
           "creadoEn": {
             "type": "string",
             "format": "date-time"
           }
         },
-        "description": "Una fila del listado (CU-49)."
+        "description": "Una fila del listado (CU-49). BajaPendiente: anulado aquí, pero SUNAT aún no aceptó la baja (RN-140)."
       },
       "CorregirEntregaRequest": {
         "required": [

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, Printer, ReceiptText, Wallet } from 'lucide-react';
+import { History, Printer, ReceiptText, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router';
@@ -10,10 +10,10 @@ import {
   usePostApiCajaTurnos,
   usePostApiCajaTurnosActualCerrar,
 } from '@/api/generado/endpoints/caja/caja';
-import type { AjusteDto, TurnoDto } from '@/api/generado/modelos';
+import type { TurnoDto } from '@/api/generado/modelos';
 import { falloLaCarga } from '@/compartido/consulta';
 import { esConflicto, mostrarEnFormulario } from '@/compartido/errores';
-import { formatearFechaHora, formatearHora, formatearSoles } from '@/compartido/formato';
+import { formatearFechaHora, formatearSoles } from '@/compartido/formato';
 import { imprimir } from '@/compartido/impresion';
 import { esquemaMonto, restar } from '@/compartido/montos';
 import { Permisos } from '@/compartido/permisos';
@@ -35,8 +35,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { ZonaDeImpresion } from '@/components/zona-de-impresion';
 import { useSesion, useTienePermiso } from '@/features/auth';
+import { CobradoPorMetodo, Dato, ListaDeAjustes } from '../componentes/cuadre-del-turno';
 import { TicketCierre } from '../componentes/ticket-cierre';
-import { describirDiferencia, TEXTO_METODO } from '../estados';
+import { describirDiferencia } from '../estados';
 import { claveTurnoActual, useTurnoActual } from '../turno';
 
 /**
@@ -45,12 +46,23 @@ import { claveTurnoActual, useTurnoActual } from '../turno';
  */
 export function MiTurnoPagina() {
   const operaCaja = useTienePermiso(Permisos.CajaOperar);
+  const veCierres = useTienePermiso(Permisos.CajaVerCierres);
   const turno = useTurnoActual({ habilitado: operaCaja });
   const [cerrado, setCerrado] = useState<TurnoDto | null>(null);
 
   return (
     <main className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
-      <h1 className="text-2xl font-semibold">Caja</h1>
+      <header className="flex flex-wrap items-center gap-3">
+        <h1 className="flex-1 text-2xl font-semibold">Caja</h1>
+        {veCierres && (
+          <Button asChild variant="outline">
+            <Link to="/caja/cierres">
+              <History aria-hidden />
+              Cierres del local
+            </Link>
+          </Button>
+        )}
+      </header>
       {!operaCaja ? (
         <p className="rounded-lg border bg-card p-6 text-center text-muted-foreground">
           Para cobrar hay que abrir un turno de caja, y tu rol no opera caja (permiso caja.operar).
@@ -166,7 +178,11 @@ function TurnoAbierto({ turno, onCerrado }: { turno: TurnoDto; onCerrado: (t: Tu
           />
         </dl>
         <CobradoPorMetodo turno={turno} />
-        <AjustesDelTurno ajustes={turno.ajustes} />
+        <ListaDeAjustes
+          titulo="Ajustes anotados en este turno"
+          ayuda="No cambian tu efectivo esperado."
+          ajustes={turno.ajustes}
+        />
         <Button asChild size="lg" className="w-full">
           <Link to="/caja/por-cobrar">
             <ReceiptText aria-hidden />
@@ -176,66 +192,6 @@ function TurnoAbierto({ turno, onCerrado }: { turno: TurnoDto; onCerrado: (t: Tu
       </section>
       <CerrarTurno turno={turno} onCerrado={onCerrado} />
     </>
-  );
-}
-
-function CobradoPorMetodo({ turno }: { turno: TurnoDto }) {
-  if (turno.totalesPorMetodo.length === 0) {
-    return <p className="text-sm text-muted-foreground">Aún no hay cobros en este turno.</p>;
-  }
-  return (
-    <table className="w-full text-sm">
-      <caption className="sr-only">Cobrado por método</caption>
-      <thead className="text-left text-muted-foreground">
-        <tr className="border-b">
-          <th className="py-2">Método</th>
-          <th className="py-2 text-right">Pagos</th>
-          <th className="py-2 text-right">Total</th>
-        </tr>
-      </thead>
-      <tbody>
-        {turno.totalesPorMetodo.map((t) => (
-          <tr key={t.metodo} className="border-b last:border-0">
-            <td className="py-2">{TEXTO_METODO[t.metodo]}</td>
-            <td className="py-2 text-right tabular-nums">{t.pagos}</td>
-            <td className="py-2 text-right tabular-nums">{formatearSoles(t.total)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-/**
- * PA-16 · Los ajustes de método anotados en este turno (CU-64) sobre pagos de turnos ya cerrados. No cambian el
- * efectivo esperado ni lo cobrado (RN-132): nadie movió dinero hoy; solo corrigen los reportes del día del pedido.
- */
-function AjustesDelTurno({ ajustes }: { ajustes: AjusteDto[] }) {
-  if (ajustes.length === 0) return null;
-  return (
-    <section aria-labelledby="titulo-ajustes" className="space-y-2">
-      <h3 id="titulo-ajustes" className="text-sm font-medium">
-        Ajustes anotados en este turno
-      </h3>
-      <p className="text-sm text-muted-foreground">No cambian tu efectivo esperado.</p>
-      <ul className="divide-y rounded-md border text-sm">
-        {ajustes.map((a) => (
-          <li key={a.id} className="space-y-1 p-3">
-            <div className="flex justify-between gap-3">
-              <span>
-                {formatearHora(a.creadoEn)} · {TEXTO_METODO[a.metodoOrigen]}{' '}
-                <ArrowRight aria-hidden className="inline size-3" />
-                <span className="sr-only"> a </span> {TEXTO_METODO[a.metodoDestino]}
-              </span>
-              <span className="tabular-nums">{formatearSoles(a.monto)}</span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {a.motivo} · por {a.registradoPor}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 
@@ -412,25 +368,6 @@ function TurnoCerrado({ turno, onAbrirOtro }: { turno: TurnoDto; onAbrirOtro: ()
         <TicketCierre turno={turno} local={local} />
       </ZonaDeImpresion>
     </section>
-  );
-}
-
-function Dato({
-  etiqueta,
-  valor,
-  fuerte = false,
-}: {
-  etiqueta: string;
-  valor: string;
-  fuerte?: boolean;
-}) {
-  return (
-    <div className="rounded-md border p-3">
-      <dt className="text-sm text-muted-foreground">{etiqueta}</dt>
-      <dd className={fuerte ? 'text-xl font-semibold tabular-nums' : 'text-lg tabular-nums'}>
-        {valor}
-      </dd>
-    </div>
   );
 }
 

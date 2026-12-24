@@ -81,6 +81,7 @@ export const PostApiPedidosPedidoIdCuentasNumeroComprobantesResponse = zod
       .describe('RN-48: un comprobante solo pasa de Emitido a Anulado.'),
     motivoAnulacion: zod.string().nullable(),
     estadoSunat: zod.union([zod.null(), zod.enum(['Pendiente', 'Aceptado', 'Rechazado'])]),
+    bajaPendiente: zod.boolean(),
     entornoSunat: zod.string().nullable(),
     enlacePdf: zod.string().nullable(),
     hash: zod.string().nullable(),
@@ -125,7 +126,7 @@ export const PostApiPedidosPedidoIdCuentasNumeroComprobantesResponse = zod
   );
 
 /**
- * @summary CU-49: comprobantes del local, del más reciente al más antiguo (filtros: fecha, tipo, estado, estadoSunat, numero).
+ * @summary CU-49: comprobantes del local, del más reciente al más antiguo (filtros: fecha, tipo, estado, estadoSunat, bajaPendiente, numero).
  */
 export const getApiComprobantesQueryNumeroRegExp = new RegExp('^[A-Za-z0-9]{4}-\\d{1,9}$');
 export const getApiComprobantesQueryPaginaMin = 1;
@@ -139,6 +140,10 @@ export const GetApiComprobantesQueryParams = zod.object({
   Tipo: zod.enum(['NotaVenta', 'Boleta', 'Factura']).optional(),
   Estado: zod.enum(['Emitido', 'Anulado']).optional(),
   EstadoSunat: zod.enum(['Pendiente', 'Aceptado', 'Rechazado']).optional(),
+  BajaPendiente: zod
+    .boolean()
+    .optional()
+    .describe('RN-140: true, solo los anulados cuya baja SUNAT todavía no aceptó.'),
   Numero: zod.string().regex(getApiComprobantesQueryNumeroRegExp).optional(),
   Pagina: zod
     .int()
@@ -172,9 +177,12 @@ export const GetApiComprobantesResponse = zod
             .enum(['Emitido', 'Anulado'])
             .describe('RN-48: un comprobante solo pasa de Emitido a Anulado.'),
           estadoSunat: zod.union([zod.null(), zod.enum(['Pendiente', 'Aceptado', 'Rechazado'])]),
+          bajaPendiente: zod.boolean(),
           creadoEn: zod.iso.datetime({ offset: true }),
         })
-        .describe('Una fila del listado (CU-49).'),
+        .describe(
+          'Una fila del listado (CU-49). BajaPendiente: anulado aquí, pero SUNAT aún no aceptó la baja (RN-140).',
+        ),
     ),
     pagina: zod.int(),
     tamano: zod.int(),
@@ -214,6 +222,7 @@ export const ObtenerComprobanteResponse = zod
       .describe('RN-48: un comprobante solo pasa de Emitido a Anulado.'),
     motivoAnulacion: zod.string().nullable(),
     estadoSunat: zod.union([zod.null(), zod.enum(['Pendiente', 'Aceptado', 'Rechazado'])]),
+    bajaPendiente: zod.boolean(),
     entornoSunat: zod.string().nullable(),
     enlacePdf: zod.string().nullable(),
     hash: zod.string().nullable(),
@@ -258,7 +267,7 @@ export const ObtenerComprobanteResponse = zod
   );
 
 /**
- * @summary CU-34: Emitido → Anulado con motivo; si SUNAT lo había aceptado, se comunica la baja. Ya anulado: 422.
+ * @summary CU-34: Emitido → Anulado con motivo; si SUNAT lo había aceptado, se comunica la baja (sin respuesta, queda pendiente, RN-140). Ya anulado: 422.
  */
 export const PostApiComprobantesIdAnularParams = zod.object({
   id: zod.uuid(),
@@ -302,6 +311,7 @@ export const PostApiComprobantesIdAnularResponse = zod
       .describe('RN-48: un comprobante solo pasa de Emitido a Anulado.'),
     motivoAnulacion: zod.string().nullable(),
     estadoSunat: zod.union([zod.null(), zod.enum(['Pendiente', 'Aceptado', 'Rechazado'])]),
+    bajaPendiente: zod.boolean(),
     entornoSunat: zod.string().nullable(),
     enlacePdf: zod.string().nullable(),
     hash: zod.string().nullable(),
@@ -346,7 +356,8 @@ export const PostApiComprobantesIdAnularResponse = zod
   );
 
 /**
- * @summary CU-37: reenvía a SUNAT una boleta o factura Pendiente. Aceptada, rechazada, anulada o nota de venta: 422.
+ * @summary CU-37 y CU-67: reenvía a SUNAT una boleta o factura Pendiente, o la baja pendiente de una anulada. Nada que
+reenviar (aceptada, rechazada, baja ya aceptada o nota de venta): 422.
  */
 export const PostApiComprobantesIdReenviarParams = zod.object({
   id: zod.uuid(),
@@ -376,6 +387,7 @@ export const PostApiComprobantesIdReenviarResponse = zod
       .describe('RN-48: un comprobante solo pasa de Emitido a Anulado.'),
     motivoAnulacion: zod.string().nullable(),
     estadoSunat: zod.union([zod.null(), zod.enum(['Pendiente', 'Aceptado', 'Rechazado'])]),
+    bajaPendiente: zod.boolean(),
     entornoSunat: zod.string().nullable(),
     enlacePdf: zod.string().nullable(),
     hash: zod.string().nullable(),

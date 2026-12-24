@@ -216,7 +216,7 @@ export const getGetApiComprobantesUrl = (params?: GetApiComprobantesParams) => {
 };
 
 /**
- * @summary CU-49: comprobantes del local, del más reciente al más antiguo (filtros: fecha, tipo, estado, estadoSunat, numero).
+ * @summary CU-49: comprobantes del local, del más reciente al más antiguo (filtros: fecha, tipo, estado, estadoSunat, bajaPendiente, numero).
  */
 export const getApiComprobantes = async (
   params?: GetApiComprobantesParams,
@@ -266,7 +266,7 @@ export type GetApiComprobantesQueryResult = NonNullable<
 >;
 export type GetApiComprobantesQueryError = ErrorType<ValidationProblemDetails | ProblemDetails>;
 
-/** @summary CU-49: comprobantes del local, del más reciente al más antiguo (filtros: fecha, tipo, estado, estadoSunat, numero). */
+/** @summary CU-49: comprobantes del local, del más reciente al más antiguo (filtros: fecha, tipo, estado, estadoSunat, bajaPendiente, numero). */
 export function useGetApiComprobantes<
   TData = Awaited<ReturnType<typeof getApiComprobantes>>,
   TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
@@ -288,7 +288,7 @@ export function useGetApiComprobantes<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiComprobantes>>, TError>;
 };
-/** @summary CU-49: comprobantes del local, del más reciente al más antiguo (filtros: fecha, tipo, estado, estadoSunat, numero). */
+/** @summary CU-49: comprobantes del local, del más reciente al más antiguo (filtros: fecha, tipo, estado, estadoSunat, bajaPendiente, numero). */
 export function useGetApiComprobantes<
   TData = Awaited<ReturnType<typeof getApiComprobantes>>,
   TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
@@ -312,7 +312,7 @@ export function useGetApiComprobantes<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiComprobantes>>, TError>;
 };
-/** @summary CU-49: comprobantes del local, del más reciente al más antiguo (filtros: fecha, tipo, estado, estadoSunat, numero). */
+/** @summary CU-49: comprobantes del local, del más reciente al más antiguo (filtros: fecha, tipo, estado, estadoSunat, bajaPendiente, numero). */
 export function useGetApiComprobantes<
   TData = Awaited<ReturnType<typeof getApiComprobantes>>,
   TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
@@ -326,7 +326,7 @@ export function useGetApiComprobantes<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiComprobantes>>, TError>;
 };
-/** @summary CU-49: comprobantes del local, del más reciente al más antiguo (filtros: fecha, tipo, estado, estadoSunat, numero). */
+/** @summary CU-49: comprobantes del local, del más reciente al más antiguo (filtros: fecha, tipo, estado, estadoSunat, bajaPendiente, numero). */
 export function useGetApiComprobantes<
   TData = Awaited<ReturnType<typeof getApiComprobantes>>,
   TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
@@ -495,7 +495,7 @@ export const getPostApiComprobantesIdAnularUrl = (id: string) => {
 };
 
 /**
- * @summary CU-34: Emitido → Anulado con motivo; si SUNAT lo había aceptado, se comunica la baja. Ya anulado: 422.
+ * @summary CU-34: Emitido → Anulado con motivo; si SUNAT lo había aceptado, se comunica la baja (sin respuesta, queda pendiente, RN-140). Ya anulado: 422.
  */
 export const postApiComprobantesIdAnular = async (
   id: string,
@@ -561,7 +561,7 @@ export type PostApiComprobantesIdAnularMutationVariables = {
   data: BodyType<AnularComprobanteRequest>;
 };
 
-/** @summary CU-34: Emitido → Anulado con motivo; si SUNAT lo había aceptado, se comunica la baja. Ya anulado: 422. */
+/** @summary CU-34: Emitido → Anulado con motivo; si SUNAT lo había aceptado, se comunica la baja (sin respuesta, queda pendiente, RN-140). Ya anulado: 422. */
 export const usePostApiComprobantesIdAnular = <
   TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
   TContext = unknown,
@@ -589,7 +589,8 @@ export const getPostApiComprobantesIdReenviarUrl = (id: string) => {
 };
 
 /**
- * @summary CU-37: reenvía a SUNAT una boleta o factura Pendiente. Aceptada, rechazada, anulada o nota de venta: 422.
+ * @summary CU-37 y CU-67: reenvía a SUNAT una boleta o factura Pendiente, o la baja pendiente de una anulada. Nada que
+reenviar (aceptada, rechazada, baja ya aceptada o nota de venta): 422.
  */
 export const postApiComprobantesIdReenviar = async (
   id: string,
@@ -647,7 +648,10 @@ export type PostApiComprobantesIdReenviarMutationResult = NonNullable<
 export type PostApiComprobantesIdReenviarMutationError = ErrorType<ProblemDetails>;
 export type PostApiComprobantesIdReenviarMutationVariables = { id: string };
 
-/** @summary CU-37: reenvía a SUNAT una boleta o factura Pendiente. Aceptada, rechazada, anulada o nota de venta: 422. */
+/**
+ * @summary CU-37 y CU-67: reenvía a SUNAT una boleta o factura Pendiente, o la baja pendiente de una anulada. Nada que
+reenviar (aceptada, rechazada, baja ya aceptada o nota de venta): 422.
+ */
 export const usePostApiComprobantesIdReenviar = <
   TError = ErrorType<ProblemDetails>,
   TContext = unknown,
