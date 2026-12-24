@@ -39,6 +39,7 @@ export interface ComprobanteDto {
   /** @nullable */
   motivoAnulacion: string | null;
   estadoSunat: null | EstadoSunat;
+  bajaPendiente: boolean;
   /** @nullable */
   entornoSunat: string | null;
   /** @nullable */

@@ -1,4 +1,10 @@
-import type { CuentaDto, EstadoSunat, MetodoPago, TipoComprobante } from '@/api/generado/modelos';
+import type {
+  ComprobanteResumenDto,
+  CuentaDto,
+  EstadoSunat,
+  MetodoPago,
+  TipoComprobante,
+} from '@/api/generado/modelos';
 import type { badgeVariants } from '@/components/ui/badge';
 import type { VariantProps } from 'class-variance-authority';
 import { formatearSoles } from '@/compartido/formato';
@@ -57,3 +63,24 @@ export const TEXTO_TIPO_COMPROBANTE: Record<TipoComprobante, string> = {
   Factura: 'Factura',
   NotaVenta: 'Nota de venta',
 };
+
+/** La situación de un comprobante de cara a SUNAT, en una sola etiqueta: primero lo que pide hacer algo. */
+export function situacionDelComprobante(
+  c: Pick<ComprobanteResumenDto, 'estado' | 'estadoSunat' | 'bajaPendiente'>,
+): { texto: string; variante: VarianteEtiqueta } {
+  if (c.bajaPendiente) return { texto: 'Baja pendiente en SUNAT', variante: 'advertencia' };
+  if (c.estado === 'Anulado') return { texto: 'Anulado', variante: 'destructive' };
+  if (!c.estadoSunat) return { texto: 'Emitido', variante: 'secondary' }; // nota de venta: no va a SUNAT (RN-49)
+  return { texto: TEXTO_SUNAT[c.estadoSunat], variante: VARIANTE_SUNAT[c.estadoSunat] };
+}
+
+export const VARIANTE_SUNAT: Record<EstadoSunat, VarianteEtiqueta> = {
+  Aceptado: 'exito',
+  Pendiente: 'advertencia',
+  Rechazado: 'destructive',
+};
+
+/** Un día de Lima escrito en la URL, o nada si está mal escrito (el backend respondería 400). */
+export function diaValido(texto: string): string | undefined {
+  return /^\d{4}-\d{2}-\d{2}$/.test(texto) && !Number.isNaN(Date.parse(texto)) ? texto : undefined;
+}

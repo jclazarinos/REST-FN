@@ -15,9 +15,11 @@ export function TicketComprobante({
   comprobante: ComprobanteDto;
   local: string;
 }) {
+  const anulado = c.estado === 'Anulado';
   const conDocumento = c.clienteTipoDoc !== 'Ninguno' && c.clienteNumDoc;
   return (
     <article aria-label={`Ticket de ${c.numero}`}>
+      {anulado && <MarcaAnulado />}
       {c.emisor ? (
         <CabeceraEmisor emisor={c.emisor} />
       ) : (
@@ -59,13 +61,22 @@ export function TicketComprobante({
         <CentroTicket>No es un comprobante de pago.</CentroTicket>
       ) : (
         <>
-          {c.estadoSunat && <CentroTicket>{TEXTO_SUNAT[c.estadoSunat]}</CentroTicket>}
+          {c.estadoSunat && !anulado && <CentroTicket>{TEXTO_SUNAT[c.estadoSunat]}</CentroTicket>}
           {c.hash && <p className="break-all">Hash: {c.hash}</p>}
           <CentroTicket>Representación impresa del comprobante electrónico.</CentroTicket>
         </>
       )}
-      <CentroTicket>¡Gracias por su visita!</CentroTicket>
+      {anulado ? <MarcaAnulado /> : <CentroTicket>¡Gracias por su visita!</CentroTicket>}
     </article>
+  );
+}
+
+/** PA-41 · Arriba y abajo: un papel cortado o doblado no puede pasar por válido. */
+function MarcaAnulado() {
+  return (
+    <p className="my-1 border-2 border-current text-center text-lg font-bold">
+      ANULADO - SIN VALIDEZ
+    </p>
   );
 }
 

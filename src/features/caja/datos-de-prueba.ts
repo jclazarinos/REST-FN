@@ -175,6 +175,7 @@ export function comprobante(cambios: Partial<ComprobanteDto> = {}): ComprobanteD
     estado: 'Emitido',
     motivoAnulacion: null,
     estadoSunat: 'Aceptado',
+    bajaPendiente: false,
     entornoSunat: 'Beta',
     enlacePdf: null,
     hash: 'abc123hash',

@@ -152,7 +152,7 @@ describe('PA-08 Mi turno de caja', () => {
   });
 
   it('Sin_caja_operar_no_abre_turno', async () => {
-    conSesion(['caja.ver_cierres']);
+    conSesion(['pagos.registrar']); // con solo caja.ver_cierres, /caja lleva a los cierres (PA-38)
     renderizarApp('/caja');
 
     expect(await screen.findByText(/tu rol no opera caja/)).toBeInTheDocument();

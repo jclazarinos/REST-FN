@@ -13,6 +13,8 @@ export type GetApiComprobantesParams = {
   Tipo?: TipoComprobante;
   Estado?: EstadoComprobante;
   EstadoSunat?: EstadoSunat;
+  /** RN-140: true, solo los anulados cuya baja SUNAT todavía no aceptó. */
+  BajaPendiente?: boolean;
   /** @pattern ^[A-Za-z0-9]{4}-\d{1,9}$ */
   Numero?: string;
   /**

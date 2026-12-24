@@ -10,7 +10,7 @@ import type { TipoComprobante } from './tipoComprobante';
 import type { TipoDocumentoCliente } from './tipoDocumentoCliente';
 
 /**
- * Una fila del listado (CU-49).
+ * Una fila del listado (CU-49). BajaPendiente: anulado aquí, pero SUNAT aún no aceptó la baja (RN-140).
  */
 export interface ComprobanteResumenDto {
   id: string;
@@ -24,5 +24,6 @@ export interface ComprobanteResumenDto {
   total: number;
   estado: EstadoComprobante;
   estadoSunat: null | EstadoSunat;
+  bajaPendiente: boolean;
   creadoEn: string;
 }
