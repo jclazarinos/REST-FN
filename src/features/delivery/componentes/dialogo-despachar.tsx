@@ -20,7 +20,7 @@ import { Button } from '@/components/ui/button';
 import { CampoSoles } from '@/components/ui/campo-soles';
 import { Label } from '@/components/ui/label';
 import { esDatoViejo } from '../errores-delivery';
-import { CampoTexto } from './campo-texto';
+import { CampoTexto } from '@/components/campo-texto';
 
 const esquema = z.object({
   proveedor: z

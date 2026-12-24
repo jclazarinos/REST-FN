@@ -1,6 +1,6 @@
 import { useFormContext } from 'react-hook-form';
 import type { Contacto } from '../contacto';
-import { CampoTexto } from './campo-texto';
+import { CampoTexto } from '@/components/campo-texto';
 
 /** Los cuatro datos de contacto, iguales al registrar (PA-21) y al corregir (PA-22). Van dentro de un <FormProvider>. */
 export function CamposContacto() {

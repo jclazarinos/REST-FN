@@ -9,6 +9,7 @@ import {
   RegistrarDeliveryPagina,
 } from '@/features/delivery';
 import { EmpresaPagina } from '@/features/empresas';
+import { LocalesPagina, LocalPagina } from '@/features/locales';
 import { Permisos, type Permiso } from '@/compartido/permisos';
 import { ComandaPagina, PedidosDeHoyPagina, PlanoSalonPagina } from '@/features/salon';
 import { AdministracionPagina } from './administracion-pagina';
@@ -78,6 +79,18 @@ function rutasDeCaja(): RouteObject[] {
   ];
 }
 
+/** Locales (PA-25 y PA-26): el mismo permiso que exige todo /api/locales. */
+function rutasDeLocales(): RouteObject[] {
+  const conPermiso = (pagina: ReactNode) => (
+    <RutaProtegida permiso={Permisos.LocalesGestionar}>{pagina}</RutaProtegida>
+  );
+  return [
+    { path: '/administracion/locales', element: conPermiso(<LocalesPagina />) },
+    { path: '/administracion/locales/nuevo', element: conPermiso(<LocalPagina />) },
+    { path: '/administracion/locales/:localId', element: conPermiso(<LocalPagina />) },
+  ];
+}
+
 const rutasDeLaApp: RouteObject[] = [
   { path: '/login', element: <LoginPagina /> },
   {
@@ -120,6 +133,7 @@ const rutasDeLaApp: RouteObject[] = [
               </RutaProtegida>
             ),
           },
+          ...rutasDeLocales(),
           ...SECCIONES.filter((s) => s.ruta !== '/').map((s) => ({
             path: s.ruta,
             element: (
