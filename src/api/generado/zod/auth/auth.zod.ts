@@ -43,9 +43,10 @@ export const PostApiAuthLoginResponse = zod.object({
         id: zod.uuid(),
         nombre: zod.string(),
         rol: zod.string().nullable(),
+        deliveryHabilitado: zod.boolean(),
       })
       .describe(
-        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).',
+        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).\nDeliveryHabilitado (RN-135): el cliente sabe si ofrecer "Registrar delivery" (RN-35) sin exigir locales.gestionar. Es\ninformativo y se pone al día al renovar la sesión; quien decide sigue siendo el backend (422 al registrar).',
       ),
   ]),
   localesDisponibles: zod.array(
@@ -54,9 +55,10 @@ export const PostApiAuthLoginResponse = zod.object({
         id: zod.uuid(),
         nombre: zod.string(),
         rol: zod.string().nullable(),
+        deliveryHabilitado: zod.boolean(),
       })
       .describe(
-        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).',
+        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).\nDeliveryHabilitado (RN-135): el cliente sabe si ofrecer "Registrar delivery" (RN-35) sin exigir locales.gestionar. Es\ninformativo y se pone al día al renovar la sesión; quien decide sigue siendo el backend (422 al registrar).',
       ),
   ),
   permisos: zod.array(zod.string()),
@@ -92,9 +94,10 @@ export const PostApiAuthRefreshResponse = zod.object({
         id: zod.uuid(),
         nombre: zod.string(),
         rol: zod.string().nullable(),
+        deliveryHabilitado: zod.boolean(),
       })
       .describe(
-        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).',
+        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).\nDeliveryHabilitado (RN-135): el cliente sabe si ofrecer "Registrar delivery" (RN-35) sin exigir locales.gestionar. Es\ninformativo y se pone al día al renovar la sesión; quien decide sigue siendo el backend (422 al registrar).',
       ),
   ]),
   localesDisponibles: zod.array(
@@ -103,9 +106,10 @@ export const PostApiAuthRefreshResponse = zod.object({
         id: zod.uuid(),
         nombre: zod.string(),
         rol: zod.string().nullable(),
+        deliveryHabilitado: zod.boolean(),
       })
       .describe(
-        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).',
+        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).\nDeliveryHabilitado (RN-135): el cliente sabe si ofrecer "Registrar delivery" (RN-35) sin exigir locales.gestionar. Es\ninformativo y se pone al día al renovar la sesión; quien decide sigue siendo el backend (422 al registrar).',
       ),
   ),
   permisos: zod.array(zod.string()),
@@ -143,9 +147,10 @@ export const PostApiAuthCambiarLocalResponse = zod.object({
         id: zod.uuid(),
         nombre: zod.string(),
         rol: zod.string().nullable(),
+        deliveryHabilitado: zod.boolean(),
       })
       .describe(
-        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).',
+        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).\nDeliveryHabilitado (RN-135): el cliente sabe si ofrecer "Registrar delivery" (RN-35) sin exigir locales.gestionar. Es\ninformativo y se pone al día al renovar la sesión; quien decide sigue siendo el backend (422 al registrar).',
       ),
   ]),
   localesDisponibles: zod.array(
@@ -154,9 +159,10 @@ export const PostApiAuthCambiarLocalResponse = zod.object({
         id: zod.uuid(),
         nombre: zod.string(),
         rol: zod.string().nullable(),
+        deliveryHabilitado: zod.boolean(),
       })
       .describe(
-        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).',
+        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).\nDeliveryHabilitado (RN-135): el cliente sabe si ofrecer "Registrar delivery" (RN-35) sin exigir locales.gestionar. Es\ninformativo y se pone al día al renovar la sesión; quien decide sigue siendo el backend (422 al registrar).',
       ),
   ),
   permisos: zod.array(zod.string()),
@@ -213,9 +219,10 @@ export const PostApiAuthCambiarPasswordResponse = zod.object({
         id: zod.uuid(),
         nombre: zod.string(),
         rol: zod.string().nullable(),
+        deliveryHabilitado: zod.boolean(),
       })
       .describe(
-        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).',
+        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).\nDeliveryHabilitado (RN-135): el cliente sabe si ofrecer "Registrar delivery" (RN-35) sin exigir locales.gestionar. Es\ninformativo y se pone al día al renovar la sesión; quien decide sigue siendo el backend (422 al registrar).',
       ),
   ]),
   localesDisponibles: zod.array(
@@ -224,9 +231,10 @@ export const PostApiAuthCambiarPasswordResponse = zod.object({
         id: zod.uuid(),
         nombre: zod.string(),
         rol: zod.string().nullable(),
+        deliveryHabilitado: zod.boolean(),
       })
       .describe(
-        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).',
+        'Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).\nDeliveryHabilitado (RN-135): el cliente sabe si ofrecer "Registrar delivery" (RN-35) sin exigir locales.gestionar. Es\ninformativo y se pone al día al renovar la sesión; quien decide sigue siendo el backend (422 al registrar).',
       ),
   ),
   permisos: zod.array(zod.string()),

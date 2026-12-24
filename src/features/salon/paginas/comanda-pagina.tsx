@@ -1,10 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRightLeft, CircleAlert, Clock } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, useBlocker, useNavigate, useParams } from 'react-router';
+import { useState } from 'react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { ErrorApi } from '@/api/error-api';
-import { useGetApiCarta } from '@/api/generado/endpoints/carta/carta';
 import { useObtenerMesa } from '@/api/generado/endpoints/mesas/mesas';
 import {
   getObtenerPedidoQueryKey,
@@ -22,20 +21,13 @@ import { falloLaCarga } from '@/compartido/consulta';
 import { formatearHora, formatearSoles } from '@/compartido/formato';
 import { Permisos } from '@/compartido/permisos';
 import { cn } from '@/compartido/utils';
+import { AvisoAlSalir } from '@/components/aviso-al-salir';
 import { EstadoDeError } from '@/components/estado-de-error';
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTienePermiso } from '@/features/auth';
+import { useAgotados } from '../agotados';
 import { aDetalles, useBorrador, type Borrador } from '../borrador';
 import { CartaDelDia } from '../componentes/carta-del-dia';
 import { DialogoCambiarMesa } from '../componentes/dialogo-cambiar-mesa';
@@ -86,16 +78,7 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
     query: { enabled: !!pedidoId, ...alDia(INTERVALO_PEDIDO) },
   });
   const mesa = useObtenerMesa(mesaId ?? '', { query: { enabled: !!mesaId } });
-  const carta = useGetApiCarta(); // la misma caché que <CartaDelDia>: aquí solo para saber qué se agotó
-  const agotados = useMemo(
-    () =>
-      new Set(
-        carta.data?.categorias.flatMap((c) =>
-          c.productos.filter((p) => p.agotado).map((p) => p.productoId),
-        ) ?? [],
-      ),
-    [carta.data],
-  );
+  const agotados = useAgotados();
 
   const crear = usePostApiPedidos({ mutation: { meta: { errorEnPantalla: true } } });
   const agregar = usePostApiPedidosIdDetalles({ mutation: { meta: { errorEnPantalla: true } } });
@@ -113,8 +96,6 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
   const ocupado = [crear, agregar, entregar, quitar, pedirCuenta, reabrir, cancelar].some(
     (m) => m.isPending,
   );
-
-  const avisoAlSalir = useAvisoAlSalir(borrador);
 
   /** Cada acción responde el pedido actualizado: se guarda tal cual y el salón se pide de nuevo (RF-08). */
   function guardado(actualizado: PedidoDto) {
@@ -403,7 +384,12 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
         </section>
       )}
 
-      {avisoAlSalir}
+      <AvisoAlSalir
+        hay={borrador.cantidad > 0}
+        hayAhora={borrador.hayPorEnviar}
+        titulo={`Tienes ${borrador.cantidad} ${borrador.cantidad === 1 ? 'plato' : 'platos'} sin enviar`}
+        accion="Salir sin enviar"
+      />
 
       {datos && (
         <DialogoCambiarMesa
@@ -603,43 +589,6 @@ function Dialogos({
         onConfirmar={(motivo) => dialogo?.tipo === 'quitar' && onQuitar(dialogo.detalle, motivo)}
       />
     </>
-  );
-}
-
-/**
- * RF-07: salir con platos sin enviar pide confirmación. Dentro de la app, con useBlocker (consulta la referencia del
- * borrador al navegar); al cerrar o recargar la pestaña, el aviso del navegador.
- */
-function useAvisoAlSalir(borrador: Borrador) {
-  const bloqueo = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      borrador.hayPorEnviar() && currentLocation.pathname !== nextLocation.pathname,
-  );
-  const hay = borrador.cantidad > 0;
-  useEffect(() => {
-    if (!hay) return;
-    const avisar = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener('beforeunload', avisar);
-    return () => window.removeEventListener('beforeunload', avisar);
-  }, [hay]);
-
-  return (
-    <AlertDialog open={bloqueo.state === 'blocked'}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>
-            Tienes {borrador.cantidad} {borrador.cantidad === 1 ? 'plato' : 'platos'} sin enviar
-          </AlertDialogTitle>
-          <AlertDialogDescription>Si sales ahora, se pierden.</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => bloqueo.reset?.()}>Seguir aquí</AlertDialogCancel>
-          <Button variant="destructive" onClick={() => bloqueo.proceed?.()}>
-            Salir sin enviar
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   );
 }
 

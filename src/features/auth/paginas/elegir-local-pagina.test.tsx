@@ -78,7 +78,12 @@ describe('PA-02 Elegir local', () => {
     const locales = [
       { ...localPrincipal, rol: null },
       { ...localMiraflores, rol: null },
-      { id: '0193c0de-0000-7000-8000-000000000003', nombre: 'San Isidro', rol: null },
+      {
+        id: '0193c0de-0000-7000-8000-000000000003',
+        nombre: 'San Isidro',
+        rol: null,
+        deliveryHabilitado: false,
+      },
     ];
     iniciarSesion(
       crearAuth({ esSuperAdmin: true, local: null, localesDisponibles: locales, permisos: [] }),

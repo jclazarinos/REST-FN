@@ -2,3 +2,10 @@
 export { PlanoSalonPagina } from './paginas/plano-salon-pagina';
 export { ComandaPagina } from './paginas/comanda-pagina';
 export { PedidosDeHoyPagina } from './paginas/pedidos-de-hoy-pagina';
+// La carta de hoy y los platos por enviar (RF-07): Registrar delivery (PA-21) toma el pedido igual que la comanda.
+export { useAgotados } from './agotados';
+export { aDetalles, useBorrador } from './borrador';
+export { CartaDelDia } from './componentes/carta-del-dia';
+export { PorEnviar } from './componentes/por-enviar';
+export { DialogoConfirmacion } from './componentes/dialogo-confirmacion';
+export { PlatosEnviados } from './componentes/platos-enviados';
