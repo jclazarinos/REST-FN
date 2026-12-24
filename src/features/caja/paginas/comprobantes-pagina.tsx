@@ -15,11 +15,12 @@ import { cn } from '@/compartido/utils';
 import { Buscador } from '@/components/buscador';
 import { Campo } from '@/components/campo';
 import { EstadoDeError } from '@/components/estado-de-error';
+import { FiltroOpciones } from '@/components/filtro-opciones';
 import { Paginas } from '@/components/paginas';
 import { Badge } from '@/components/ui/badge';
 import { Selector } from '@/components/ui/selector';
 import { Skeleton } from '@/components/ui/skeleton';
-import { FiltroDia, FiltroOpciones } from '../componentes/filtros';
+import { FiltroDia } from '../componentes/filtros';
 import { diaValido, situacionDelComprobante, TEXTO_TIPO_COMPROBANTE } from '../estados';
 
 const TAMANO_PAGINA = 20;

@@ -5662,7 +5662,7 @@
         "tags": [
           "Promociones"
         ],
-        "summary": "Filtros: buscar (nombre), localId, activa y vigentesHoy (fecha de Lima).",
+        "summary": "Filtros: buscar (nombre), localId, activa, vigentesHoy y situacion (RN-141, fecha de Lima).",
         "parameters": [
           {
             "name": "Buscar",
@@ -5695,6 +5695,14 @@
             "description": "Solo las activas y vigentes hoy (fecha de Lima).",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "Situacion",
+            "in": "query",
+            "description": "RN-141: vigentes, programadas, vencidas o inactivas (fecha de Lima).",
+            "schema": {
+              "$ref": "#/components/schemas/SituacionPromocion"
             }
           },
           {
@@ -11202,6 +11210,8 @@
           "vigenteHasta",
           "dirigidaA",
           "activa",
+          "situacion",
+          "usada",
           "sedes",
           "creadoEn"
         ],
@@ -11244,6 +11254,12 @@
           "activa": {
             "type": "boolean"
           },
+          "situacion": {
+            "$ref": "#/components/schemas/SituacionPromocion"
+          },
+          "usada": {
+            "type": "boolean"
+          },
           "sedes": {
             "type": "array",
             "items": {
@@ -11254,7 +11270,8 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "description": "Situacion: RN-141, a la fecha de Lima. Usada: algún pedido la tiene, así que no se puede borrar (RN-107)."
       },
       "PromocionPedidoDto": {
         "required": [
@@ -12020,6 +12037,16 @@
             "format": "int32"
           }
         }
+      },
+      "SituacionPromocion": {
+        "enum": [
+          "Vigente",
+          "Programada",
+          "Vencida",
+          "Inactiva"
+        ],
+        "type": "string",
+        "description": "RN-141. Se calcula con la fecha de Lima; no se guarda en la BD."
       },
       "TipoCliente": {
         "enum": [
