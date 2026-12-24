@@ -5515,6 +5515,97 @@
         }
       }
     },
+    "/api/productos/locales/{localId}/completar": {
+      "post": {
+        "tags": [
+          "Productos"
+        ],
+        "summary": "CU-65: publica en la sede, al precio base, todos los productos activos que le faltan (o los de una categoría).\nNo toca lo ya publicado (RN-137).",
+        "parameters": [
+          {
+            "name": "localId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompletarCartaRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompletarCartaRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompletarCartaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartaCompletadaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/promociones": {
       "get": {
         "tags": [
@@ -8078,6 +8169,19 @@
           }
         }
       },
+      "CartaCompletadaDto": {
+        "required": [
+          "publicados"
+        ],
+        "type": "object",
+        "properties": {
+          "publicados": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Cuántos productos se publicaron (0: a la sede no le faltaba ninguno)."
+      },
       "CartaDto": {
         "required": [
           "localId",
@@ -8313,6 +8417,19 @@
           }
         },
         "description": "CU-53: a nombre de quién está el pedido (Fase 2)."
+      },
+      "CompletarCartaRequest": {
+        "type": "object",
+        "properties": {
+          "categoriaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        },
+        "description": "CU-65: qué completar en la carta de una sede. Sin categoría, todas."
       },
       "ComprobanteDeCuentaDto": {
         "required": [

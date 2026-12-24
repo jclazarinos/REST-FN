@@ -21,6 +21,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CartaCompletadaDto,
+  CompletarCartaRequest,
   GetApiProductosParams,
   GuardarProductoRequest,
   ProblemDetails,
@@ -704,4 +706,105 @@ export const useDeleteApiProductosIdLocalesLocalId = <
   TContext
 > => {
   return useMutation(getDeleteApiProductosIdLocalesLocalIdMutationOptions(options), queryClient);
+};
+export const getPostApiProductosLocalesLocalIdCompletarUrl = (localId: string) => {
+  return `/api/productos/locales/${localId}/completar`;
+};
+
+/**
+ * @summary CU-65: publica en la sede, al precio base, todos los productos activos que le faltan (o los de una categoría).
+No toca lo ya publicado (RN-137).
+ */
+export const postApiProductosLocalesLocalIdCompletar = async (
+  localId: string,
+  completarCartaRequest: CompletarCartaRequest,
+  options?: Parameters<typeof clienteHttp>[1],
+): Promise<CartaCompletadaDto> => {
+  return clienteHttp<CartaCompletadaDto>(getPostApiProductosLocalesLocalIdCompletarUrl(localId), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(completarCartaRequest),
+  });
+};
+
+export const getPostApiProductosLocalesLocalIdCompletarMutationKey = () =>
+  ['postApiProductosLocalesLocalIdCompletar'] as const;
+
+export const getPostApiProductosLocalesLocalIdCompletarMutationOptions = <
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof postApiProductosLocalesLocalIdCompletar>>,
+    TError,
+    PostApiProductosLocalesLocalIdCompletarMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof clienteHttp>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof postApiProductosLocalesLocalIdCompletar>>,
+  TError,
+  PostApiProductosLocalesLocalIdCompletarMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPostApiProductosLocalesLocalIdCompletarMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof postApiProductosLocalesLocalIdCompletar>>,
+    PostApiProductosLocalesLocalIdCompletarMutationVariables
+  > = (props) => {
+    const { localId, data } = props ?? {};
+
+    return postApiProductosLocalesLocalIdCompletar(localId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PostApiProductosLocalesLocalIdCompletarMutationResult = NonNullable<
+  Awaited<ReturnType<typeof postApiProductosLocalesLocalIdCompletar>>
+>;
+export type PostApiProductosLocalesLocalIdCompletarMutationBody = BodyType<CompletarCartaRequest>;
+export type PostApiProductosLocalesLocalIdCompletarMutationError = ErrorType<
+  ValidationProblemDetails | ProblemDetails
+>;
+export type PostApiProductosLocalesLocalIdCompletarMutationVariables = {
+  localId: string;
+  data: BodyType<CompletarCartaRequest>;
+};
+
+/**
+ * @summary CU-65: publica en la sede, al precio base, todos los productos activos que le faltan (o los de una categoría).
+No toca lo ya publicado (RN-137).
+ */
+export const usePostApiProductosLocalesLocalIdCompletar = <
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof postApiProductosLocalesLocalIdCompletar>>,
+      TError,
+      PostApiProductosLocalesLocalIdCompletarMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof postApiProductosLocalesLocalIdCompletar>>,
+  TError,
+  PostApiProductosLocalesLocalIdCompletarMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getPostApiProductosLocalesLocalIdCompletarMutationOptions(options),
+    queryClient,
+  );
 };
