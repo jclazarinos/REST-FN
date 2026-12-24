@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
-import { ElegirLocalPagina, LoginPagina, RutaProtegida } from '@/features/auth';
+import { ElegirLocalPagina, LoginPagina, MiCuentaPagina, RutaProtegida } from '@/features/auth';
 import { CobrarPagina, MiTurnoPagina, PorCobrarPagina } from '@/features/caja';
-import { CategoriasPagina, ProductoPagina } from '@/features/carta';
+import { AgotadosPagina, CategoriasPagina, ProductoPagina } from '@/features/carta';
 import { CocinaPagina } from '@/features/cocina';
 import {
   DetalleDeliveryPagina,
@@ -11,6 +11,8 @@ import {
 } from '@/features/delivery';
 import { EmpresaPagina } from '@/features/empresas';
 import { LocalesPagina, LocalPagina } from '@/features/locales';
+import { MesasPagina } from '@/features/mesas';
+import { PersonalPagina, PersonaPagina } from '@/features/personal';
 import { Permisos, type Permiso } from '@/compartido/permisos';
 import { ComandaPagina, PedidosDeHoyPagina, PlanoSalonPagina } from '@/features/salon';
 import { AdministracionPagina } from './administracion-pagina';
@@ -106,6 +108,27 @@ function rutasDeCarta(): RouteObject[] {
   ];
 }
 
+/** Gestión del local (PA-33 a PA-36): cada pantalla con el permiso que exige su backend. */
+function rutasDeGestion(): RouteObject[] {
+  const conPermiso = (permiso: Permiso, pagina: ReactNode) => (
+    <RutaProtegida permiso={permiso}>{pagina}</RutaProtegida>
+  );
+  const personal = Permisos.UsuariosGestionar;
+  return [
+    { path: '/carta/hoy', element: conPermiso(Permisos.CartaDisponibilidad, <AgotadosPagina />) },
+    {
+      path: '/administracion/mesas',
+      element: conPermiso(Permisos.MesasGestionar, <MesasPagina />),
+    },
+    { path: '/administracion/personal', element: conPermiso(personal, <PersonalPagina />) },
+    { path: '/administracion/personal/nuevo', element: conPermiso(personal, <PersonaPagina />) },
+    {
+      path: '/administracion/personal/:usuarioId',
+      element: conPermiso(personal, <PersonaPagina />),
+    },
+  ];
+}
+
 const rutasDeLaApp: RouteObject[] = [
   { path: '/login', element: <LoginPagina /> },
   {
@@ -119,6 +142,7 @@ const rutasDeLaApp: RouteObject[] = [
         element: <Layout />,
         children: [
           { path: '/', element: <InicioPagina /> },
+          { path: '/mi-cuenta', element: <MiCuentaPagina /> }, // PA-37: cualquier persona con sesión
           ...rutasDelSalon(),
           ...rutasDeCaja(),
           {
@@ -150,6 +174,7 @@ const rutasDeLaApp: RouteObject[] = [
           },
           ...rutasDeLocales(),
           ...rutasDeCarta(),
+          ...rutasDeGestion(),
           ...SECCIONES.filter((s) => s.ruta !== '/').map((s) => ({
             path: s.ruta,
             element: (

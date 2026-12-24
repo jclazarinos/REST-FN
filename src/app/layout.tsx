@@ -62,10 +62,13 @@ function Cabecera() {
       </div>
 
       <div className="ml-auto flex items-center gap-1">
-        <span className="hidden items-center gap-2 px-2 text-sm lg:flex">
-          <CircleUserRound className="size-4 text-muted-foreground" aria-hidden />
-          {sesion.usuario.nombre}
-        </span>
+        {/* PA-37: en pantallas angostas queda el icono; el nombre accesible incluye siempre el de la persona. */}
+        <Button asChild variant="ghost" size="sm" className="h-10">
+          <Link to="/mi-cuenta" aria-label={`Mi cuenta: ${sesion.usuario.nombre}`}>
+            <CircleUserRound aria-hidden />
+            <span className="hidden lg:inline">{sesion.usuario.nombre}</span>
+          </Link>
+        </Button>
         {puedeCambiarLocal && (
           <Button asChild variant="ghost" size="sm" className="h-10">
             <Link to="/elegir-local" aria-label="Cambiar de local">

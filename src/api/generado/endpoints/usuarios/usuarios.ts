@@ -27,7 +27,8 @@ import type {
   GetApiUsuariosParams,
   ProblemDetails,
   RestablecerPasswordRequest,
-  ResultadoPaginadoOfUsuarioDto,
+  ResultadoPaginadoOfUsuarioDetalleDto,
+  RolAsignableDto,
   UsuarioDetalleDto,
   ValidationProblemDetails,
 } from '../../modelos';
@@ -104,8 +105,8 @@ export const getGetApiUsuariosUrl = (params?: GetApiUsuariosParams) => {
 export const getApiUsuarios = async (
   params?: GetApiUsuariosParams,
   options?: Parameters<typeof clienteHttp>[1],
-): Promise<ResultadoPaginadoOfUsuarioDto> => {
-  return clienteHttp<ResultadoPaginadoOfUsuarioDto>(getGetApiUsuariosUrl(params), {
+): Promise<ResultadoPaginadoOfUsuarioDetalleDto> => {
+  return clienteHttp<ResultadoPaginadoOfUsuarioDetalleDto>(getGetApiUsuariosUrl(params), {
     ...options,
     method: 'GET',
   });
@@ -311,6 +312,147 @@ export const usePostApiUsuarios = <
 > => {
   return useMutation(getPostApiUsuariosMutationOptions(options), queryClient);
 };
+export const getGetApiUsuariosRolesAsignablesUrl = () => {
+  return `/api/usuarios/roles-asignables`;
+};
+
+/**
+ * @summary CU-66: los roles que puedes asignar, porque tienes todos sus permisos (RN-07).
+ */
+export const getApiUsuariosRolesAsignables = async (
+  options?: Parameters<typeof clienteHttp>[1],
+): Promise<RolAsignableDto[]> => {
+  return clienteHttp<RolAsignableDto[]>(getGetApiUsuariosRolesAsignablesUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetApiUsuariosRolesAsignablesQueryKey = () => {
+  const queryKey = [`/api/usuarios/roles-asignables`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>,
+    ErrorType<ProblemDetails>
+  >;
+};
+
+export const getGetApiUsuariosRolesAsignablesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>,
+  TError = ErrorType<ProblemDetails>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof clienteHttp>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetApiUsuariosRolesAsignablesQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>> = ({
+    signal,
+  }) => getApiUsuariosRolesAsignables({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>,
+    TError,
+    TData
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>, TError>;
+  };
+};
+
+export type GetApiUsuariosRolesAsignablesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>
+>;
+export type GetApiUsuariosRolesAsignablesQueryError = ErrorType<ProblemDetails>;
+
+/** @summary CU-66: los roles que puedes asignar, porque tienes todos sus permisos (RN-07). */
+export function useGetApiUsuariosRolesAsignables<
+  TData = Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>,
+          TError,
+          Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>, TError>;
+};
+/** @summary CU-66: los roles que puedes asignar, porque tienes todos sus permisos (RN-07). */
+export function useGetApiUsuariosRolesAsignables<
+  TData = Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>,
+          TError,
+          Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>, TError>;
+};
+/** @summary CU-66: los roles que puedes asignar, porque tienes todos sus permisos (RN-07). */
+export function useGetApiUsuariosRolesAsignables<
+  TData = Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>, TError>;
+};
+/** @summary CU-66: los roles que puedes asignar, porque tienes todos sus permisos (RN-07). */
+export function useGetApiUsuariosRolesAsignables<
+  TData = Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>, TError>;
+} {
+  const queryOptions = getGetApiUsuariosRolesAsignablesQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiUsuariosRolesAsignables>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getObtenerUsuarioUrl = (id: string) => {
   return `/api/usuarios/${id}`;
 };

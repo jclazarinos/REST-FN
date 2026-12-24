@@ -144,7 +144,7 @@ export const ObtenerMesaResponse = zod
   );
 
 /**
- * @summary Actualiza todos los datos de la mesa. Para retirarla, envía activa: false.
+ * @summary Actualiza todos los datos de la mesa. Para retirarla, envía activa: false (422 si está en uso, RN-138).
  */
 export const PutApiMesasIdParams = zod.object({
   id: zod.uuid(),

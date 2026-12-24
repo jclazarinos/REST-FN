@@ -9,3 +9,5 @@ export { CartaDelDia } from './componentes/carta-del-dia';
 export { PorEnviar } from './componentes/por-enviar';
 export { DialogoConfirmacion } from './componentes/dialogo-confirmacion';
 export { PlatosEnviados } from './componentes/platos-enviados';
+// Las mesas del local (PA-34) se agrupan igual que en el plano.
+export { agruparPorZona } from './zonas';

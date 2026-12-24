@@ -3727,7 +3727,7 @@
         "tags": [
           "Mesas"
         ],
-        "summary": "Actualiza todos los datos de la mesa. Para retirarla, envía activa: false.",
+        "summary": "Actualiza todos los datos de la mesa. Para retirarla, envía activa: false (422 si está en uso, RN-138).",
         "parameters": [
           {
             "name": "id",
@@ -3802,6 +3802,16 @@
           },
           "409": {
             "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {
@@ -7252,7 +7262,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ResultadoPaginadoOfUsuarioDto"
+                  "$ref": "#/components/schemas/ResultadoPaginadoOfUsuarioDetalleDto"
                 }
               }
             }
@@ -7327,6 +7337,39 @@
           },
           "422": {
             "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/usuarios/roles-asignables": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "CU-66: los roles que puedes asignar, porque tienes todos sus permisos (RN-07).",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RolAsignableDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/json": {
                 "schema": {
@@ -7447,6 +7490,16 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {
@@ -7668,6 +7721,16 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {
@@ -11677,7 +11740,7 @@
         },
         "description": "Respuesta estándar de todos los listados paginados."
       },
-      "ResultadoPaginadoOfUsuarioDto": {
+      "ResultadoPaginadoOfUsuarioDetalleDto": {
         "required": [
           "items",
           "pagina",
@@ -11689,7 +11752,7 @@
           "items": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/UsuarioDto"
+              "$ref": "#/components/schemas/UsuarioDetalleDto"
             }
           },
           "pagina": {
@@ -11779,6 +11842,30 @@
           }
         },
         "description": "CU-35. Solo pedidos Pagado (RN-95), por la fecha del pedido. Total = Bruto − Descuentos, y cuadra con la suma de\nPorDia, PorTipo y PorMetodo (RN-98). PorDia solo trae los días con ventas. Cancelados: cuántos se cancelaron."
+      },
+      "RolAsignableDto": {
+        "required": [
+          "id",
+          "nombre",
+          "descripcion"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "descripcion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "CU-66: un rol que quien pregunta puede asignar (RN-07)."
       },
       "RolDto": {
         "required": [

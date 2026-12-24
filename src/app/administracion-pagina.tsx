@@ -1,4 +1,4 @@
-import { Building2, ChevronRight, Store, type LucideIcon } from 'lucide-react';
+import { Armchair, Building2, ChevronRight, Store, Users, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import { Permisos, type Permiso } from '@/compartido/permisos';
 import { tienePermiso, useSesion } from '@/features/auth';
@@ -13,6 +13,20 @@ interface Acceso {
 
 /** Las herramientas de Administración, cada una con el permiso que exige su backend (RF-03). Crece con cada módulo. */
 const ACCESOS: Acceso[] = [
+  {
+    ruta: '/administracion/personal',
+    titulo: 'Personal',
+    descripcion: 'Quién trabaja aquí, con qué rol, y su acceso.',
+    icono: Users,
+    permiso: Permisos.UsuariosGestionar,
+  },
+  {
+    ruta: '/administracion/mesas',
+    titulo: 'Mesas',
+    descripcion: 'Las mesas de este local: número, personas y zona.',
+    icono: Armchair,
+    permiso: Permisos.MesasGestionar,
+  },
   {
     ruta: '/administracion/locales',
     titulo: 'Locales',
@@ -29,7 +43,7 @@ const ACCESOS: Acceso[] = [
   },
 ];
 
-/** Sección /administracion (PA-03): los accesos que la sesión puede usar. Personal y roles llegan después. */
+/** Sección /administracion (PA-03): los accesos que la sesión puede usar. Los roles llegan después. */
 export function AdministracionPagina() {
   const sesion = useSesion();
   const visibles = ACCESOS.filter((a) => tienePermiso(sesion, a.permiso));
@@ -56,7 +70,9 @@ export function AdministracionPagina() {
           ))}
         </ul>
       )}
-      <p className="text-sm text-muted-foreground">Personal y roles llegan pronto.</p>
+      {tienePermiso(sesion, Permisos.RolesGestionar) && (
+        <p className="text-sm text-muted-foreground">Los roles y sus permisos llegan pronto.</p>
+      )}
     </main>
   );
 }
