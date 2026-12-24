@@ -101,7 +101,7 @@ export const getGetApiPromocionesUrl = (params?: GetApiPromocionesParams) => {
 };
 
 /**
- * @summary Filtros: buscar (nombre), localId, activa y vigentesHoy (fecha de Lima).
+ * @summary Filtros: buscar (nombre), localId, activa, vigentesHoy y situacion (RN-141, fecha de Lima).
  */
 export const getApiPromociones = async (
   params?: GetApiPromocionesParams,
@@ -151,7 +151,7 @@ export type GetApiPromocionesQueryResult = NonNullable<
 >;
 export type GetApiPromocionesQueryError = ErrorType<ValidationProblemDetails | ProblemDetails>;
 
-/** @summary Filtros: buscar (nombre), localId, activa y vigentesHoy (fecha de Lima). */
+/** @summary Filtros: buscar (nombre), localId, activa, vigentesHoy y situacion (RN-141, fecha de Lima). */
 export function useGetApiPromociones<
   TData = Awaited<ReturnType<typeof getApiPromociones>>,
   TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
@@ -173,7 +173,7 @@ export function useGetApiPromociones<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiPromociones>>, TError>;
 };
-/** @summary Filtros: buscar (nombre), localId, activa y vigentesHoy (fecha de Lima). */
+/** @summary Filtros: buscar (nombre), localId, activa, vigentesHoy y situacion (RN-141, fecha de Lima). */
 export function useGetApiPromociones<
   TData = Awaited<ReturnType<typeof getApiPromociones>>,
   TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
@@ -195,7 +195,7 @@ export function useGetApiPromociones<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiPromociones>>, TError>;
 };
-/** @summary Filtros: buscar (nombre), localId, activa y vigentesHoy (fecha de Lima). */
+/** @summary Filtros: buscar (nombre), localId, activa, vigentesHoy y situacion (RN-141, fecha de Lima). */
 export function useGetApiPromociones<
   TData = Awaited<ReturnType<typeof getApiPromociones>>,
   TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
@@ -209,7 +209,7 @@ export function useGetApiPromociones<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiPromociones>>, TError>;
 };
-/** @summary Filtros: buscar (nombre), localId, activa y vigentesHoy (fecha de Lima). */
+/** @summary Filtros: buscar (nombre), localId, activa, vigentesHoy y situacion (RN-141, fecha de Lima). */
 export function useGetApiPromociones<
   TData = Awaited<ReturnType<typeof getApiPromociones>>,
   TError = ErrorType<ValidationProblemDetails | ProblemDetails>,

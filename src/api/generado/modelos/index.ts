@@ -137,6 +137,7 @@ export * from './rolAsignableDto';
 export * from './rolDto';
 export * from './sedePromocionDto';
 export * from './serieDto';
+export * from './situacionPromocion';
 export * from './tipoCliente';
 export * from './tipoComprobante';
 export * from './tipoDescuento';

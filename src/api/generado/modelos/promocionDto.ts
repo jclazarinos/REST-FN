@@ -6,8 +6,12 @@
  */
 import type { PublicoPromocion } from './publicoPromocion';
 import type { SedePromocionDto } from './sedePromocionDto';
+import type { SituacionPromocion } from './situacionPromocion';
 import type { TipoDescuento } from './tipoDescuento';
 
+/**
+ * Situacion: RN-141, a la fecha de Lima. Usada: algún pedido la tiene, así que no se puede borrar (RN-107).
+ */
 export interface PromocionDto {
   id: string;
   nombre: string;
@@ -20,6 +24,8 @@ export interface PromocionDto {
   vigenteHasta: string | null;
   dirigidaA: PublicoPromocion;
   activa: boolean;
+  situacion: SituacionPromocion;
+  usada: boolean;
   sedes: SedePromocionDto[];
   creadoEn: string;
 }

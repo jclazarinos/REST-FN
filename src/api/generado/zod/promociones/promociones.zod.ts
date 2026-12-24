@@ -7,7 +7,7 @@
 import * as zod from 'zod';
 
 /**
- * @summary Filtros: buscar (nombre), localId, activa y vigentesHoy (fecha de Lima).
+ * @summary Filtros: buscar (nombre), localId, activa, vigentesHoy y situacion (RN-141, fecha de Lima).
  */
 export const getApiPromocionesQueryBuscarMin = 0;
 export const getApiPromocionesQueryBuscarMax = 100;
@@ -30,6 +30,10 @@ export const GetApiPromocionesQueryParams = zod.object({
     .boolean()
     .optional()
     .describe('Solo las activas y vigentes hoy (fecha de Lima).'),
+  Situacion: zod
+    .enum(['Vigente', 'Programada', 'Vencida', 'Inactiva'])
+    .optional()
+    .describe('RN-141: vigentes, programadas, vencidas o inactivas (fecha de Lima).'),
   Pagina: zod
     .int()
     .min(getApiPromocionesQueryPaginaMin)
@@ -45,32 +49,40 @@ export const GetApiPromocionesQueryParams = zod.object({
 export const GetApiPromocionesResponse = zod
   .object({
     items: zod.array(
-      zod.object({
-        id: zod.uuid(),
-        nombre: zod.string(),
-        descripcion: zod.string().nullable(),
-        tipoDescuento: zod
-          .enum(['Porcentaje', 'MontoFijo'])
-          .describe(
-            'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
+      zod
+        .object({
+          id: zod.uuid(),
+          nombre: zod.string(),
+          descripcion: zod.string().nullable(),
+          tipoDescuento: zod
+            .enum(['Porcentaje', 'MontoFijo'])
+            .describe(
+              'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
+            ),
+          valor: zod.number(),
+          vigenteDesde: zod.iso.date(),
+          vigenteHasta: zod.iso.date().nullable(),
+          dirigidaA: zod
+            .enum(['Todos', 'Clientes', 'Colaboradores'])
+            .describe(
+              'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
+            ),
+          activa: zod.boolean(),
+          situacion: zod
+            .enum(['Vigente', 'Programada', 'Vencida', 'Inactiva'])
+            .describe('RN-141. Se calcula con la fecha de Lima; no se guarda en la BD.'),
+          usada: zod.boolean(),
+          sedes: zod.array(
+            zod.object({
+              localId: zod.uuid(),
+              nombre: zod.string(),
+            }),
           ),
-        valor: zod.number(),
-        vigenteDesde: zod.iso.date(),
-        vigenteHasta: zod.iso.date().nullable(),
-        dirigidaA: zod
-          .enum(['Todos', 'Clientes', 'Colaboradores'])
-          .describe(
-            'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
-          ),
-        activa: zod.boolean(),
-        sedes: zod.array(
-          zod.object({
-            localId: zod.uuid(),
-            nombre: zod.string(),
-          }),
+          creadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'Situacion: RN-141, a la fecha de Lima. Usada: algún pedido la tiene, así que no se puede borrar (RN-107).',
         ),
-        creadoEn: zod.iso.datetime({ offset: true }),
-      }),
     ),
     pagina: zod.int(),
     tamano: zod.int(),
@@ -135,63 +147,79 @@ export const PostApiPromocionesBody = zod
     'POST y PUT (el PUT reemplaza todo, sedes incluidas). RN-103 de forma (400): valor &gt; 0 con 2 decimales, porcentaje\nhasta 100, fin no anterior al inicio y al menos una sede. Fechas del calendario de Lima, ambas incluidas.',
   );
 
-export const PostApiPromocionesResponse = zod.object({
-  id: zod.uuid(),
-  nombre: zod.string(),
-  descripcion: zod.string().nullable(),
-  tipoDescuento: zod
-    .enum(['Porcentaje', 'MontoFijo'])
-    .describe(
-      'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
+export const PostApiPromocionesResponse = zod
+  .object({
+    id: zod.uuid(),
+    nombre: zod.string(),
+    descripcion: zod.string().nullable(),
+    tipoDescuento: zod
+      .enum(['Porcentaje', 'MontoFijo'])
+      .describe(
+        'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
+      ),
+    valor: zod.number(),
+    vigenteDesde: zod.iso.date(),
+    vigenteHasta: zod.iso.date().nullable(),
+    dirigidaA: zod
+      .enum(['Todos', 'Clientes', 'Colaboradores'])
+      .describe(
+        'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
+      ),
+    activa: zod.boolean(),
+    situacion: zod
+      .enum(['Vigente', 'Programada', 'Vencida', 'Inactiva'])
+      .describe('RN-141. Se calcula con la fecha de Lima; no se guarda en la BD.'),
+    usada: zod.boolean(),
+    sedes: zod.array(
+      zod.object({
+        localId: zod.uuid(),
+        nombre: zod.string(),
+      }),
     ),
-  valor: zod.number(),
-  vigenteDesde: zod.iso.date(),
-  vigenteHasta: zod.iso.date().nullable(),
-  dirigidaA: zod
-    .enum(['Todos', 'Clientes', 'Colaboradores'])
-    .describe(
-      'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
-    ),
-  activa: zod.boolean(),
-  sedes: zod.array(
-    zod.object({
-      localId: zod.uuid(),
-      nombre: zod.string(),
-    }),
-  ),
-  creadoEn: zod.iso.datetime({ offset: true }),
-});
+    creadoEn: zod.iso.datetime({ offset: true }),
+  })
+  .describe(
+    'Situacion: RN-141, a la fecha de Lima. Usada: algún pedido la tiene, así que no se puede borrar (RN-107).',
+  );
 
 export const ObtenerPromocionParams = zod.object({
   id: zod.uuid(),
 });
 
-export const ObtenerPromocionResponse = zod.object({
-  id: zod.uuid(),
-  nombre: zod.string(),
-  descripcion: zod.string().nullable(),
-  tipoDescuento: zod
-    .enum(['Porcentaje', 'MontoFijo'])
-    .describe(
-      'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
+export const ObtenerPromocionResponse = zod
+  .object({
+    id: zod.uuid(),
+    nombre: zod.string(),
+    descripcion: zod.string().nullable(),
+    tipoDescuento: zod
+      .enum(['Porcentaje', 'MontoFijo'])
+      .describe(
+        'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
+      ),
+    valor: zod.number(),
+    vigenteDesde: zod.iso.date(),
+    vigenteHasta: zod.iso.date().nullable(),
+    dirigidaA: zod
+      .enum(['Todos', 'Clientes', 'Colaboradores'])
+      .describe(
+        'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
+      ),
+    activa: zod.boolean(),
+    situacion: zod
+      .enum(['Vigente', 'Programada', 'Vencida', 'Inactiva'])
+      .describe('RN-141. Se calcula con la fecha de Lima; no se guarda en la BD.'),
+    usada: zod.boolean(),
+    sedes: zod.array(
+      zod.object({
+        localId: zod.uuid(),
+        nombre: zod.string(),
+      }),
     ),
-  valor: zod.number(),
-  vigenteDesde: zod.iso.date(),
-  vigenteHasta: zod.iso.date().nullable(),
-  dirigidaA: zod
-    .enum(['Todos', 'Clientes', 'Colaboradores'])
-    .describe(
-      'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
-    ),
-  activa: zod.boolean(),
-  sedes: zod.array(
-    zod.object({
-      localId: zod.uuid(),
-      nombre: zod.string(),
-    }),
-  ),
-  creadoEn: zod.iso.datetime({ offset: true }),
-});
+    creadoEn: zod.iso.datetime({ offset: true }),
+  })
+  .describe(
+    'Situacion: RN-141, a la fecha de Lima. Usada: algún pedido la tiene, así que no se puede borrar (RN-107).',
+  );
 
 /**
  * @summary Reemplaza todo, sedes incluidas. Los pedidos que ya la tienen no cambian (RN-105).
@@ -256,32 +284,40 @@ export const PutApiPromocionesIdBody = zod
     'POST y PUT (el PUT reemplaza todo, sedes incluidas). RN-103 de forma (400): valor &gt; 0 con 2 decimales, porcentaje\nhasta 100, fin no anterior al inicio y al menos una sede. Fechas del calendario de Lima, ambas incluidas.',
   );
 
-export const PutApiPromocionesIdResponse = zod.object({
-  id: zod.uuid(),
-  nombre: zod.string(),
-  descripcion: zod.string().nullable(),
-  tipoDescuento: zod
-    .enum(['Porcentaje', 'MontoFijo'])
-    .describe(
-      'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
+export const PutApiPromocionesIdResponse = zod
+  .object({
+    id: zod.uuid(),
+    nombre: zod.string(),
+    descripcion: zod.string().nullable(),
+    tipoDescuento: zod
+      .enum(['Porcentaje', 'MontoFijo'])
+      .describe(
+        'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
+      ),
+    valor: zod.number(),
+    vigenteDesde: zod.iso.date(),
+    vigenteHasta: zod.iso.date().nullable(),
+    dirigidaA: zod
+      .enum(['Todos', 'Clientes', 'Colaboradores'])
+      .describe(
+        'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
+      ),
+    activa: zod.boolean(),
+    situacion: zod
+      .enum(['Vigente', 'Programada', 'Vencida', 'Inactiva'])
+      .describe('RN-141. Se calcula con la fecha de Lima; no se guarda en la BD.'),
+    usada: zod.boolean(),
+    sedes: zod.array(
+      zod.object({
+        localId: zod.uuid(),
+        nombre: zod.string(),
+      }),
     ),
-  valor: zod.number(),
-  vigenteDesde: zod.iso.date(),
-  vigenteHasta: zod.iso.date().nullable(),
-  dirigidaA: zod
-    .enum(['Todos', 'Clientes', 'Colaboradores'])
-    .describe(
-      'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
-    ),
-  activa: zod.boolean(),
-  sedes: zod.array(
-    zod.object({
-      localId: zod.uuid(),
-      nombre: zod.string(),
-    }),
-  ),
-  creadoEn: zod.iso.datetime({ offset: true }),
-});
+    creadoEn: zod.iso.datetime({ offset: true }),
+  })
+  .describe(
+    'Situacion: RN-141, a la fecha de Lima. Usada: algún pedido la tiene, así que no se puede borrar (RN-107).',
+  );
 
 /**
  * @summary RN-107: solo si ningún pedido la usó (si no, 409: desactívala).

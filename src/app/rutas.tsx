@@ -20,6 +20,7 @@ import { EmpresaPagina } from '@/features/empresas';
 import { LocalesPagina, LocalPagina } from '@/features/locales';
 import { MesasPagina } from '@/features/mesas';
 import { PersonalPagina, PersonaPagina } from '@/features/personal';
+import { PromocionesPagina, PromocionPagina } from '@/features/promociones';
 import { Permisos, type Permiso } from '@/compartido/permisos';
 import { ComandaPagina, PedidosDeHoyPagina, PlanoSalonPagina } from '@/features/salon';
 import { AdministracionPagina } from './administracion-pagina';
@@ -48,6 +49,7 @@ const PAGINAS: Partial<Record<string, ReactNode>> = {
   '/caja': <CajaSeccion />,
   '/comprobantes': <ComprobantesPagina />,
   '/carta': <CartaSeccion />,
+  '/promociones': <PromocionesPagina />,
   '/administracion': <AdministracionPagina />,
 };
 
@@ -131,6 +133,19 @@ function rutasDeCarta(): RouteObject[] {
   ];
 }
 
+/** Promociones (PA-43): el mismo permiso que exige todo /api/promociones. */
+function rutasDePromociones(): RouteObject[] {
+  const pagina = (
+    <RutaProtegida permiso={Permisos.PromocionesGestionar}>
+      <PromocionPagina />
+    </RutaProtegida>
+  );
+  return [
+    { path: '/promociones/nueva', element: pagina },
+    { path: '/promociones/:promocionId', element: pagina },
+  ];
+}
+
 /** Gestión del local (PA-33 a PA-36): cada pantalla con el permiso que exige su backend. */
 function rutasDeGestion(): RouteObject[] {
   const conPermiso = (permiso: Permiso, pagina: ReactNode) => (
@@ -197,6 +212,7 @@ const rutasDeLaApp: RouteObject[] = [
           },
           ...rutasDeLocales(),
           ...rutasDeCarta(),
+          ...rutasDePromociones(),
           ...rutasDeGestion(),
           ...SECCIONES.filter((s) => s.ruta !== '/').map((s) => ({
             path: s.ruta,

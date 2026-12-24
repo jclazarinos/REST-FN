@@ -4,6 +4,7 @@
  * RestSistem.Api | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { SituacionPromocion } from './situacionPromocion';
 
 export type GetApiPromocionesParams = {
   /**
@@ -16,6 +17,8 @@ export type GetApiPromocionesParams = {
   Activa?: boolean;
   /** Solo las activas y vigentes hoy (fecha de Lima). */
   VigentesHoy?: boolean;
+  /** RN-141: vigentes, programadas, vencidas o inactivas (fecha de Lima). */
+  Situacion?: SituacionPromocion;
   /**
    * @minimum 1
    * @maximum 2147483647

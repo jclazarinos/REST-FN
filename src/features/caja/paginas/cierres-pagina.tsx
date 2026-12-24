@@ -13,13 +13,14 @@ import { Permisos } from '@/compartido/permisos';
 import { cn } from '@/compartido/utils';
 import { Campo } from '@/components/campo';
 import { EstadoDeError } from '@/components/estado-de-error';
+import { FiltroOpciones } from '@/components/filtro-opciones';
 import { Paginas } from '@/components/paginas';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Selector } from '@/components/ui/selector';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTienePermiso } from '@/features/auth';
-import { FiltroDia, FiltroOpciones } from '../componentes/filtros';
+import { FiltroDia } from '../componentes/filtros';
 import { diaValido, describirDiferencia } from '../estados';
 
 const TAMANO_PAGINA = 20;
