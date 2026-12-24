@@ -443,7 +443,7 @@ export const getPutApiMesasIdUrl = (id: string) => {
 };
 
 /**
- * @summary Actualiza todos los datos de la mesa. Para retirarla, envía activa: false.
+ * @summary Actualiza todos los datos de la mesa. Para retirarla, envía activa: false (422 si está en uso, RN-138).
  */
 export const putApiMesasId = async (
   id: string,
@@ -501,7 +501,7 @@ export type PutApiMesasIdMutationBody = BodyType<GuardarMesaRequest>;
 export type PutApiMesasIdMutationError = ErrorType<ValidationProblemDetails | ProblemDetails>;
 export type PutApiMesasIdMutationVariables = { id: string; data: BodyType<GuardarMesaRequest> };
 
-/** @summary Actualiza todos los datos de la mesa. Para retirarla, envía activa: false. */
+/** @summary Actualiza todos los datos de la mesa. Para retirarla, envía activa: false (422 si está en uso, RN-138). */
 export const usePutApiMesasId = <
   TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
   TContext = unknown,

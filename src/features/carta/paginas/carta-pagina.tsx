@@ -1,5 +1,5 @@
 import { keepPreviousData } from '@tanstack/react-query';
-import { ChevronRight, ListChecks, Plus, Tags } from 'lucide-react';
+import { ChevronRight, ListChecks, Plus, SquareSlash, Tags } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useGetApiProductos } from '@/api/generado/endpoints/productos/productos';
@@ -8,6 +8,7 @@ import { getApiProductosQueryBuscarMax } from '@/api/generado/zod/productos/prod
 import { falloLaCarga } from '@/compartido/consulta';
 import { useFiltrosUrl } from '@/compartido/filtros-url';
 import { formatearSoles } from '@/compartido/formato';
+import { Permisos } from '@/compartido/permisos';
 import { cn } from '@/compartido/utils';
 import { Buscador } from '@/components/buscador';
 import { Campo } from '@/components/campo';
@@ -17,6 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Selector } from '@/components/ui/selector';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useTienePermiso } from '@/features/auth';
 import { DialogoCompletarCarta } from '../componentes/dialogo-completar-carta';
 import { useCategorias } from '../consultas';
 
@@ -33,6 +35,7 @@ export function CartaPagina() {
   const categoriaId = leer('categoria');
   const soloActivos = leer('activos') === '1';
   const [completando, setCompletando] = useState(false);
+  const puedeAgotar = useTienePermiso(Permisos.CartaDisponibilidad);
 
   const categorias = useCategorias();
   const productos = useGetApiProductos(
@@ -52,6 +55,14 @@ export function CartaPagina() {
     <main className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="flex-1 text-2xl font-semibold">Carta maestra</h1>
+        {puedeAgotar && (
+          <Button asChild variant="outline">
+            <Link to="/carta/hoy">
+              <SquareSlash aria-hidden />
+              Agotados de hoy
+            </Link>
+          </Button>
+        )}
         <Button asChild variant="outline">
           <Link to="/carta/categorias">
             <Tags aria-hidden />

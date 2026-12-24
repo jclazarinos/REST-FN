@@ -75,7 +75,12 @@ export const SECCIONES: Seccion[] = [
     ruta: '/administracion',
     etiqueta: 'Administración',
     icono: Settings,
-    permisos: [Permisos.LocalesGestionar, Permisos.UsuariosGestionar, Permisos.RolesGestionar],
+    permisos: [
+      Permisos.LocalesGestionar,
+      Permisos.UsuariosGestionar,
+      Permisos.RolesGestionar,
+      Permisos.MesasGestionar,
+    ],
   },
 ];
 

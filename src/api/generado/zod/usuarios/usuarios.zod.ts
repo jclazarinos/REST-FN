@@ -29,16 +29,25 @@ export const GetApiUsuariosQueryParams = zod.object({
 export const GetApiUsuariosResponse = zod
   .object({
     items: zod.array(
-      zod
-        .object({
-          id: zod.uuid(),
-          nombre: zod.string(),
-          email: zod.string(),
-          esSuperAdmin: zod.boolean(),
-          activo: zod.boolean(),
-          creadoEn: zod.iso.datetime({ offset: true }),
-        })
-        .describe('Usuario visible por la API. NUNCA incluye PasswordHash.'),
+      zod.object({
+        id: zod.uuid(),
+        nombre: zod.string(),
+        email: zod.string(),
+        esSuperAdmin: zod.boolean(),
+        activo: zod.boolean(),
+        creadoEn: zod.iso.datetime({ offset: true }),
+        locales: zod.array(
+          zod
+            .object({
+              localId: zod.uuid(),
+              local: zod.string(),
+              rolId: zod.uuid(),
+              rol: zod.string(),
+              activo: zod.boolean(),
+            })
+            .describe('Un local donde trabaja el usuario y con qué rol.'),
+        ),
+      }),
     ),
     pagina: zod.int(),
     tamano: zod.int(),
@@ -96,6 +105,20 @@ export const PostApiUsuariosResponse = zod.object({
       .describe('Un local donde trabaja el usuario y con qué rol.'),
   ),
 });
+
+/**
+ * @summary CU-66: los roles que puedes asignar, porque tienes todos sus permisos (RN-07).
+ */
+export const GetApiUsuariosRolesAsignablesResponseItem = zod
+  .object({
+    id: zod.uuid(),
+    nombre: zod.string(),
+    descripcion: zod.string().nullable(),
+  })
+  .describe('CU-66: un rol que quien pregunta puede asignar (RN-07).');
+export const GetApiUsuariosRolesAsignablesResponse = zod.array(
+  GetApiUsuariosRolesAsignablesResponseItem,
+);
 
 export const ObtenerUsuarioParams = zod.object({
   id: zod.uuid(),

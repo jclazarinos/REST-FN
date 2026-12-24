@@ -141,12 +141,26 @@ describe('PA-28 Carta maestra', () => {
     expect(await screen.findByRole('link', { name: /Lomo saltado/ })).toBeInTheDocument();
   });
 
-  it('Solo_disponibilidad_ve_proximamente', async () => {
-    iniciarSesion(crearAuth({ permisos: permisosDeRol.cocinero }));
+  it('Con_disponibilidad_enlaza_a_los_agotados_de_hoy', async () => {
+    iniciarSesion(crearAuth({ permisos: ['carta.gestionar', 'carta.disponibilidad'] }));
+    conCategorias();
+    enElServidor([crearProducto()]);
     renderizarApp('/carta');
 
-    expect(await screen.findByText('Esta sección llega pronto.')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Nuevo producto' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Agotados de hoy' })).toHaveAttribute(
+      'href',
+      '/carta/hoy',
+    );
+  });
+
+  it('Sin_disponibilidad_no_enlaza_a_los_agotados', async () => {
+    duenio();
+    conCategorias();
+    enElServidor([crearProducto()]);
+    renderizarApp('/carta');
+
+    await screen.findByRole('link', { name: 'Categorías' });
+    expect(screen.queryByRole('link', { name: 'Agotados de hoy' })).not.toBeInTheDocument();
   });
 
   it.each(['/carta/categorias', '/carta/productos/nuevo', '/carta/productos/prod-lomo'])(

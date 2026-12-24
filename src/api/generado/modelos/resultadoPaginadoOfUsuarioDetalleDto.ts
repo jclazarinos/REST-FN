@@ -4,13 +4,13 @@
  * RestSistem.Api | v1
  * OpenAPI spec version: 1.0.0
  */
-import type { UsuarioDto } from './usuarioDto';
+import type { UsuarioDetalleDto } from './usuarioDetalleDto';
 
 /**
  * Respuesta estándar de todos los listados paginados.
  */
-export interface ResultadoPaginadoOfUsuarioDto {
-  items: UsuarioDto[];
+export interface ResultadoPaginadoOfUsuarioDetalleDto {
+  items: UsuarioDetalleDto[];
   pagina: number;
   tamano: number;
   total: number;
