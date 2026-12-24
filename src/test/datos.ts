@@ -4,12 +4,14 @@ export const localPrincipal: LocalDisponibleDto = {
   id: '0193c0de-0000-7000-8000-000000000001',
   nombre: 'Local principal',
   rol: 'Mesero',
+  deliveryHabilitado: true,
 };
 
 export const localMiraflores: LocalDisponibleDto = {
   id: '0193c0de-0000-7000-8000-000000000002',
   nombre: 'Miraflores',
   rol: 'Cajero',
+  deliveryHabilitado: false,
 };
 
 /** Respuesta de login/refresh de ejemplo: una persona con un solo local (ya elegido). */

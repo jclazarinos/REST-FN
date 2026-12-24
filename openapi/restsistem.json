@@ -10025,7 +10025,8 @@
         "required": [
           "id",
           "nombre",
-          "rol"
+          "rol",
+          "deliveryHabilitado"
         ],
         "type": "object",
         "properties": {
@@ -10041,9 +10042,12 @@
               "null",
               "string"
             ]
+          },
+          "deliveryHabilitado": {
+            "type": "boolean"
           }
         },
-        "description": "Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin)."
+        "description": "Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).\nDeliveryHabilitado (RN-135): el cliente sabe si ofrecer \"Registrar delivery\" (RN-35) sin exigir locales.gestionar. Es\ninformativo y se pone al día al renovar la sesión; quien decide sigue siendo el backend (422 al registrar)."
       },
       "LocalDto": {
         "required": [
