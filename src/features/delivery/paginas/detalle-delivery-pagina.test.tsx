@@ -221,6 +221,175 @@ describe('PA-22 Detalle del delivery', () => {
   });
 });
 
+describe('PA-23 Despachar', () => {
+  const RUTA = '/api/delivery/pedido-9/despachar';
+  const enCamino = () => delivery({}, { estado: 'EnCamino', costoEnvio: 8.5 });
+
+  async function abrirDespacho() {
+    await userEvent.click(boton('Despachar')!);
+    return within(await screen.findByRole('alertdialog', { name: 'Despachar el delivery n.º 9' }));
+  }
+
+  it('Despachar_envia_proveedor_y_costo', async () => {
+    const cuerpos = alEnviar('post', RUTA, () => HttpResponse.json(enCamino()));
+    await abrir([delivery(), enCamino()], permisosDeRol.cajero);
+
+    const d = await abrirDespacho();
+    expect(d.getByLabelText('Lo lleva')).toHaveValue('InDrive');
+    await userEvent.clear(d.getByLabelText('Lo lleva'));
+    await userEvent.type(d.getByLabelText('Lo lleva'), 'Moto propia');
+    await userEvent.type(d.getByLabelText('Costo de envío (opcional)'), '8,5');
+    await userEvent.click(d.getByRole('button', { name: 'Despachar' }));
+
+    expect(await screen.findByText('Delivery n.º 9 en camino.')).toBeInTheDocument();
+    expect(cuerpos).toEqual([{ proveedor: 'Moto propia', costoEnvio: 8.5 }]);
+    expect(zona('Entrega').getByText('En camino')).toBeInTheDocument();
+    expect(boton('Despachar')).not.toBeInTheDocument();
+  });
+
+  it('El_costo_es_opcional', async () => {
+    const cuerpos = alEnviar('post', RUTA, () => HttpResponse.json(enCamino()));
+    await abrir([delivery(), enCamino()]);
+
+    const d = await abrirDespacho();
+    await userEvent.click(d.getByRole('button', { name: 'Despachar' }));
+
+    await waitFor(() => expect(cuerpos).toEqual([{ proveedor: 'InDrive', costoEnvio: null }]));
+  });
+
+  it('Un_costo_mal_escrito_o_sin_proveedor_no_se_envia', async () => {
+    const cuerpos = alEnviar('post', RUTA, () => HttpResponse.json(enCamino()));
+    await abrir();
+
+    const d = await abrirDespacho();
+    await userEvent.clear(d.getByLabelText('Lo lleva'));
+    await userEvent.type(d.getByLabelText('Costo de envío (opcional)'), 'ocho');
+    await userEvent.click(d.getByRole('button', { name: 'Despachar' }));
+
+    expect(await d.findByText(/^Escribe un monto válido/)).toBeInTheDocument();
+    expect(d.getByText('Escribe quién lo lleva.')).toBeInTheDocument();
+    expect(cuerpos).toHaveLength(0);
+  });
+
+  it('Con_platos_en_cocina_no_se_despacha_y_dice_cuantos_faltan', async () => {
+    const [plato] = delivery().detalles;
+    await abrir([
+      delivery({
+        detalles: [
+          { ...plato!, id: 'a', estadoCocina: 'Pendiente' },
+          { ...plato!, id: 'b', estadoCocina: 'EnPreparacion' },
+          { ...plato!, id: 'c', estadoCocina: 'Listo' },
+        ],
+      }),
+    ]);
+
+    expect(boton('Despachar')).toBeDisabled();
+    expect(zona('Entrega').getByText('Faltan 2 platos por salir de cocina.')).toBeInTheDocument();
+  });
+
+  it('Sin_platos_no_hay_nada_que_despachar', async () => {
+    const [plato] = delivery().detalles;
+    await abrir([delivery({ detalles: [{ ...plato!, estadoCocina: 'Cancelado' }] })]);
+
+    expect(boton('Despachar')).toBeDisabled();
+    expect(screen.getByText('Sin platos no hay nada que despachar.')).toBeInTheDocument();
+  });
+
+  it('Error_422_muestra_el_motivo_y_recarga', async () => {
+    const motivo = 'Falta 1 plato por salir de cocina.';
+    alEnviar('post', RUTA, () => problema(422, { detail: motivo }));
+    const { lecturas } = await abrir();
+
+    const d = await abrirDespacho();
+    await userEvent.click(d.getByRole('button', { name: 'Despachar' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(motivo);
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    await waitFor(() => expect(lecturas.total).toBeGreaterThan(1));
+  });
+
+  it('Sin_red_conserva_lo_escrito_para_repetir', async () => {
+    alEnviar('post', RUTA, () => HttpResponse.error());
+    await abrir();
+
+    const d = await abrirDespacho();
+    await userEvent.type(d.getByLabelText('Costo de envío (opcional)'), '8');
+    await userEvent.click(d.getByRole('button', { name: 'Despachar' }));
+
+    expect(await d.findByRole('alert')).toHaveTextContent('No hay conexión');
+    expect(d.getByLabelText('Costo de envío (opcional)')).toHaveValue('8');
+  });
+});
+
+describe('PA-24 Entregado o fallido', () => {
+  const enCamino = () => delivery({}, { estado: 'EnCamino' });
+
+  it('Entregado_confirma_y_cierra_la_entrega', async () => {
+    const entregado = delivery({}, { estado: 'Entregado', entregadoEn: '2026-12-24T19:10:00Z' });
+    const cuerpos = alEnviar('post', '/api/delivery/pedido-9/entregado', () =>
+      HttpResponse.json(entregado),
+    );
+    await abrir([enCamino(), entregado], permisosDeRol.cajero);
+
+    await userEvent.click(boton('Entregado')!);
+    const d = within(
+      await screen.findByRole('alertdialog', { name: '¿El delivery n.º 9 llegó a Carla Vega?' }),
+    );
+    expect(cuerpos).toHaveLength(0); // es definitivo: nada sale sin confirmar
+    await userEvent.click(d.getByRole('button', { name: 'Sí, entregado' }));
+
+    expect(await screen.findByText('Delivery n.º 9 entregado.')).toBeInTheDocument();
+    expect(cuerpos).toHaveLength(1);
+    expect(zona('Entrega').getByText('24/12/2026 14:10')).toBeInTheDocument();
+    expect(zona('Cobro').getByText('Sin cobrar')).toBeInTheDocument(); // el cobro no cambia
+    expect(boton('No se pudo entregar')).not.toBeInTheDocument();
+  });
+
+  it('Fallido_exige_motivo_y_despues_se_puede_cancelar', async () => {
+    const fallido = delivery({}, { estado: 'Fallido', motivoFallo: 'Nadie abrió' });
+    const cuerpos = alEnviar('post', '/api/delivery/pedido-9/fallido', () =>
+      HttpResponse.json(fallido),
+    );
+    await abrir([enCamino(), fallido]);
+    expect(boton('Cancelar pedido')).not.toBeInTheDocument();
+
+    await userEvent.click(boton('No se pudo entregar')!);
+    const d = within(await screen.findByRole('alertdialog'));
+    const marcar = d.getByRole('button', { name: 'Marcar como no entregado' });
+    expect(marcar).toBeDisabled();
+    await userEvent.type(d.getByLabelText('Motivo'), 'Nadie abrió');
+    await userEvent.click(marcar);
+
+    expect(await screen.findByText('Delivery n.º 9: no se entregó.')).toBeInTheDocument();
+    expect(cuerpos).toEqual([{ motivo: 'Nadie abrió' }]);
+    expect(zona('Entrega').getByText('Nadie abrió')).toBeInTheDocument();
+    expect(boton('Cancelar pedido')).toBeInTheDocument();
+  });
+
+  it.each(['Pendiente', 'Entregado', 'Fallido', 'Cancelada'] as const)(
+    'Solo_en_camino_se_cierra_la_entrega (%s)',
+    async (estado) => {
+      await abrir([delivery({}, { estado })]);
+
+      expect(boton('Entregado')).not.toBeInTheDocument();
+      expect(boton('No se pudo entregar')).not.toBeInTheDocument();
+    },
+  );
+
+  it('Error_422_muestra_que_otro_ya_la_cerro', async () => {
+    const motivo = 'No se puede confirmar una entrega Fallido: debe estar EnCamino.';
+    alEnviar('post', '/api/delivery/pedido-9/entregado', () => problema(422, { detail: motivo }));
+    await abrir([enCamino(), delivery({}, { estado: 'Fallido' })]);
+
+    await userEvent.click(boton('Entregado')!);
+    const d = within(await screen.findByRole('alertdialog'));
+    await userEvent.click(d.getByRole('button', { name: 'Sí, entregado' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(motivo);
+    expect(await zona('Entrega').findByText('No se entregó')).toBeInTheDocument();
+  });
+});
+
 describe('RF-22 El envío no se suma', () => {
   it('El_envio_se_muestra_aparte_y_no_cambia_el_total', async () => {
     await abrir([delivery({}, { costoEnvio: 8 })]);

@@ -4,7 +4,11 @@ import { useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { ErrorApi } from '@/api/error-api';
-import { getObtenerDeliveryQueryKey } from '@/api/generado/endpoints/delivery/delivery';
+import {
+  getObtenerDeliveryQueryKey,
+  usePostApiDeliveryPedidoIdEntregado,
+  usePostApiDeliveryPedidoIdFallido,
+} from '@/api/generado/endpoints/delivery/delivery';
 import {
   usePostApiPedidosIdCancelar,
   usePostApiPedidosIdPedirCuenta,
@@ -20,6 +24,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useSesion, useTienePermiso } from '@/features/auth';
 import { DialogoConfirmacion, PlatosEnviados } from '@/features/salon';
 import { DialogoCorregir } from '../componentes/dialogo-corregir';
+import { DialogoDespachar } from '../componentes/dialogo-despachar';
 import { useDetalle, useInvalidarDelivery } from '../consultas';
 import { useErroresDelivery } from '../errores-delivery';
 import { ESTADO_COBRO, ESTADO_ENTREGA } from '../estados';
@@ -27,6 +32,7 @@ import { ESTADO_COBRO, ESTADO_ENTREGA } from '../estados';
 /**
  * PA-22 · Ruta /delivery/{id} (delivery.gestionar). El pedido con sus platos, su entrega y su cobro. Entrega y cobro son
  * dos ciclos aparte: se paga antes de salir o después de entregar. Se actualiza cada 15 s (RF-21).
+ * La entrega avanza aquí: despachar (PA-23) y, en camino, entregado o no se pudo entregar (PA-24).
  */
 export function DetalleDeliveryPagina() {
   const { pedidoId } = useParams();
@@ -71,7 +77,7 @@ function Detalle({ pedidoId }: { pedidoId: string }) {
   return <Contenido pedido={consulta.data} entrega={consulta.data.entrega!} />;
 }
 
-type Dialogo = 'corregir' | 'cobro' | 'cancelar';
+type Dialogo = 'corregir' | 'despachar' | 'entregado' | 'fallido' | 'cobro' | 'cancelar';
 const SIN_ERROR_GLOBAL = { mutation: { meta: { errorEnPantalla: true } } } as const;
 /** Aquí los platos no se entregan uno por uno: salen todos al despachar (RN-76). */
 const SOLO_VER = { entregar: () => false, quitar: () => null };
@@ -93,12 +99,18 @@ function Contenido({ pedido, entrega }: { pedido: PedidoDto; entrega: EntregaDto
 
   const pedirCuenta = usePostApiPedidosIdPedirCuenta(SIN_ERROR_GLOBAL);
   const cancelar = usePostApiPedidosIdCancelar(SIN_ERROR_GLOBAL);
-  const ocupado = pedirCuenta.isPending || cancelar.isPending;
+  const entregado = usePostApiDeliveryPedidoIdEntregado(SIN_ERROR_GLOBAL);
+  const fallido = usePostApiDeliveryPedidoIdFallido(SIN_ERROR_GLOBAL);
+  const ocupado = [pedirCuenta, cancelar, entregado, fallido].some((m) => m.isPending);
 
   // Delivery muestra los de todo el local (RN-80), pero cobrar y cancelar van por /api/pedidos, donde sin
   // pedidos.ver_todos solo se alcanza lo propio (RN-32: 404).
   const alcanza = verTodos || pedido.meseroId === yo;
   const conPlatos = pedido.detalles.some((d) => d.estadoCocina !== 'Cancelado');
+  // RN-75: sale con todo listo. La misma cuenta que hace el backend (platosEnCocina).
+  const enCocina = pedido.detalles.filter(
+    (d) => d.estadoCocina === 'Pendiente' || d.estadoCocina === 'EnPreparacion',
+  ).length;
   const pasaACobro = pedido.estado === 'Abierto' && creaPedidos && alcanza;
   const veCobro =
     (pedido.estado === 'PorCobrar' || pedido.estado === 'Pagado') &&
@@ -175,9 +187,45 @@ function Contenido({ pedido, entrega }: { pedido: PedidoDto; entrega: EntregaDto
           <Tarjeta titulo="Entrega" estado={ESTADO_ENTREGA[entrega.estado]}>
             <DatosDeEntrega entrega={entrega} />
             {entrega.estado === 'Pendiente' && (
-              <Button variant="outline" disabled={ocupado} onClick={() => setDialogo('corregir')}>
-                Corregir datos
-              </Button>
+              <div className="space-y-2">
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    disabled={ocupado || !conPlatos || enCocina > 0}
+                    onClick={() => setDialogo('despachar')}
+                  >
+                    Despachar
+                  </Button>
+                  <Button
+                    variant="outline"
+                    disabled={ocupado}
+                    onClick={() => setDialogo('corregir')}
+                  >
+                    Corregir datos
+                  </Button>
+                </div>
+                {!conPlatos ? (
+                  <p className="text-sm text-muted-foreground">
+                    Sin platos no hay nada que despachar.
+                  </p>
+                ) : (
+                  enCocina > 0 && (
+                    <p className="text-sm text-muted-foreground">
+                      {enCocina === 1 ? 'Falta 1 plato' : `Faltan ${enCocina} platos`} por salir de
+                      cocina.
+                    </p>
+                  )
+                )}
+              </div>
+            )}
+            {entrega.estado === 'EnCamino' && (
+              <div className="flex flex-wrap gap-2">
+                <Button disabled={ocupado} onClick={() => setDialogo('entregado')}>
+                  Entregado
+                </Button>
+                <Button variant="outline" disabled={ocupado} onClick={() => setDialogo('fallido')}>
+                  No se pudo entregar
+                </Button>
+              </div>
             )}
           </Tarjeta>
 
@@ -219,6 +267,49 @@ function Contenido({ pedido, entrega }: { pedido: PedidoDto; entrega: EntregaDto
         onCerrar={() => setDialogo(null)}
         onCorregido={(p) => hecho(p, 'Datos de la entrega corregidos.')}
         onRechazado={fallo}
+      />
+      <DialogoDespachar
+        abierto={dialogo === 'despachar' && entrega.estado === 'Pendiente'}
+        pedido={pedido}
+        entrega={entrega}
+        onCerrar={() => setDialogo(null)}
+        onDespachado={(p) => hecho(p, `Delivery n.º ${p.numero} en camino.`)}
+        onRechazado={fallo}
+      />
+      <DialogoConfirmacion
+        abierto={dialogo === 'entregado' && entrega.estado === 'EnCamino'}
+        onCerrar={() => setDialogo(null)}
+        titulo={`¿El delivery n.º ${pedido.numero} llegó a ${entrega.nombreContacto}?`}
+        descripcion="No se puede deshacer. El cobro sigue por su cuenta."
+        accion="Sí, entregado"
+        accionEnCurso="Guardando…"
+        pendiente={ocupado}
+        onConfirmar={() =>
+          entregado.mutate(
+            { pedidoId: pedido.id },
+            { onSuccess: (p) => hecho(p, `Delivery n.º ${p.numero} entregado.`), onError: fallo },
+          )
+        }
+      />
+      <DialogoConfirmacion
+        abierto={dialogo === 'fallido' && entrega.estado === 'EnCamino'}
+        onCerrar={() => setDialogo(null)}
+        titulo={`¿No se pudo entregar el delivery n.º ${pedido.numero}?`}
+        descripcion="No se puede deshacer. Después podrás cancelar el pedido o cobrarlo."
+        accion="Marcar como no entregado"
+        accionEnCurso="Guardando…"
+        destructiva
+        conMotivo
+        pendiente={ocupado}
+        onConfirmar={(motivo) =>
+          fallido.mutate(
+            { pedidoId: pedido.id, data: { motivo: motivo! } },
+            {
+              onSuccess: (p) => hecho(p, `Delivery n.º ${p.numero}: no se entregó.`),
+              onError: fallo,
+            },
+          )
+        }
       />
       <DialogoConfirmacion
         abierto={dialogo === 'cobro'}
