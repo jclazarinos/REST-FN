@@ -5,7 +5,13 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useGetApiPedidos } from '@/api/generado/endpoints/pedidos/pedidos';
 import { EstadoPedido, type PedidoResumenDto } from '@/api/generado/modelos';
 import { falloLaCarga } from '@/compartido/consulta';
-import { formatearDia, formatearHora, formatearSoles, hoyEnLima } from '@/compartido/formato';
+import {
+  formatearDia,
+  formatearHora,
+  formatearSoles,
+  hoyEnLima,
+  leerFecha,
+} from '@/compartido/formato';
 import { Permisos } from '@/compartido/permisos';
 import { cn } from '@/compartido/utils';
 import { EstadoDeError } from '@/components/estado-de-error';
@@ -284,11 +290,6 @@ function FilasCargando() {
       ))}
     </div>
   );
-}
-
-/** ?fecha=AAAA-MM-DD válida y no futura (los pedidos no existen todavía); si no, hoy. */
-function leerFecha(valor: string | null, hoy: string): string {
-  return valor && /^\d{4}-\d{2}-\d{2}$/.test(valor) && valor <= hoy ? valor : hoy;
 }
 
 function leerEstado(valor: string | null): EstadoPedido | null {

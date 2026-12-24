@@ -80,6 +80,11 @@ export function hoyEnLima(ahora: Date = new Date()): string {
   return diaEnLima(ahora);
 }
 
+/** ?fecha=AAAA-MM-DD válida y no futura (los pedidos no existen todavía); si no, hoy. */
+export function leerFecha(valor: string | null, hoy: string): string {
+  return valor && /^\d{4}-\d{2}-\d{2}$/.test(valor) && valor <= hoy ? valor : hoy;
+}
+
 /**
  * Los instantes del backend llevan zona ("…Z"). Si alguno llegara sin ella, se toma como UTC (así guarda el backend):
  * el navegador lo tomaría como hora local del equipo y la correría.
