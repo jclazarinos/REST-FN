@@ -261,13 +261,23 @@ describe('PA-26 La sesión (RN-135)', () => {
     expect(campo('Nombre')).toHaveValue('Local principal'); // la pantalla sigue ahí
   });
 
-  it('Otro_local_no_la_renueva', async () => {
+  it('Guardar_cualquier_local_renueva_la_sesion', async () => {
     const { s } = await editar(crearLocal());
     await userEvent.click(interruptor('Delivery'));
     await userEvent.click(boton('Guardar'));
 
     expect(await screen.findByText('Local guardado.')).toBeInTheDocument();
-    expect(s.refresh).toBe(0);
+    await waitFor(() => expect(sesionActual()?.accessToken).toBe('renovado'));
+    expect(s.refresh).toBe(1);
+  });
+
+  it('Crear_un_local_renueva_la_sesion', async () => {
+    const { s } = await llenarNuevo();
+    await userEvent.click(boton('Crear local'));
+
+    expect(await screen.findByText('Local creado.')).toBeInTheDocument();
+    await waitFor(() => expect(sesionActual()?.accessToken).toBe('renovado'));
+    expect(s.refresh).toBe(1);
   });
 
   it('Desactivar_el_de_la_sesion_avisa_que_saldras', async () => {

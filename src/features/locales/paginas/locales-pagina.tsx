@@ -1,21 +1,20 @@
 import { keepPreviousData } from '@tanstack/react-query';
-import { ArrowLeft, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { ArrowLeft, ChevronRight, Plus } from 'lucide-react';
+import { Link } from 'react-router';
 import { useGetApiLocales } from '@/api/generado/endpoints/locales/locales';
 import type { LocalDto } from '@/api/generado/modelos';
 import { getApiLocalesQueryBuscarMax } from '@/api/generado/zod/locales/locales.zod';
 import { falloLaCarga } from '@/compartido/consulta';
+import { useFiltrosUrl } from '@/compartido/filtros-url';
 import { cn } from '@/compartido/utils';
+import { Buscador } from '@/components/buscador';
 import { EstadoDeError } from '@/components/estado-de-error';
+import { Paginas } from '@/components/paginas';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export const TAMANO_PAGINA = 20;
-const RETARDO_BUSQUEDA = 300;
 
 /**
  * PA-25 · Ruta /administracion/locales (locales.gestionar). Las sedes, por nombre: GET /api/locales paginado en el
@@ -23,25 +22,9 @@ const RETARDO_BUSQUEDA = 300;
  * historial: "atrás" sale de la lista en vez de deshacer letra por letra.
  */
 export function LocalesPagina() {
-  const [parametros, setParametros] = useSearchParams();
-  const buscar = parametros.get('buscar') ?? '';
-  const soloActivos = parametros.get('activos') === '1';
-  const pagina = Math.max(1, Number.parseInt(parametros.get('pagina') ?? '', 10) || 1);
-  const [texto, setTexto] = useState(buscar);
-
-  // Se busca al dejar de escribir; otra búsqueda empieza en la primera página.
-  useEffect(() => {
-    const nuevo = texto.trim();
-    if (nuevo === buscar) return;
-    const espera = setTimeout(() => {
-      const siguiente = new URLSearchParams(parametros);
-      if (nuevo) siguiente.set('buscar', nuevo);
-      else siguiente.delete('buscar');
-      siguiente.delete('pagina');
-      setParametros(siguiente, { replace: true });
-    }, RETARDO_BUSQUEDA);
-    return () => clearTimeout(espera);
-  }, [texto, buscar, parametros, setParametros]);
+  const { leer, pagina, cambiar, irAPagina } = useFiltrosUrl<'buscar' | 'activos'>();
+  const buscar = leer('buscar');
+  const soloActivos = leer('activos') === '1';
 
   const locales = useGetApiLocales(
     {
@@ -52,14 +35,6 @@ export function LocalesPagina() {
     },
     { query: { placeholderData: keepPreviousData } },
   );
-
-  function cambiar(clave: 'activos' | 'pagina', valor: string | null) {
-    const siguiente = new URLSearchParams(parametros);
-    if (valor) siguiente.set(clave, valor);
-    else siguiente.delete(clave);
-    if (clave === 'activos') siguiente.delete('pagina');
-    setParametros(siguiente, { replace: true });
-  }
 
   return (
     <main className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6">
@@ -79,22 +54,17 @@ export function LocalesPagina() {
       </header>
 
       <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-60 flex-1 space-y-2">
-          <Label htmlFor="locales-buscar">Buscar por nombre o dirección</Label>
-          <Input
-            id="locales-buscar"
-            type="search"
-            autoComplete="off"
-            maxLength={getApiLocalesQueryBuscarMax}
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-          />
-        </div>
+        <Buscador
+          etiqueta="Buscar por nombre o dirección"
+          maxLength={getApiLocalesQueryBuscarMax}
+          valor={buscar}
+          onBuscar={(texto) => cambiar('buscar', texto)}
+        />
         <Button
           variant={soloActivos ? 'secondary' : 'outline'}
           aria-pressed={soloActivos}
           className={cn(soloActivos && 'border border-secondary')}
-          onClick={() => cambiar('activos', soloActivos ? null : '1')}
+          onClick={() => cambiar('activos', soloActivos ? '' : '1')}
         >
           Solo activos
         </Button>
@@ -130,11 +100,12 @@ export function LocalesPagina() {
         </ul>
       )}
 
-      {locales.data && (locales.data.total > TAMANO_PAGINA || pagina > 1) && (
+      {locales.data && (
         <Paginas
           pagina={pagina}
-          total={Math.max(1, Math.ceil(locales.data.total / TAMANO_PAGINA))}
-          onIr={(n) => cambiar('pagina', n > 1 ? String(n) : null)}
+          total={locales.data.total}
+          tamano={TAMANO_PAGINA}
+          onIr={irAPagina}
         />
       )}
     </main>
@@ -160,31 +131,5 @@ function FilaLocal({ local }: { local: LocalDto }) {
         <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
       </Link>
     </li>
-  );
-}
-
-function Paginas({
-  pagina,
-  total,
-  onIr,
-}: {
-  pagina: number;
-  total: number;
-  onIr: (pagina: number) => void;
-}) {
-  return (
-    <nav aria-label="Páginas" className="flex items-center justify-between gap-3">
-      <Button variant="outline" disabled={pagina <= 1} onClick={() => onIr(pagina - 1)}>
-        <ChevronLeft aria-hidden />
-        Anterior
-      </Button>
-      <span className="text-sm text-muted-foreground">
-        Página {pagina} de {total}
-      </span>
-      <Button variant="outline" disabled={pagina >= total} onClick={() => onIr(pagina + 1)}>
-        Siguiente
-        <ChevronRight aria-hidden />
-      </Button>
-    </nav>
   );
 }

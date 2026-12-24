@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { RouteObject } from 'react-router';
 import { ElegirLocalPagina, LoginPagina, RutaProtegida } from '@/features/auth';
 import { CobrarPagina, MiTurnoPagina, PorCobrarPagina } from '@/features/caja';
+import { CategoriasPagina, ProductoPagina } from '@/features/carta';
 import { CocinaPagina } from '@/features/cocina';
 import {
   DetalleDeliveryPagina,
@@ -13,6 +14,7 @@ import { LocalesPagina, LocalPagina } from '@/features/locales';
 import { Permisos, type Permiso } from '@/compartido/permisos';
 import { ComandaPagina, PedidosDeHoyPagina, PlanoSalonPagina } from '@/features/salon';
 import { AdministracionPagina } from './administracion-pagina';
+import { CartaSeccion } from './carta-seccion';
 import { InicioPagina } from './inicio-pagina';
 import { Layout } from './layout';
 import { NoEncontradoPagina } from './no-encontrado-pagina';
@@ -34,6 +36,7 @@ const PAGINAS: Partial<Record<string, ReactNode>> = {
   '/cocina': <CocinaPagina />,
   '/delivery': <PanelDeliveryPagina />,
   '/caja': <MiTurnoPagina />,
+  '/carta': <CartaSeccion />,
   '/administracion': <AdministracionPagina />,
 };
 
@@ -91,6 +94,18 @@ function rutasDeLocales(): RouteObject[] {
   ];
 }
 
+/** Carta (PA-29 a PA-31): el mismo permiso que exigen /api/productos y escribir en /api/categorias. */
+function rutasDeCarta(): RouteObject[] {
+  const conPermiso = (pagina: ReactNode) => (
+    <RutaProtegida permiso={Permisos.CartaGestionar}>{pagina}</RutaProtegida>
+  );
+  return [
+    { path: '/carta/categorias', element: conPermiso(<CategoriasPagina />) },
+    { path: '/carta/productos/nuevo', element: conPermiso(<ProductoPagina />) },
+    { path: '/carta/productos/:productoId', element: conPermiso(<ProductoPagina />) },
+  ];
+}
+
 const rutasDeLaApp: RouteObject[] = [
   { path: '/login', element: <LoginPagina /> },
   {
@@ -134,6 +149,7 @@ const rutasDeLaApp: RouteObject[] = [
             ),
           },
           ...rutasDeLocales(),
+          ...rutasDeCarta(),
           ...SECCIONES.filter((s) => s.ruta !== '/').map((s) => ({
             path: s.ruta,
             element: (

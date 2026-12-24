@@ -282,3 +282,23 @@ export const DeleteApiProductosIdLocalesLocalIdParams = zod.object({
 });
 
 export const DeleteApiProductosIdLocalesLocalIdResponse = zod.void();
+
+/**
+ * @summary CU-65: publica en la sede, al precio base, todos los productos activos que le faltan (o los de una categoría).
+No toca lo ya publicado (RN-137).
+ */
+export const PostApiProductosLocalesLocalIdCompletarParams = zod.object({
+  localId: zod.uuid(),
+});
+
+export const PostApiProductosLocalesLocalIdCompletarBody = zod
+  .object({
+    categoriaId: zod.uuid().nullish(),
+  })
+  .describe('CU-65: qué completar en la carta de una sede. Sin categoría, todas.');
+
+export const PostApiProductosLocalesLocalIdCompletarResponse = zod
+  .object({
+    publicados: zod.int(),
+  })
+  .describe('Cuántos productos se publicaron (0: a la sede no le faltaba ninguno).');
