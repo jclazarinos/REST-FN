@@ -14,6 +14,9 @@ export interface PermisosDelPlato {
 }
 
 interface Props {
+  titulo?: string;
+  /** Delivery dice "Despachado": ahí el plato salió de cocina, pero quizá aún no llega al cliente (RN-76). */
+  textoEntregado?: string;
   detalles: PedidoDetalleDto[];
   permisos: PermisosDelPlato;
   ocupado: boolean;
@@ -22,13 +25,21 @@ interface Props {
 }
 
 /** Los platos ya enviados a cocina, con su estado como etiqueta con texto. */
-export function PlatosEnviados({ detalles, permisos, ocupado, onEntregar, onQuitar }: Props) {
+export function PlatosEnviados({
+  titulo = 'Enviados',
+  textoEntregado = ESTADO_COCINA.Entregado.texto,
+  detalles,
+  permisos,
+  ocupado,
+  onEntregar,
+  onQuitar,
+}: Props) {
   if (detalles.length === 0) return null;
 
   return (
     <section aria-labelledby="enviados" className="space-y-2">
       <h2 id="enviados" className="text-lg font-medium">
-        Enviados
+        {titulo}
       </h2>
       <ul className="divide-y rounded-lg border bg-card">
         {detalles.map((d) => {
@@ -53,7 +64,9 @@ export function PlatosEnviados({ detalles, permisos, ocupado, onEntregar, onQuit
                   >
                     {formatearSoles(d.importe)}
                   </span>
-                  <Badge variant={estado.variante}>{estado.texto}</Badge>
+                  <Badge variant={estado.variante}>
+                    {d.estadoCocina === 'Entregado' ? textoEntregado : estado.texto}
+                  </Badge>
                 </div>
               </div>
               {cancelado && d.motivoCancelacion && (

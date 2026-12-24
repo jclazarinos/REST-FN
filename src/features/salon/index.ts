@@ -7,3 +7,5 @@ export { useAgotados } from './agotados';
 export { aDetalles, useBorrador } from './borrador';
 export { CartaDelDia } from './componentes/carta-del-dia';
 export { PorEnviar } from './componentes/por-enviar';
+export { DialogoConfirmacion } from './componentes/dialogo-confirmacion';
+export { PlatosEnviados } from './componentes/platos-enviados';

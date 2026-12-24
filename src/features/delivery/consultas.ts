@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import {
   getGetApiDeliveryQueryKey,
   useGetApiDelivery,
+  useObtenerDelivery,
 } from '@/api/generado/endpoints/delivery/delivery';
 import { getGetApiPedidosQueryKey } from '@/api/generado/endpoints/pedidos/pedidos';
 import { alDia } from '@/compartido/al-dia';
@@ -25,6 +26,9 @@ export const useDelDia = (fecha: string, pagina: number) =>
     { Fecha: fecha, Pagina: pagina, Tamano: TAMANO_PAGINA },
     { query: { ...query, placeholderData: keepPreviousData } },
   );
+
+/** El pedido con sus platos y su entrega: lo que cocina termina o lo que otro despacha se ve sin recargar. */
+export const useDetalle = (pedidoId: string) => useObtenerDelivery(pedidoId, { query });
 
 /** Tras una acción propia, el panel y los listados de pedidos (Pedidos de hoy, Por cobrar) se piden de nuevo. */
 export function useInvalidarDelivery() {

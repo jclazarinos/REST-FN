@@ -3,7 +3,11 @@ import type { RouteObject } from 'react-router';
 import { ElegirLocalPagina, LoginPagina, RutaProtegida } from '@/features/auth';
 import { CobrarPagina, MiTurnoPagina, PorCobrarPagina } from '@/features/caja';
 import { CocinaPagina } from '@/features/cocina';
-import { PanelDeliveryPagina, RegistrarDeliveryPagina } from '@/features/delivery';
+import {
+  DetalleDeliveryPagina,
+  PanelDeliveryPagina,
+  RegistrarDeliveryPagina,
+} from '@/features/delivery';
 import { EmpresaPagina } from '@/features/empresas';
 import { Permisos, type Permiso } from '@/compartido/permisos';
 import { ComandaPagina, PedidosDeHoyPagina, PlanoSalonPagina } from '@/features/salon';
@@ -89,6 +93,15 @@ const rutasDeLaApp: RouteObject[] = [
           { path: '/', element: <InicioPagina /> },
           ...rutasDelSalon(),
           ...rutasDeCaja(),
+          {
+            // PA-22: el mismo permiso que exige GET /api/delivery/{id}; cada acción se muestra según el suyo.
+            path: '/delivery/:pedidoId',
+            element: (
+              <RutaProtegida permiso={Permisos.DeliveryGestionar}>
+                <DetalleDeliveryPagina />
+              </RutaProtegida>
+            ),
+          },
           {
             // PA-21: el mismo permiso que exige POST /api/delivery.
             path: '/delivery/nuevo',

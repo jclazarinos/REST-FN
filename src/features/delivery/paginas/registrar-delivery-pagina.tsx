@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { useSesion } from '@/features/auth';
 import { aDetalles, CartaDelDia, PorEnviar, useAgotados, useBorrador } from '@/features/salon';
 import { CampoTexto } from '../componentes/campo-texto';
+import { CamposContacto } from '../componentes/campos-contacto';
 import { useInvalidarDelivery } from '../consultas';
 import { CAMPOS_CONTACTO, CONTACTO_VACIO, esquemaContacto } from '../contacto';
 
@@ -155,28 +156,9 @@ function Registro() {
             className="space-y-4"
           >
             <h2 className="text-lg font-medium">Datos de la entrega</h2>
-            <CampoTexto
-              etiqueta="Dirección"
-              error={errors.direccion?.message}
-              {...form.register('direccion')}
-            />
-            <CampoTexto
-              etiqueta="Referencia (opcional)"
-              placeholder="Puerta verde, frente al parque"
-              error={errors.referencia?.message}
-              {...form.register('referencia')}
-            />
-            <CampoTexto
-              etiqueta="Nombre"
-              error={errors.nombreContacto?.message}
-              {...form.register('nombreContacto')}
-            />
-            <CampoTexto
-              etiqueta="Teléfono"
-              type="tel"
-              error={errors.telefonoContacto?.message}
-              {...form.register('telefonoContacto')}
-            />
+            <FormProvider {...form}>
+              <CamposContacto />
+            </FormProvider>
             <CampoTexto
               etiqueta="Observaciones (opcional)"
               error={errors.observaciones?.message}
