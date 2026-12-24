@@ -1,5 +1,10 @@
-import { keepPreviousData } from '@tanstack/react-query';
-import { useGetApiDelivery } from '@/api/generado/endpoints/delivery/delivery';
+import { keepPreviousData, useQueryClient } from '@tanstack/react-query';
+import { useCallback } from 'react';
+import {
+  getGetApiDeliveryQueryKey,
+  useGetApiDelivery,
+} from '@/api/generado/endpoints/delivery/delivery';
+import { getGetApiPedidosQueryKey } from '@/api/generado/endpoints/pedidos/pedidos';
 import { alDia } from '@/compartido/al-dia';
 
 /** RF-21 · Delivery al día, como el plano del salón. staleTime 0: al volver a la pestaña se pide en el acto. */
@@ -20,3 +25,12 @@ export const useDelDia = (fecha: string, pagina: number) =>
     { Fecha: fecha, Pagina: pagina, Tamano: TAMANO_PAGINA },
     { query: { ...query, placeholderData: keepPreviousData } },
   );
+
+/** Tras una acción propia, el panel y los listados de pedidos (Pedidos de hoy, Por cobrar) se piden de nuevo. */
+export function useInvalidarDelivery() {
+  const queryClient = useQueryClient();
+  return useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: getGetApiDeliveryQueryKey() });
+    void queryClient.invalidateQueries({ queryKey: getGetApiPedidosQueryKey() });
+  }, [queryClient]);
+}
