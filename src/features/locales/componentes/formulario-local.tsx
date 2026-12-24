@@ -64,6 +64,15 @@ const esquema = z.object({
 type Valores = z.infer<typeof esquema>;
 const CAMPOS = ['nombre', 'direccion', 'telefono', 'codigoSunat'] as const;
 
+/**
+ * RN-135: los locales (cuáles hay, su nombre y su delivery) viajan en la sesión. Se renueva al guardar cualquiera, para
+ * que Delivery, "Cambiar local" y publicar la carta (PA-30) lo vean ya, y no en 15 minutos. Sin red no pasa nada: el
+ * local quedó guardado y la próxima renovación lo trae.
+ */
+function refrescarLocalesDeLaSesion() {
+  renovarSesion(accessToken()).catch(() => undefined);
+}
+
 function valoresDe(local: LocalDto | null): Valores {
   return {
     nombre: local?.nombre ?? '',
@@ -110,6 +119,7 @@ export function FormularioLocal({ local }: { local: LocalDto | null }) {
           onSuccess: (creado) => {
             void queryClient.invalidateQueries({ queryKey: getGetApiLocalesQueryKey() });
             toast.success('Local creado.');
+            refrescarLocalesDeLaSesion();
             // Reemplaza a "nuevo": volver atrás no debe ofrecer crearlo otra vez.
             void navigate(`/administracion/locales/${creado.id}`, { replace: true });
           },
@@ -127,9 +137,7 @@ export function FormularioLocal({ local }: { local: LocalDto | null }) {
           void queryClient.invalidateQueries({ queryKey: getGetApiLocalesQueryKey() });
           form.reset(valoresDe(guardado));
           toast.success('Local guardado.');
-          // RN-135: el nombre y el delivery del local viajan en la sesión. Se renueva para que el menú y Delivery cambien
-          // ya, y no en 15 minutos. Sin red no pasa nada: el local quedó guardado y la próxima renovación lo trae.
-          if (esElDeLaSesion) renovarSesion(accessToken()).catch(() => undefined);
+          refrescarLocalesDeLaSesion();
         },
       },
     );
