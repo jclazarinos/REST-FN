@@ -35,7 +35,12 @@ export function crearQueryClient({ reintentar = true }: OpcionesQueryClient = {}
         // Un reintento, y solo si puede servir: sin red o error del servidor (un 403 o un 404 no cambia).
         retry: reintentar ? (fallos, error) => fallos < 1 && esErrorTransitorio(error) : false,
       },
-      mutations: { retry: 0 }, // una escritura nunca se repite sola (podría duplicar un pedido)
+      mutations: {
+        retry: 0, // una escritura nunca se repite sola (podría duplicar un pedido)
+        // Ni se envía sola más tarde: por defecto ('online') una escritura sin red queda en pausa, sin avisar, y sale al
+        // volver la conexión, cuando el cajero quizá ya cobró de otra forma (RF-12). Así falla en el acto.
+        networkMode: 'always',
+      },
     },
   });
   return queryClient;

@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useGetApiPedidos } from '@/api/generado/endpoints/pedidos/pedidos';
 import { EstadoPedido, type PedidoResumenDto } from '@/api/generado/modelos';
+import { falloLaCarga } from '@/compartido/consulta';
 import { formatearDia, formatearHora, formatearSoles, hoyEnLima } from '@/compartido/formato';
 import { Permisos } from '@/compartido/permisos';
 import { cn } from '@/compartido/utils';
@@ -121,7 +122,7 @@ export function PedidosDeHoyPagina() {
 
       {pedidos.isPending ? (
         <FilasCargando />
-      ) : pedidos.isError ? (
+      ) : falloLaCarga(pedidos) ? (
         <EstadoDeError error={pedidos.error} onReintentar={() => void pedidos.refetch()} />
       ) : datos!.items.length === 0 ? (
         <p className="rounded-lg border bg-card p-6 text-center text-muted-foreground">

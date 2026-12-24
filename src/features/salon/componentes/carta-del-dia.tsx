@@ -1,5 +1,6 @@
 import { useGetApiCarta } from '@/api/generado/endpoints/carta/carta';
 import type { ItemCartaDto } from '@/api/generado/modelos';
+import { falloLaCarga } from '@/compartido/consulta';
 import { formatearSoles } from '@/compartido/formato';
 import { EstadoDeError } from '@/components/estado-de-error';
 import { Badge } from '@/components/ui/badge';
@@ -23,7 +24,7 @@ export function CartaDelDia({ onElegir }: { onElegir: (producto: ItemCartaDto) =
       </div>
     );
   }
-  if (carta.isError) {
+  if (falloLaCarga(carta)) {
     return <EstadoDeError error={carta.error} onReintentar={() => void carta.refetch()} />;
   }
 

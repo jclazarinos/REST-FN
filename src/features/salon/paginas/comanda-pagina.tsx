@@ -18,6 +18,7 @@ import {
   usePostApiPedidosIdReabrir,
 } from '@/api/generado/endpoints/pedidos/pedidos';
 import type { PedidoDetalleDto, PedidoDto } from '@/api/generado/modelos';
+import { falloLaCarga } from '@/compartido/consulta';
 import { formatearHora, formatearSoles } from '@/compartido/formato';
 import { Permisos } from '@/compartido/permisos';
 import { cn } from '@/compartido/utils';
@@ -188,10 +189,10 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
   // ---------- Carga ----------
 
   if (pedidoId && pedido.isPending) return <ComandaCargando />;
-  if (pedidoId && pedido.isError)
+  if (pedidoId && falloLaCarga(pedido))
     return <ErrorDeCarga error={pedido.error} onReintentar={() => void pedido.refetch()} />;
   if (mesaId && mesa.isPending) return <ComandaCargando />;
-  if (mesaId && mesa.isError)
+  if (mesaId && falloLaCarga(mesa))
     return <ErrorDeCarga error={mesa.error} onReintentar={() => void mesa.refetch()} />;
 
   // Llegó a "nuevo" en una mesa que ya se ocupó (otra pestaña, otro mesero): a su pedido si lo puede ver (RN-32).

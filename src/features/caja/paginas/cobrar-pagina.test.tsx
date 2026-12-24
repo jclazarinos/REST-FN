@@ -1,7 +1,8 @@
+import { onlineManager } from '@tanstack/react-query';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import type {
   CuentasDelPedidoDto,
   PedidoDto,
@@ -511,6 +512,32 @@ describe('RF-10 Sin turno no se cobra', () => {
 });
 
 describe('RF-12 Un pago se registra una sola vez', () => {
+  afterEach(() => onlineManager.setOnline(true));
+
+  it('Un_pago_sin_red_falla_en_el_acto_y_no_se_envia_solo_al_volver', async () => {
+    conSesion();
+    // El primer intento cae sin red; si algo lo reenviara al reconectar, el servidor ya lo aceptaría.
+    const cuerpos = alEnviar(
+      'post',
+      '/api/pedidos/pedido-12/pagos',
+      HttpResponse.error(),
+      cuentas([cuenta(1, 145.5, { pagos: [pago('p1', 'Efectivo', 145.5)] })]),
+    );
+    await abrirCobro();
+    onlineManager.setOnline(false); // el navegador sabe que no hay red
+
+    await userEvent.click(screen.getByRole('button', { name: cobrar('145.50') }));
+    await userEvent.click(within(await dialogo()).getByRole('button', { name: 'Registrar pago' }));
+
+    const aviso = await screen.findByRole('alert');
+    expect(aviso).toHaveTextContent('No se pudo confirmar el pago');
+    expect(cuerpos).toHaveLength(1);
+
+    onlineManager.setOnline(true);
+    await delay(200);
+    expect(cuerpos).toHaveLength(1); // el cajero pudo cobrar de otra forma: nada sale por su cuenta
+  });
+
   it('Sin_conexion_al_pagar_recarga_las_cuentas_y_no_ofrece_reintentar', async () => {
     conSesion();
     alEnviar('post', '/api/pedidos/pedido-12/pagos', HttpResponse.error());

@@ -4,6 +4,7 @@ import { ErrorApi } from '@/api/error-api';
 import { useGetApiMesas } from '@/api/generado/endpoints/mesas/mesas';
 import { usePutApiPedidosIdMesa } from '@/api/generado/endpoints/pedidos/pedidos';
 import type { MesaDto, PedidoDto } from '@/api/generado/modelos';
+import { falloLaCarga } from '@/compartido/consulta';
 import { cn } from '@/compartido/utils';
 import { EstadoDeError } from '@/components/estado-de-error';
 import {
@@ -97,7 +98,7 @@ function Contenido({ pedido, onCambiado, onRechazado }: Props) {
             <Skeleton key={i} className="h-16" />
           ))}
         </div>
-      ) : mesas.isError ? (
+      ) : falloLaCarga(mesas) ? (
         <EstadoDeError error={mesas.error} onReintentar={() => void mesas.refetch()} />
       ) : libres.length === 0 ? (
         <p className="rounded-lg border bg-card p-6 text-center text-muted-foreground">

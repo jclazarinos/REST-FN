@@ -12,6 +12,7 @@ import {
 } from '@/api/generado/endpoints/cobros/cobros';
 import { useObtenerPedido } from '@/api/generado/endpoints/pedidos/pedidos';
 import type { CuentaDto, CuentasDelPedidoDto, PagoDto, PedidoDto } from '@/api/generado/modelos';
+import { falloLaCarga } from '@/compartido/consulta';
 import { alDia } from '@/compartido/al-dia';
 import { formatearHora, formatearSoles } from '@/compartido/formato';
 import { describirTipo } from '@/compartido/pedido';
@@ -115,8 +116,8 @@ function Cobro({ pedidoId }: { pedidoId: string }) {
   // ---------- Carga ----------
 
   if (pedido.isPending || cuentas.isPending) return <CobroCargando />;
-  if (pedido.isError || cuentas.isError) {
-    const error = pedido.error ?? cuentas.error;
+  if (falloLaCarga(pedido) || falloLaCarga(cuentas)) {
+    const error = falloLaCarga(pedido) ? pedido.error : cuentas.error;
     return error instanceof ErrorApi && error.status === 404 ? (
       <main className="mx-auto max-w-lg p-6">
         <div

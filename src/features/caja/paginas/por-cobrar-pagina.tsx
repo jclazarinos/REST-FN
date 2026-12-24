@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, CircleAlert } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useGetApiPedidos } from '@/api/generado/endpoints/pedidos/pedidos';
 import type { PedidoResumenDto } from '@/api/generado/modelos';
+import { falloLaCarga } from '@/compartido/consulta';
 import { alDia } from '@/compartido/al-dia';
 import {
   diaEnLima,
@@ -83,7 +84,7 @@ export function PorCobrarPagina() {
             <Skeleton key={i} className="h-14" />
           ))}
         </div>
-      ) : pedidos.isError ? (
+      ) : falloLaCarga(pedidos) ? (
         <EstadoDeError error={pedidos.error} onReintentar={() => void pedidos.refetch()} />
       ) : datos!.items.length === 0 ? (
         <p className="rounded-lg border bg-card p-6 text-center text-muted-foreground">

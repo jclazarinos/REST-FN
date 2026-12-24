@@ -2,6 +2,7 @@ import { ListOrdered, ShoppingBag } from 'lucide-react';
 import { Link } from 'react-router';
 import { useGetApiMesas } from '@/api/generado/endpoints/mesas/mesas';
 import type { MesaDto } from '@/api/generado/modelos';
+import { falloLaCarga } from '@/compartido/consulta';
 import { Permisos } from '@/compartido/permisos';
 import { EstadoDeError } from '@/components/estado-de-error';
 import { Button } from '@/components/ui/button';
@@ -45,7 +46,7 @@ export function PlanoSalonPagina() {
 
       {mesas.isPending ? (
         <CuadriculaCargando />
-      ) : mesas.isError ? (
+      ) : falloLaCarga(mesas) ? (
         <EstadoDeError error={mesas.error} onReintentar={() => void mesas.refetch()} />
       ) : mesas.data.length === 0 ? (
         <p className="rounded-lg border bg-card p-6 text-center text-muted-foreground">

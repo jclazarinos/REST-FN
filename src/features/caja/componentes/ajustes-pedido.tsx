@@ -12,6 +12,7 @@ import {
 } from '@/api/generado/endpoints/pedido-promociones/pedido-promociones';
 import { usePutApiPedidosIdDescuento } from '@/api/generado/endpoints/pedidos/pedidos';
 import type { PedidoDto } from '@/api/generado/modelos';
+import { falloLaCarga } from '@/compartido/consulta';
 import { formatearSoles } from '@/compartido/formato';
 import { aCentimos, esquemaMonto } from '@/compartido/montos';
 import { EstadoDeError } from '@/components/estado-de-error';
@@ -140,7 +141,7 @@ function ListaPromociones({ pedido, onHecho, onError }: PropsAjuste) {
       <div className="max-h-[50dvh] overflow-y-auto">
         {aplicables.isPending ? (
           <Skeleton className="h-24" />
-        ) : aplicables.isError ? (
+        ) : falloLaCarga(aplicables) ? (
           <EstadoDeError error={aplicables.error} onReintentar={() => void aplicables.refetch()} />
         ) : aplicables.data.length === 0 ? (
           <p className="text-sm text-muted-foreground">Hoy no hay promociones para este pedido.</p>
@@ -246,7 +247,7 @@ function BuscarCliente({ pedido, onHecho, onError }: PropsAjuste) {
           <p className="text-sm text-muted-foreground">Escribe al menos 2 letras o números.</p>
         ) : clientes.isPending ? (
           <Skeleton className="h-16" />
-        ) : clientes.isError ? (
+        ) : falloLaCarga(clientes) ? (
           <EstadoDeError error={clientes.error} onReintentar={() => void clientes.refetch()} />
         ) : clientes.data.items.length === 0 ? (
           <p className="text-sm text-muted-foreground">No hay clientes con "{buscar}".</p>

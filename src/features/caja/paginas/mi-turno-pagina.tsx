@@ -11,6 +11,7 @@ import {
   usePostApiCajaTurnosActualCerrar,
 } from '@/api/generado/endpoints/caja/caja';
 import type { AjusteDto, TurnoDto } from '@/api/generado/modelos';
+import { falloLaCarga } from '@/compartido/consulta';
 import { esConflicto, mostrarEnFormulario } from '@/compartido/errores';
 import { formatearFechaHora, formatearHora, formatearSoles } from '@/compartido/formato';
 import { imprimir } from '@/compartido/impresion';
@@ -58,7 +59,7 @@ export function MiTurnoPagina() {
         <TurnoCerrado turno={cerrado} onAbrirOtro={() => setCerrado(null)} />
       ) : turno.isPending ? (
         <Skeleton className="h-64" />
-      ) : turno.isError ? (
+      ) : falloLaCarga(turno) ? (
         <EstadoDeError error={turno.error} onReintentar={() => void turno.refetch()} />
       ) : turno.data ? (
         <TurnoAbierto turno={turno.data} onCerrado={setCerrado} />

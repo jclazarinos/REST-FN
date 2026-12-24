@@ -20,6 +20,7 @@ import {
   putApiEmpresaBodyRazonSocialMax,
   putApiEmpresaBodyRazonSocialMin,
 } from '@/api/generado/zod/empresa/empresa.zod';
+import { falloLaCarga } from '@/compartido/consulta';
 import { rucValido } from '@/compartido/documentos';
 import { mostrarEnFormulario } from '@/compartido/errores';
 import { formatearFechaHora } from '@/compartido/formato';
@@ -68,7 +69,7 @@ export function EmpresaPagina() {
 
       {empresa.isPending ? (
         <Skeleton className="h-96" />
-      ) : empresa.isError ? (
+      ) : falloLaCarga(empresa) ? (
         <EstadoDeError error={empresa.error} onReintentar={() => void empresa.refetch()} />
       ) : (
         // La key reinicia el formulario cuando la empresa se crea (pasa de "nueva" a su id).
