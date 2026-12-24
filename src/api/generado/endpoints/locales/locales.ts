@@ -437,7 +437,8 @@ export const getPutApiLocalesIdUrl = (id: string) => {
 };
 
 /**
- * @summary Actualiza todos los datos del local. Para "cerrarlo", envía activo: false (no hay borrado).
+ * @summary Actualiza todos los datos del local. Para "cerrarlo", envía activo: false (no hay borrado): 422 si es el único
+activo o si tiene turnos de caja o pedidos abiertos (RN-136).
  */
 export const putApiLocalesId = async (
   id: string,
@@ -497,7 +498,10 @@ export type PutApiLocalesIdMutationBody = BodyType<GuardarLocalRequest>;
 export type PutApiLocalesIdMutationError = ErrorType<ValidationProblemDetails | ProblemDetails>;
 export type PutApiLocalesIdMutationVariables = { id: string; data: BodyType<GuardarLocalRequest> };
 
-/** @summary Actualiza todos los datos del local. Para "cerrarlo", envía activo: false (no hay borrado). */
+/**
+ * @summary Actualiza todos los datos del local. Para "cerrarlo", envía activo: false (no hay borrado): 422 si es el único
+activo o si tiene turnos de caja o pedidos abiertos (RN-136).
+ */
 export const usePutApiLocalesId = <
   TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
   TContext = unknown,

@@ -3477,7 +3477,7 @@
         "tags": [
           "Locales"
         ],
-        "summary": "Actualiza todos los datos del local. Para \"cerrarlo\", envía activo: false (no hay borrado).",
+        "summary": "Actualiza todos los datos del local. Para \"cerrarlo\", envía activo: false (no hay borrado): 422 si es el único\nactivo o si tiene turnos de caja o pedidos abiertos (RN-136).",
         "parameters": [
           {
             "name": "id",
@@ -3542,6 +3542,16 @@
           },
           "409": {
             "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {

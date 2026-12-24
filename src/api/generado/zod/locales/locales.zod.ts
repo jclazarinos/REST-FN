@@ -114,7 +114,8 @@ export const ObtenerLocalResponse = zod.object({
 });
 
 /**
- * @summary Actualiza todos los datos del local. Para "cerrarlo", envía activo: false (no hay borrado).
+ * @summary Actualiza todos los datos del local. Para "cerrarlo", envía activo: false (no hay borrado): 422 si es el único
+activo o si tiene turnos de caja o pedidos abiertos (RN-136).
  */
 export const PutApiLocalesIdParams = zod.object({
   id: zod.uuid(),

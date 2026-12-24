@@ -17,7 +17,7 @@ import { AvisoAlSalir } from '@/components/aviso-al-salir';
 import { Button } from '@/components/ui/button';
 import { useSesion } from '@/features/auth';
 import { aDetalles, CartaDelDia, PorEnviar, useAgotados, useBorrador } from '@/features/salon';
-import { CampoTexto } from '../componentes/campo-texto';
+import { CampoTexto } from '@/components/campo-texto';
 import { CamposContacto } from '../componentes/campos-contacto';
 import { useInvalidarDelivery } from '../consultas';
 import { CAMPOS_CONTACTO, CONTACTO_VACIO, esquemaContacto } from '../contacto';
