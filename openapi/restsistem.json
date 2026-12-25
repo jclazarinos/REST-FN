@@ -6921,6 +6921,16 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "409": {
             "description": "Conflict",
             "content": {
@@ -6988,7 +6998,7 @@
         "tags": [
           "Roles"
         ],
-        "summary": "Renombra el rol y reemplaza sus permisos. Llega al personal en su próximo refresh (≤ 15 min).",
+        "summary": "Renombra el rol y reemplaza sus permisos. Llega al personal en su próximo refresh (≤ 15 min). 403 si el rol tiene o\ntendría permisos que tú no tienes (RN-147); 409 si cambió desde que lo abriste (RN-148); 422 si le quitas la caja\ncon un turno abierto (RN-149).",
         "parameters": [
           {
             "name": "id",
@@ -7004,17 +7014,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarRolRequest"
+                "$ref": "#/components/schemas/ActualizarRolRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarRolRequest"
+                "$ref": "#/components/schemas/ActualizarRolRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarRolRequest"
+                "$ref": "#/components/schemas/ActualizarRolRequest"
               }
             }
           },
@@ -7027,6 +7037,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RolDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -7083,6 +7113,16 @@
             "description": "No Content",
             "content": {
               "application/json": {}
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
             }
           },
           "404": {
@@ -8001,6 +8041,44 @@
           }
         },
         "description": "PUT: los datos completos más la versión que se leyó (RN-144). Sin ella, una copia vieja borraría en silencio lo que\notra persona acaba de cambiar."
+      },
+      "ActualizarRolRequest": {
+        "required": [
+          "version",
+          "nombre",
+          "permisos"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "La versión que devolvió el rol al abrirlo (RN-148). Si alguien lo cambió después, 409.",
+            "format": "uint32"
+          },
+          "nombre": {
+            "maxLength": 50,
+            "minLength": 2,
+            "type": "string"
+          },
+          "descripcion": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "permisos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Códigos de permiso (ver GET /api/permisos). La lista reemplaza a la anterior."
+          }
+        }
       },
       "ActualizarUsuarioRequest": {
         "required": [
@@ -12168,7 +12246,8 @@
           "esSistema",
           "codigo",
           "permisos",
-          "asignaciones"
+          "asignaciones",
+          "version"
         ],
         "type": "object",
         "properties": {
@@ -12203,9 +12282,13 @@
           "asignaciones": {
             "type": "integer",
             "format": "int32"
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
           }
         },
-        "description": "Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\nrol base (\"cajero\"), aunque lo renombren; null en los roles propios (RN-112)."
+        "description": "Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\nrol base (\"cajero\"), aunque lo renombren; null en los roles propios (RN-112). Version: se devuelve tal cual al guardar\n(RN-148)."
       },
       "SedePromocionDto": {
         "required": [

@@ -7,7 +7,8 @@
 
 /**
  * Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un
- * rol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112).
+ * rol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112). Version: se devuelve tal cual al guardar
+ * (RN-148).
  */
 export interface RolDto {
   id: string;
@@ -19,4 +20,5 @@ export interface RolDto {
   codigo: string | null;
   permisos: string[];
   asignaciones: number;
+  version: number;
 }

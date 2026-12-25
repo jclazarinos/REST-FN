@@ -24,6 +24,7 @@ import { PersonalPagina, PersonaPagina } from '@/features/personal';
 import { PromocionesPagina, PromocionPagina } from '@/features/promociones';
 import { ReportesPagina } from '@/features/reportes';
 import { AgendaPagina, ReservaPagina } from '@/features/reservas';
+import { RolesPagina, RolPagina } from '@/features/roles';
 import { Permisos, type Permiso } from '@/compartido/permisos';
 import { ComandaPagina, PedidosDeHoyPagina, PlanoSalonPagina } from '@/features/salon';
 import { AdministracionPagina } from './administracion-pagina';
@@ -123,6 +124,18 @@ function rutasDeLocales(): RouteObject[] {
     { path: '/administracion/locales', element: conPermiso(<LocalesPagina />) },
     { path: '/administracion/locales/nuevo', element: conPermiso(<LocalPagina />) },
     { path: '/administracion/locales/:localId', element: conPermiso(<LocalPagina />) },
+  ];
+}
+
+/** Roles (PA-52 y PA-53): el mismo permiso que exigen /api/roles y /api/permisos. */
+function rutasDeRoles(): RouteObject[] {
+  const conPermiso = (pagina: ReactNode) => (
+    <RutaProtegida permiso={Permisos.RolesGestionar}>{pagina}</RutaProtegida>
+  );
+  return [
+    { path: '/administracion/roles', element: conPermiso(<RolesPagina />) },
+    { path: '/administracion/roles/nuevo', element: conPermiso(<RolPagina />) },
+    { path: '/administracion/roles/:rolId', element: conPermiso(<RolPagina />) },
   ];
 }
 
@@ -242,6 +255,7 @@ const rutasDeLaApp: RouteObject[] = [
             ),
           },
           ...rutasDeLocales(),
+          ...rutasDeRoles(),
           ...rutasDeCarta(),
           ...rutasDeClientes(),
           ...rutasDeReservas(),

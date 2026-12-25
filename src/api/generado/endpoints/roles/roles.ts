@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ActualizarRolRequest,
   GuardarRolRequest,
   PermisoDto,
   ProblemDetails,
@@ -544,25 +545,27 @@ export const getPutApiRolesIdUrl = (id: string) => {
 };
 
 /**
- * @summary Renombra el rol y reemplaza sus permisos. Llega al personal en su próximo refresh (≤ 15 min).
+ * @summary Renombra el rol y reemplaza sus permisos. Llega al personal en su próximo refresh (≤ 15 min). 403 si el rol tiene o
+tendría permisos que tú no tienes (RN-147); 409 si cambió desde que lo abriste (RN-148); 422 si le quitas la caja
+con un turno abierto (RN-149).
  */
 export const putApiRolesId = async (
   id: string,
-  guardarRolRequest: GuardarRolRequest,
+  actualizarRolRequest: ActualizarRolRequest,
   options?: Parameters<typeof clienteHttp>[1],
 ): Promise<RolDto> => {
   return clienteHttp<RolDto>(getPutApiRolesIdUrl(id), {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(guardarRolRequest),
+    body: JSON.stringify(actualizarRolRequest),
   });
 };
 
 export const getPutApiRolesIdMutationKey = () => ['putApiRolesId'] as const;
 
 export const getPutApiRolesIdMutationOptions = <
-  TError = ErrorType<ProblemDetails>,
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -598,12 +601,19 @@ export const getPutApiRolesIdMutationOptions = <
 };
 
 export type PutApiRolesIdMutationResult = NonNullable<Awaited<ReturnType<typeof putApiRolesId>>>;
-export type PutApiRolesIdMutationBody = BodyType<GuardarRolRequest>;
-export type PutApiRolesIdMutationError = ErrorType<ProblemDetails>;
-export type PutApiRolesIdMutationVariables = { id: string; data: BodyType<GuardarRolRequest> };
+export type PutApiRolesIdMutationBody = BodyType<ActualizarRolRequest>;
+export type PutApiRolesIdMutationError = ErrorType<ValidationProblemDetails | ProblemDetails>;
+export type PutApiRolesIdMutationVariables = { id: string; data: BodyType<ActualizarRolRequest> };
 
-/** @summary Renombra el rol y reemplaza sus permisos. Llega al personal en su próximo refresh (≤ 15 min). */
-export const usePutApiRolesId = <TError = ErrorType<ProblemDetails>, TContext = unknown>(
+/**
+ * @summary Renombra el rol y reemplaza sus permisos. Llega al personal en su próximo refresh (≤ 15 min). 403 si el rol tiene o
+tendría permisos que tú no tienes (RN-147); 409 si cambió desde que lo abriste (RN-148); 422 si le quitas la caja
+con un turno abierto (RN-149).
+ */
+export const usePutApiRolesId = <
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+  TContext = unknown,
+>(
   options?: {
     mutation?: UseMutationOptions<
       Awaited<ReturnType<typeof putApiRolesId>>,
