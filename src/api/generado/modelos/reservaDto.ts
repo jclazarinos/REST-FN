@@ -8,7 +8,7 @@ import type { EstadoReserva } from './estadoReserva';
 
 /**
  * Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el
- * pedido que abrió la llegada (solo Atendida).
+ * pedido que abrió la llegada (solo Atendida). Version: se devuelve tal cual al guardar (RN-144).
  */
 export interface ReservaDto {
   id: string;
@@ -33,4 +33,5 @@ export interface ReservaDto {
   /** @nullable */
   pedidoId: string | null;
   creadoEn: string;
+  version: number;
 }

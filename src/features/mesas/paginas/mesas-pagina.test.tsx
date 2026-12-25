@@ -18,6 +18,7 @@ const mesa = (numero: number, cambios: Partial<MesaDto> = {}): MesaDto => ({
   zona: null,
   activa: true,
   pedidoActivoId: null,
+  proximaReserva: null,
   pedidoActivo: null,
   ...cambios,
 });

@@ -85,6 +85,29 @@ export function leerFecha(valor: string | null, hoy: string): string {
   return valor && /^\d{4}-\d{2}-\d{2}$/.test(valor) && valor <= hoy ? valor : hoy;
 }
 
+/** ?fecha=AAAA-MM-DD que existe y es de este siglo, también futura (la agenda de reservas); si no, `siNo`. */
+export function leerDia(valor: string | null, siNo: string): string {
+  if (!valor || !/^20\d{2}-\d{2}-\d{2}$/.test(valor)) return siNo;
+  const d = new Date(`${valor}T00:00:00Z`); // un 31 de febrero da una fecha inválida o se corre a marzo
+  return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(valor) ? valor : siNo;
+}
+
+/** "2026-12-31" + 1 → "2027-01-01". Se cuenta en UTC: es un día, no un instante. */
+export function sumarDias(dia: string, dias: number): string {
+  const [anio, mes, d] = partirDia(dia).map(Number) as [number, number, number];
+  return new Date(Date.UTC(anio, mes - 1, d + dias)).toISOString().slice(0, 10);
+}
+
+/** Un día y una hora de Lima ("2026-12-24", "20:30") como instante: Perú está en UTC−5 todo el año. */
+export function instanteDeLima(dia: string, horaDelDia: string): Date {
+  return new Date(`${dia}T${horaDelDia}:00-05:00`);
+}
+
+/** 1 → "1 persona" · 4 → "4 personas". */
+export function contarPersonas(personas: number): string {
+  return personas === 1 ? '1 persona' : `${personas} personas`;
+}
+
 /**
  * Los instantes del backend llevan zona ("…Z"). Si alguno llegara sin ella, se toma como UTC (así guarda el backend):
  * el navegador lo tomaría como hora local del equipo y la correría.

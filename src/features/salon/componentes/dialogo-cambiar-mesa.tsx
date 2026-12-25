@@ -1,11 +1,10 @@
-import { CircleAlert, Users } from 'lucide-react';
-import { useId, useState } from 'react';
+import { CircleAlert } from 'lucide-react';
+import { useState } from 'react';
 import { ErrorApi } from '@/api/error-api';
 import { useGetApiMesas } from '@/api/generado/endpoints/mesas/mesas';
 import { usePutApiPedidosIdMesa } from '@/api/generado/endpoints/pedidos/pedidos';
 import type { MesaDto, PedidoDto } from '@/api/generado/modelos';
 import { falloLaCarga } from '@/compartido/consulta';
-import { cn } from '@/compartido/utils';
 import { EstadoDeError } from '@/components/estado-de-error';
 import {
   AlertDialog,
@@ -20,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { alDia, INTERVALO_PLANO } from '../consultas';
 import { useErroresDelPedido } from '../errores-pedido';
-import { agruparPorZona } from '../zonas';
+import { MesasLibres } from './mesas-libres';
 
 interface Props {
   abierto: boolean;
@@ -127,67 +126,5 @@ function Contenido({ pedido, onCambiado, onRechazado }: Props) {
         </Button>
       </AlertDialogFooter>
     </AlertDialogContent>
-  );
-}
-
-/** Con muchas mesas la lista se desplaza por dentro: el título y los botones siguen a la vista. */
-function MesasLibres({
-  mesas,
-  elegidaId,
-  deshabilitado,
-  onElegir,
-}: {
-  mesas: MesaDto[];
-  elegidaId?: string;
-  deshabilitado: boolean;
-  onElegir: (id: string) => void;
-}) {
-  const id = useId();
-  const zonas = agruparPorZona(mesas);
-  return (
-    <div
-      role="radiogroup"
-      aria-label="Mesas libres"
-      className="-mx-1 max-h-80 space-y-4 overflow-y-auto p-1"
-    >
-      {zonas.map(([zona, deLaZona], i) => (
-        <div
-          key={zona}
-          role="group"
-          aria-labelledby={zonas.length > 1 ? `${id}-${i}` : undefined}
-          className="space-y-2"
-        >
-          {zonas.length > 1 && (
-            <h3 id={`${id}-${i}`} className="text-sm font-medium">
-              {zona}
-            </h3>
-          )}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {deLaZona.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                role="radio"
-                aria-checked={m.id === elegidaId}
-                disabled={deshabilitado}
-                onClick={() => onElegir(m.id)}
-                className={cn(
-                  'flex min-h-16 items-center justify-between gap-2 rounded-md border bg-card px-3 text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50',
-                  m.id === elegidaId
-                    ? 'border-secondary-foreground bg-secondary text-secondary-foreground'
-                    : 'hover:bg-accent hover:text-accent-foreground',
-                )}
-              >
-                <span className="font-semibold">Mesa {m.numero}</span>{' '}
-                <span className="flex items-center gap-1 text-sm">
-                  <Users className="size-4" aria-hidden />
-                  {m.capacidad} <span className="sr-only">personas</span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
   );
 }

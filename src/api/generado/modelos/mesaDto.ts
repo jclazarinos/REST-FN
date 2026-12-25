@@ -5,12 +5,13 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { PedidoActivoMesaDto } from './pedidoActivoMesaDto';
+import type { ProximaReservaMesaDto } from './proximaReservaMesaDto';
 
 /**
  * Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido
  * Abierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).
  * PedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con
- * pedidos.ver_todos); si no, null aunque la mesa esté ocupada.
+ * pedidos.ver_todos); si no, null aunque la mesa esté ocupada. ProximaReserva (RN-146): un aviso, no un bloqueo.
  */
 export interface MesaDto {
   id: string;
@@ -22,5 +23,6 @@ export interface MesaDto {
   /** @nullable */
   pedidoActivoId: string | null;
   pedidoActivo: null | PedidoActivoMesaDto;
+  proximaReserva: null | ProximaReservaMesaDto;
   ocupada?: boolean;
 }

@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ActualizarReservaRequest,
   CancelarReservaRequest,
   GetApiReservasParams,
   GuardarReservaRequest,
@@ -455,18 +456,18 @@ export const getPutApiReservasIdUrl = (id: string) => {
 };
 
 /**
- * @summary CU-41: reemplaza los datos de una reserva Pendiente o Confirmada (RN-109).
+ * @summary CU-41: reemplaza los datos de una reserva Pendiente o Confirmada (RN-109). Exige la version leída (RN-144).
  */
 export const putApiReservasId = async (
   id: string,
-  guardarReservaRequest: GuardarReservaRequest,
+  actualizarReservaRequest: ActualizarReservaRequest,
   options?: Parameters<typeof clienteHttp>[1],
 ): Promise<ReservaDto> => {
   return clienteHttp<ReservaDto>(getPutApiReservasIdUrl(id), {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(guardarReservaRequest),
+    body: JSON.stringify(actualizarReservaRequest),
   });
 };
 
@@ -511,14 +512,14 @@ export const getPutApiReservasIdMutationOptions = <
 export type PutApiReservasIdMutationResult = NonNullable<
   Awaited<ReturnType<typeof putApiReservasId>>
 >;
-export type PutApiReservasIdMutationBody = BodyType<GuardarReservaRequest>;
+export type PutApiReservasIdMutationBody = BodyType<ActualizarReservaRequest>;
 export type PutApiReservasIdMutationError = ErrorType<ValidationProblemDetails | ProblemDetails>;
 export type PutApiReservasIdMutationVariables = {
   id: string;
-  data: BodyType<GuardarReservaRequest>;
+  data: BodyType<ActualizarReservaRequest>;
 };
 
-/** @summary CU-41: reemplaza los datos de una reserva Pendiente o Confirmada (RN-109). */
+/** @summary CU-41: reemplaza los datos de una reserva Pendiente o Confirmada (RN-109). Exige la version leída (RN-144). */
 export const usePutApiReservasId = <
   TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
   TContext = unknown,

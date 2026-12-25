@@ -7,6 +7,8 @@ export { useAgotados } from './agotados';
 export { aDetalles, useBorrador } from './borrador';
 export { CartaDelDia } from './componentes/carta-del-dia';
 export { PorEnviar } from './componentes/por-enviar';
+// Registrar una llegada (PA-48) elige entre las mesas libres igual que cambiar de mesa.
+export { MesasLibres } from './componentes/mesas-libres';
 export { DialogoConfirmacion } from './componentes/dialogo-confirmacion';
 export { PlatosEnviados } from './componentes/platos-enviados';
 // Las mesas del local (PA-34) se agrupan igual que en el plano.

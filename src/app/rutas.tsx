@@ -22,6 +22,7 @@ import { LocalesPagina, LocalPagina } from '@/features/locales';
 import { MesasPagina } from '@/features/mesas';
 import { PersonalPagina, PersonaPagina } from '@/features/personal';
 import { PromocionesPagina, PromocionPagina } from '@/features/promociones';
+import { AgendaPagina, ReservaPagina } from '@/features/reservas';
 import { Permisos, type Permiso } from '@/compartido/permisos';
 import { ComandaPagina, PedidosDeHoyPagina, PlanoSalonPagina } from '@/features/salon';
 import { AdministracionPagina } from './administracion-pagina';
@@ -47,6 +48,7 @@ const PAGINAS: Partial<Record<string, ReactNode>> = {
   '/salon': <PlanoSalonPagina />,
   '/cocina': <CocinaPagina />,
   '/delivery': <PanelDeliveryPagina />,
+  '/reservas': <AgendaPagina />,
   '/caja': <CajaSeccion />,
   '/comprobantes': <ComprobantesPagina />,
   '/carta': <CartaSeccion />,
@@ -148,6 +150,19 @@ function rutasDeClientes(): RouteObject[] {
   ];
 }
 
+/** Reservas (PA-47): el mismo permiso que exige todo /api/reservas. */
+function rutasDeReservas(): RouteObject[] {
+  const pagina = (
+    <RutaProtegida permiso={Permisos.ReservasGestionar}>
+      <ReservaPagina />
+    </RutaProtegida>
+  );
+  return [
+    { path: '/reservas/nueva', element: pagina },
+    { path: '/reservas/:reservaId', element: pagina },
+  ];
+}
+
 /** Promociones (PA-43): el mismo permiso que exige todo /api/promociones. */
 function rutasDePromociones(): RouteObject[] {
   const pagina = (
@@ -228,6 +243,7 @@ const rutasDeLaApp: RouteObject[] = [
           ...rutasDeLocales(),
           ...rutasDeCarta(),
           ...rutasDeClientes(),
+          ...rutasDeReservas(),
           ...rutasDePromociones(),
           ...rutasDeGestion(),
           ...SECCIONES.filter((s) => s.ruta !== '/').map((s) => ({

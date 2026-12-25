@@ -56,6 +56,23 @@ describe('PA-05 Plano del salón', () => {
     expect(within(tarjeta(3)).getByText('S/ 120.00')).toBeInTheDocument();
   });
 
+  it('La_mesa_avisa_su_proxima_reserva_y_se_puede_abrir_igual', async () => {
+    conSesion();
+    const proximaReserva = { inicio: '2026-12-25T01:00:00Z', personas: 4 }; // 20:00 en Lima
+    mesasEnElServidor([
+      mesa(1, { proximaReserva }),
+      { ...mesaOcupada(2), proximaReserva: { ...proximaReserva, personas: 1 } },
+      mesa(3),
+    ]);
+    renderizarApp('/salon');
+
+    await screen.findByText('Mesa 1');
+    expect(within(tarjeta(1)).getByText('Reservada 20:00 · 4 personas')).toBeInTheDocument();
+    expect(tarjeta(1)).toHaveAttribute('href', '/salon/mesas/mesa-1/nuevo'); // avisa, no bloquea (RN-146)
+    expect(within(tarjeta(2)).getByText('Reservada 20:00 · 1 persona')).toBeInTheDocument();
+    expect(tarjeta(3)).not.toHaveTextContent('Reservada');
+  });
+
   it('Las_mesas_se_agrupan_por_zona', async () => {
     conSesion();
     mesasEnElServidor([

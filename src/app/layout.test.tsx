@@ -63,11 +63,11 @@ describe('PA-03 (b) Cabecera y menú por permisos', () => {
 
   it('Una_seccion_sin_programar_muestra_proximamente_y_se_marca_activa', async () => {
     entrarComo('administradorLocal', 'Administrador de local');
-    renderizarApp('/reservas');
+    renderizarApp('/reportes');
 
-    expect(await screen.findByRole('heading', { name: 'Reservas' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Reportes' })).toBeInTheDocument();
     expect(screen.getByText('Esta sección llega pronto.')).toBeInTheDocument();
-    expect(within(menuPrincipal()).getByRole('link', { name: 'Reservas' })).toHaveAttribute(
+    expect(within(menuPrincipal()).getByRole('link', { name: 'Reportes' })).toHaveAttribute(
       'aria-current',
       'page',
     );

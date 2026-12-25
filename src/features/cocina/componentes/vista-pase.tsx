@@ -1,8 +1,9 @@
 import { Permisos } from '@/compartido/permisos';
+import { useAhora } from '@/compartido/reloj';
 import { useSesion, useTienePermiso } from '@/features/auth';
 import { usePase } from '../consultas';
 import type { Envio } from '../envios';
-import { minutosDesde, useAhora } from '../espera';
+import { minutosDesde } from '../espera';
 import { BotonEntregar } from './boton-entregar';
 import { ListaEnvios } from './lista-envios';
 import { TarjetaEnvio } from './tarjeta-envio';

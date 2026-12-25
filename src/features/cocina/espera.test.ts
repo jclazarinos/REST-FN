@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { estaDemorado, minutosDesde, useAhora } from './espera';
+import { useAhora } from '@/compartido/reloj';
+import { estaDemorado, minutosDesde } from './espera';
 
 const ENVIADO = '2026-12-22T18:00:00Z';
 

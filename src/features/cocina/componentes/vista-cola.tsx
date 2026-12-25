@@ -1,10 +1,11 @@
 import { Clock } from 'lucide-react';
 import { ESTADO_COCINA } from '@/compartido/estado-cocina';
 import { Permisos } from '@/compartido/permisos';
+import { useAhora } from '@/compartido/reloj';
 import { Badge } from '@/components/ui/badge';
 import { useTienePermiso } from '@/features/auth';
 import { useCola } from '../consultas';
-import { estaDemorado, minutosDesde, useAhora } from '../espera';
+import { estaDemorado, minutosDesde } from '../espera';
 import { BotonAvanzar } from './boton-avanzar';
 import { ListaEnvios } from './lista-envios';
 import { TarjetaEnvio } from './tarjeta-envio';

@@ -19,6 +19,7 @@ import {
 } from '@/api/generado/zod/clientes/clientes.zod';
 import { mostrarEnFormulario } from '@/compartido/errores';
 import { formatearFecha, hoyEnLima } from '@/compartido/formato';
+import { Aviso } from '@/components/aviso';
 import { Campo } from '@/components/campo';
 import { CampoTexto } from '@/components/campo-texto';
 import { ErrorDeFormulario } from '@/components/error-de-formulario';
@@ -27,7 +28,6 @@ import { Input } from '@/components/ui/input';
 import { Interruptor } from '@/components/ui/interruptor';
 import { Selector } from '@/components/ui/selector';
 import { cuerpoDe, escritoDe, esquemaCliente, seConsulta, type ValoresCliente } from '../esquemas';
-import { Aviso } from './aviso';
 import { BuscarNombre } from './buscar-nombre';
 import { UsuarioVinculado } from './usuario-vinculado';
 

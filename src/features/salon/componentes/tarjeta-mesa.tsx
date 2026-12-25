@@ -1,7 +1,7 @@
-import { ChefHat, Users } from 'lucide-react';
+import { CalendarClock, ChefHat, Users } from 'lucide-react';
 import { Link } from 'react-router';
 import type { MesaDto } from '@/api/generado/modelos';
-import { formatearSoles } from '@/compartido/formato';
+import { contarPersonas, formatearHora, formatearSoles } from '@/compartido/formato';
 import { cn } from '@/compartido/utils';
 import { Badge } from '@/components/ui/badge';
 
@@ -16,6 +16,7 @@ interface Props {
  *  - Libre (borde) → comanda en borrador (RF-07), si puede crear.
  *  - Ocupada con su pedido visible (marino claro): n.º, mesero, total y platos listos → entra al pedido.
  *  - Cuenta pedida (advertencia) → entra al pedido.
+ *  - Reserva próxima (RN-146): un aviso con la hora y las personas, también si está ocupada. No impide abrir la mesa.
  *  - Ocupada sin resumen (RN-32: es de otro mesero y no tiene pedidos.ver_todos) → "otro mesero", no se abre.
  */
 export function TarjetaMesa({ mesa, puedeCrear }: Props) {
@@ -62,6 +63,13 @@ export function TarjetaMesa({ mesa, puedeCrear }: Props) {
           <Badge variant="exito">
             <ChefHat aria-hidden />
             Platos listos: {pedido.platosListos}
+          </Badge>
+        )}
+        {mesa.proximaReserva && (
+          <Badge variant="secondary" className="whitespace-normal">
+            <CalendarClock aria-hidden />
+            Reservada {formatearHora(mesa.proximaReserva.inicio)} ·{' '}
+            {contarPersonas(mesa.proximaReserva.personas)}
           </Badge>
         )}
       </span>
