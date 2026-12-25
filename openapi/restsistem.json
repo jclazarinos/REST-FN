@@ -3534,17 +3534,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarLocalRequest"
+                "$ref": "#/components/schemas/ActualizarLocalRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarLocalRequest"
+                "$ref": "#/components/schemas/ActualizarLocalRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarLocalRequest"
+                "$ref": "#/components/schemas/ActualizarLocalRequest"
               }
             }
           },
@@ -3784,17 +3784,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarMesaRequest"
+                "$ref": "#/components/schemas/ActualizarMesaRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarMesaRequest"
+                "$ref": "#/components/schemas/ActualizarMesaRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarMesaRequest"
+                "$ref": "#/components/schemas/ActualizarMesaRequest"
               }
             }
           },
@@ -5362,17 +5362,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarProductoRequest"
+                "$ref": "#/components/schemas/ActualizarProductoRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarProductoRequest"
+                "$ref": "#/components/schemas/ActualizarProductoRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarProductoRequest"
+                "$ref": "#/components/schemas/ActualizarProductoRequest"
               }
             }
           },
@@ -5501,6 +5501,16 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -5897,17 +5907,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarPromocionRequest"
+                "$ref": "#/components/schemas/ActualizarPromocionRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarPromocionRequest"
+                "$ref": "#/components/schemas/ActualizarPromocionRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarPromocionRequest"
+                "$ref": "#/components/schemas/ActualizarPromocionRequest"
               }
             }
           },
@@ -5946,6 +5956,16 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -7965,6 +7985,242 @@
           }
         },
         "description": "PUT: la ficha completa más la versión que se leyó (RN-142). Sin ella, una copia vieja podría reactivar un\nconsentimiento que el cliente ya retiró."
+      },
+      "ActualizarLocalRequest": {
+        "required": [
+          "version",
+          "nombre",
+          "direccion"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "La versión que devolvió el local al abrirlo (RN-150). Si alguien lo cambió después, 409.",
+            "format": "uint32"
+          },
+          "nombre": {
+            "maxLength": 100,
+            "minLength": 2,
+            "type": "string"
+          },
+          "direccion": {
+            "maxLength": 250,
+            "minLength": 5,
+            "type": "string"
+          },
+          "telefono": {
+            "maxLength": 20,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "codigoSunat": {
+            "pattern": "^[0-9]{4}$",
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Código de anexo SUNAT: 4 dígitos (p. ej. \"0001\")."
+          },
+          "deliveryHabilitado": {
+            "type": "boolean"
+          },
+          "reservasHabilitadas": {
+            "type": "boolean"
+          },
+          "activo": {
+            "type": "boolean",
+            "description": "Desactivar un local lo saca del login; las sesiones abiertas lo pierden en su próximo refresh."
+          }
+        }
+      },
+      "ActualizarMesaRequest": {
+        "required": [
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "La versión que devolvió la mesa al abrirla (RN-150). Si alguien la cambió después, 409.",
+            "format": "uint32"
+          },
+          "numero": {
+            "maximum": 9999,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "capacidad": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
+          },
+          "zona": {
+            "maxLength": 50,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "activa": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ActualizarProductoRequest": {
+        "required": [
+          "version",
+          "categoriaId",
+          "nombre"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "La versión que devolvió el producto al abrirlo (RN-150). Si alguien lo cambió después, 409.",
+            "format": "uint32"
+          },
+          "categoriaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "nombre": {
+            "maxLength": 100,
+            "minLength": 2,
+            "type": "string"
+          },
+          "descripcion": {
+            "maxLength": 500,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "precioBase": {
+            "maximum": 99999999.99,
+            "minimum": 0.01,
+            "type": "number",
+            "description": "Precio sugerido con IGV incluido. Lo toma una sede al publicarlo sin precio propio.",
+            "format": "double"
+          },
+          "requiereCocina": {
+            "type": "boolean",
+            "description": "false para lo que no se prepara (bebidas embotelladas)."
+          },
+          "activo": {
+            "type": "boolean",
+            "description": "false lo retira de todas las sedes (borrado lógico)."
+          }
+        }
+      },
+      "ActualizarPromocionRequest": {
+        "required": [
+          "version",
+          "nombre",
+          "tipoDescuento",
+          "valor",
+          "vigenteDesde",
+          "locales"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "La versión que devolvió la promoción al abrirla (RN-150). Si alguien la cambió después, 409.",
+            "format": "uint32"
+          },
+          "nombre": {
+            "maxLength": 100,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "descripcion": {
+            "maxLength": 300,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tipoDescuento": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TipoDescuento"
+              }
+            ]
+          },
+          "valor": {
+            "maximum": 99999999.99,
+            "minimum": 0.01,
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Porcentaje (hasta 100) o soles.",
+            "format": "double"
+          },
+          "vigenteDesde": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "vigenteHasta": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Incluida. Sin fecha: no vence.",
+            "format": "date"
+          },
+          "dirigidaA": {
+            "$ref": "#/components/schemas/PublicoPromocion"
+          },
+          "activa": {
+            "type": "boolean"
+          },
+          "locales": {
+            "minItems": 1,
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Sedes donde aplica (al menos una)."
+          }
+        }
       },
       "ActualizarReservaRequest": {
         "required": [
@@ -10578,7 +10834,8 @@
           "reservasHabilitadas",
           "activo",
           "creadoEn",
-          "actualizadoEn"
+          "actualizadoEn",
+          "version"
         ],
         "type": "object",
         "properties": {
@@ -10623,8 +10880,13 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
           }
-        }
+        },
+        "description": "Version: se devuelve tal cual al guardar (RN-150)."
       },
       "LoginRequest": {
         "required": [
@@ -10658,7 +10920,8 @@
           "activa",
           "pedidoActivoId",
           "pedidoActivo",
-          "proximaReserva"
+          "proximaReserva",
+          "version"
         ],
         "type": "object",
         "properties": {
@@ -10710,11 +10973,15 @@
               }
             ]
           },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          },
           "ocupada": {
             "type": "boolean"
           }
         },
-        "description": "Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).\nPedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con\npedidos.ver_todos); si no, null aunque la mesa esté ocupada. ProximaReserva (RN-146): un aviso, no un bloqueo."
+        "description": "Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).\nPedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con\npedidos.ver_todos); si no, null aunque la mesa esté ocupada. ProximaReserva (RN-146): un aviso, no un bloqueo.\nVersion: se devuelve tal cual al guardar (RN-150); la pantalla de mesas edita desde la lista."
       },
       "MetodoPago": {
         "enum": [
@@ -10736,6 +11003,29 @@
         ],
         "type": "string",
         "description": "Cómo se repartirá la cuenta al cobrar (lo usa Caja)."
+      },
+      "OfertaVistaRequest": {
+        "required": [
+          "precio",
+          "visible"
+        ],
+        "type": "object",
+        "properties": {
+          "precio": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "visible": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        },
+        "description": "RN-151: el precio y la visibilidad que alguien tenía delante al decidir. Va por valores y no por versión (xmin) porque\n\"agotado hoy\" está en la misma fila: cada vez que la cocina lo marcara, el cambio de precio daría un conflicto falso."
       },
       "OperacionSunat": {
         "enum": [
@@ -11270,7 +11560,8 @@
           "activo",
           "sedes",
           "creadoEn",
-          "actualizadoEn"
+          "actualizadoEn",
+          "version"
         ],
         "type": "object",
         "properties": {
@@ -11320,9 +11611,13 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
           }
         },
-        "description": "Detalle: el producto con todas las sedes donde se ofrece."
+        "description": "Detalle: el producto con todas las sedes donde se ofrece. Version: se devuelve tal cual al guardar (RN-150)."
       },
       "ProductoDto": {
         "required": [
@@ -11478,7 +11773,8 @@
           "situacion",
           "usada",
           "sedes",
-          "creadoEn"
+          "creadoEn",
+          "version"
         ],
         "type": "object",
         "properties": {
@@ -11534,9 +11830,13 @@
           "creadoEn": {
             "type": "string",
             "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
           }
         },
-        "description": "Situacion: RN-141, a la fecha de Lima. Usada: algún pedido la tiene, así que no se puede borrar (RN-107)."
+        "description": "Situacion: RN-141, a la fecha de Lima. Usada: algún pedido la tiene, así que no se puede borrar (RN-107).\nVersion: se devuelve tal cual al guardar (RN-150); cambiar solo sus sedes también la cambia."
       },
       "PromocionPedidoDto": {
         "required": [
@@ -11587,6 +11887,9 @@
         "description": "RN-146: la reserva activa que empieza pronto en la mesa, o que ya empezó y sigue esperando. Sin nombre ni teléfono:\nel plano lo ve personal sin reservas.gestionar. Inicio en UTC."
       },
       "PublicarProductoRequest": {
+        "required": [
+          "anterior"
+        ],
         "type": "object",
         "properties": {
           "precio": {
@@ -11601,9 +11904,20 @@
           "visible": {
             "type": "boolean",
             "description": "Si se muestra en la carta de esa sede."
+          },
+          "anterior": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "La oferta que mostraba la pantalla; null si no estaba publicado. Hay que enviarla siempre.",
+                "$ref": "#/components/schemas/OfertaVistaRequest"
+              }
+            ]
           }
         },
-        "description": "Ofrecer un producto en una sede (PUT: crea o reemplaza la oferta).\nSin precio, la sede toma el precio base del producto (RN-59). \"Agotado hoy\" no se toca aquí: lo controla el local."
+        "description": "Ofrecer un producto en una sede (PUT: crea o reemplaza la oferta).\nSin precio, la sede toma el precio base del producto (RN-59). \"Agotado hoy\" no se toca aquí: lo controla el local.\nAnterior (RN-151): lo que mostraba la pantalla. Si ya no es lo guardado, 409."
       },
       "PublicoPromocion": {
         "enum": [

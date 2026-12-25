@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
@@ -18,8 +18,10 @@ import {
   postApiClientesBodyTelefonoMax,
 } from '@/api/generado/zod/clientes/clientes.zod';
 import { mostrarEnFormulario } from '@/compartido/errores';
+import { useFichaAbierta, versionDe } from '@/compartido/ficha-abierta';
 import { formatearFecha, hoyEnLima } from '@/compartido/formato';
 import { Aviso } from '@/components/aviso';
+import { AvisoCambioAjeno } from '@/components/aviso-cambio-ajeno';
 import { Campo } from '@/components/campo';
 import { CampoTexto } from '@/components/campo-texto';
 import { ErrorDeFormulario } from '@/components/error-de-formulario';
@@ -52,15 +54,7 @@ const CAMPOS = [
 export function FormularioCliente({ cliente }: { cliente: ClienteDto | null }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  // RN-142: la ficha tal como se abrió. Un 409 vuelve a pedir el cliente; guardar con ESA versión nueva y estos datos
-  // viejos pisaría el cambio de la otra persona, así que solo se avanza al cargar la ficha actual.
-  // `reemplazada`: la versión que acaba de reemplazar un guardado propio. La ficha nueva llega por la caché un instante
-  // después que este estado; sin esto, el aviso parpadearía.
-  const [{ base, reemplazada }, setApertura] = useState<{
-    base: ClienteDto | null;
-    reemplazada?: number;
-  }>({ base: cliente });
-  const cambioAjeno = !!cliente && !!base && ![base.version, reemplazada].includes(cliente.version);
+  const { base, cambioAjeno, abrir } = useFichaAbierta(cliente, versionDe); // RN-142
 
   const form = useForm<ValoresCliente>({
     resolver: zodResolver(esquemaCliente),
@@ -78,7 +72,7 @@ export function FormularioCliente({ cliente }: { cliente: ClienteDto | null }) {
 
   // `deps`: reglas que miran dos campos. Sin ellas, tras un intento fallido solo se revalida el que se toca.
   function empezarDe(actual: ClienteDto) {
-    setApertura({ base: actual, reemplazada: base?.version });
+    abrir(actual);
     form.reset(escritoDe(actual));
   }
 
@@ -247,15 +241,11 @@ export function FormularioCliente({ cliente }: { cliente: ClienteDto | null }) {
       )}
 
       {cambioAjeno ? (
-        <div role="alert" className="space-y-3 rounded-lg border border-destructive bg-card p-4">
-          <p className="text-sm text-destructive">
-            Otra persona cambió esta ficha después de que la abriste. Carga la ficha actual y vuelve
-            a hacer tus cambios: lo que escribiste aquí se descarta.
-          </p>
-          <Button type="button" variant="outline" onClick={() => empezarDe(cliente)}>
-            Cargar la ficha actual
-          </Button>
-        </div>
+        <AvisoCambioAjeno
+          que="esta ficha"
+          actual="la ficha actual"
+          onCargar={() => cliente && empezarDe(cliente)}
+        />
       ) : (
         <ErrorDeFormulario mensaje={errors.root?.message} />
       )}

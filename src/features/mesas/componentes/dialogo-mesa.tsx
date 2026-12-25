@@ -18,6 +18,8 @@ import {
   postApiMesasBodyZonaMax,
 } from '@/api/generado/zod/mesas/mesas.zod';
 import { mostrarEnFormulario } from '@/compartido/errores';
+import { useFichaAbierta, versionDe } from '@/compartido/ficha-abierta';
+import { AvisoCambioAjeno } from '@/components/aviso-cambio-ajeno';
 import { CampoTexto } from '@/components/campo-texto';
 import { ErrorDeFormulario } from '@/components/error-de-formulario';
 import {
@@ -53,7 +55,15 @@ const esquema = z.object({
 type Valores = z.infer<typeof esquema>;
 const CAMPOS = ['numero', 'capacidad', 'zona'] as const;
 
+const escritoDe = (mesa: MesaDto | null, numeroSugerido: number): Valores => ({
+  numero: String(mesa?.numero ?? Math.min(numeroSugerido, postApiMesasBodyNumeroMax)),
+  capacidad: String(mesa?.capacidad ?? 4),
+  zona: mesa?.zona ?? '',
+  activa: mesa?.activa ?? true,
+});
+
 interface Props {
+  /** La mesa como está ahora en la lista: si cambia con el cuadro abierto, se avisa (RF-23). */
   mesa: MesaDto | null;
   numeroSugerido: number;
   /** Las zonas que ya existen: se sugieren para no acabar con "Terraza" y "terrasa". */
@@ -70,19 +80,20 @@ export function DialogoMesa({ mesa, numeroSugerido, zonas, onCerrar }: Props) {
   const idZonas = useId();
   const [porDesactivar, setPorDesactivar] = useState<Valores | null>(null);
   const enviando = useRef(false);
+  const { base, cambioAjeno, abrir } = useFichaAbierta(mesa, versionDe); // RN-150
   const form = useForm<Valores>({
     resolver: zodResolver(esquema),
-    defaultValues: {
-      numero: String(mesa?.numero ?? Math.min(numeroSugerido, postApiMesasBodyNumeroMax)),
-      capacidad: String(mesa?.capacidad ?? 4),
-      zona: mesa?.zona ?? '',
-      activa: mesa?.activa ?? true,
-    },
+    defaultValues: escritoDe(mesa, numeroSugerido),
   });
   const crear = usePostApiMesas({ mutation: { meta: { errorEnPantalla: true } } });
   const actualizar = usePutApiMesasId({ mutation: { meta: { errorEnPantalla: true } } });
   const guardando = crear.isPending || actualizar.isPending;
   const { errors } = form.formState;
+
+  function empezarDe(actual: MesaDto) {
+    abrir(actual);
+    form.reset(escritoDe(actual, numeroSugerido));
+  }
 
   function guardar({ activa, ...v }: Valores) {
     if (enviando.current) return;
@@ -106,12 +117,16 @@ export function DialogoMesa({ mesa, numeroSugerido, zonas, onCerrar }: Props) {
         mostrarEnFormulario(error, form.setError, CAMPOS);
       },
     };
-    if (mesa) actualizar.mutate({ id: mesa.id, data: { ...datos, activa } }, respuesta);
+    if (base)
+      actualizar.mutate(
+        { id: base.id, data: { ...datos, activa, version: base.version } },
+        respuesta,
+      );
     else crear.mutate({ data: datos }, respuesta);
   }
 
   function validado(v: Valores) {
-    if (mesa?.activa && !v.activa) setPorDesactivar(v);
+    if (base?.activa && !v.activa) setPorDesactivar(v);
     else guardar(v);
   }
 
@@ -190,10 +205,18 @@ export function DialogoMesa({ mesa, numeroSugerido, zonas, onCerrar }: Props) {
                 {...form.register('activa')}
               />
             )}
-            <ErrorDeFormulario mensaje={errors.root?.message} />
+            {cambioAjeno ? (
+              <AvisoCambioAjeno
+                que="esta mesa"
+                actual="la mesa actual"
+                onCargar={() => mesa && empezarDe(mesa)}
+              />
+            ) : (
+              <ErrorDeFormulario mensaje={errors.root?.message} />
+            )}
             <AlertDialogFooter>
               <AlertDialogCancel disabled={guardando}>Cancelar</AlertDialogCancel>
-              <Button type="submit" disabled={guardando}>
+              <Button type="submit" disabled={guardando || cambioAjeno}>
                 {guardando ? 'Guardando…' : mesa ? 'Guardar' : 'Crear mesa'}
               </Button>
             </AlertDialogFooter>

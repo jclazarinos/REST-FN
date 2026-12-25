@@ -11,8 +11,10 @@ import {
 import type { ProductoDetalleDto, ProductoSedeDto } from '@/api/generado/modelos';
 import { putApiProductosIdLocalesLocalIdBodyPrecioMin } from '@/api/generado/zod/productos/productos.zod';
 import { mostrarEnFormulario } from '@/compartido/errores';
+import { useFichaAbierta } from '@/compartido/ficha-abierta';
 import { formatearSoles } from '@/compartido/formato';
 import { esquemaMonto } from '@/compartido/montos';
+import { AvisoCambioAjeno } from '@/components/aviso-cambio-ajeno';
 import { Campo } from '@/components/campo';
 import { ErrorDeFormulario } from '@/components/error-de-formulario';
 import {
@@ -37,11 +39,18 @@ type Escrito = z.input<typeof esquema>;
 type Valores = z.output<typeof esquema>;
 const CAMPOS = ['precio'] as const;
 
+type Oferta = ProductoSedeDto | undefined;
+
+/** RN-151: lo que se ve de la oferta. Sin versión: la cocina marca "agotado" en la misma fila y daría avisos falsos. */
+const loQueSeVe = (oferta: Oferta) =>
+  oferta ? `${oferta.precio} ${oferta.visible}` : 'sin publicar';
+
 interface Props {
   producto: ProductoDetalleDto;
   localId: string;
   local: string;
-  oferta: ProductoSedeDto | undefined;
+  /** La oferta como está ahora: si cambia con el cuadro abierto, se avisa (RF-23). */
+  oferta: Oferta;
   onCerrar: () => void;
 }
 
@@ -53,28 +62,39 @@ export function DialogoPublicar({ producto, localId, local, oferta, onCerrar }: 
   const queryClient = useQueryClient();
   const invalidar = useInvalidarCarta();
   const enviando = useRef(false);
+  const { base, cambioAjeno, abrir } = useFichaAbierta(oferta, loQueSeVe);
+  const escritoDe = (o: Oferta): Escrito => ({
+    precio: (o?.precio ?? producto.precioBase).toFixed(2),
+    visible: o?.visible ?? true,
+  });
   const form = useForm<Escrito, unknown, Valores>({
     resolver: zodResolver(esquema),
-    defaultValues: {
-      precio: (oferta?.precio ?? producto.precioBase).toFixed(2),
-      visible: oferta?.visible ?? true,
-    },
+    defaultValues: escritoDe(oferta),
   });
   const publicar = usePutApiProductosIdLocalesLocalId({
     mutation: { meta: { errorEnPantalla: true } },
   });
   const { errors } = form.formState;
 
-  function enviar(data: Valores) {
+  function empezarDe(actual: Oferta) {
+    abrir(actual);
+    form.reset(escritoDe(actual));
+  }
+
+  function enviar(v: Valores) {
     if (enviando.current) return;
     enviando.current = true;
     publicar.mutate(
-      { id: producto.id, localId, data },
+      {
+        id: producto.id,
+        localId,
+        data: { ...v, anterior: base ? { precio: base.precio, visible: base.visible } : null },
+      },
       {
         onSuccess: (guardado) => {
           queryClient.setQueryData(getObtenerProductoQueryKey(producto.id), guardado);
           invalidar();
-          toast.success(oferta ? `Guardado en ${local}.` : `Publicado en ${local}.`);
+          toast.success(base ? `Guardado en ${local}.` : `Publicado en ${local}.`);
           onCerrar();
         },
         onError: (error) => {
@@ -105,11 +125,19 @@ export function DialogoPublicar({ producto, localId, local, oferta, onCerrar }: 
             ayuda="Apagado, el local no puede pedirlo, pero conserva su precio."
             {...form.register('visible')}
           />
-          <ErrorDeFormulario mensaje={errors.root?.message} />
+          {cambioAjeno ? (
+            <AvisoCambioAjeno
+              que={`este producto en ${local}`}
+              actual="los datos actuales"
+              onCargar={() => empezarDe(oferta)}
+            />
+          ) : (
+            <ErrorDeFormulario mensaje={errors.root?.message} />
+          )}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={publicar.isPending}>Cancelar</AlertDialogCancel>
-            <Button type="submit" disabled={publicar.isPending}>
-              {publicar.isPending ? 'Guardando…' : oferta ? 'Guardar' : 'Publicar'}
+            <Button type="submit" disabled={publicar.isPending || cambioAjeno}>
+              {publicar.isPending ? 'Guardando…' : base ? 'Guardar' : 'Publicar'}
             </Button>
           </AlertDialogFooter>
         </form>

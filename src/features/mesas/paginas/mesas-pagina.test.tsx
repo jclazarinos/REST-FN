@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -6,7 +6,7 @@ import type { MesaDto } from '@/api/generado/modelos';
 import { config } from '@/compartido/config';
 import { iniciarSesion } from '@/features/auth';
 import { crearAuth, permisosDeRol } from '@/test/datos';
-import { renderizarApp } from '@/test/renderizar';
+import { crearQueryClientDePrueba, renderizarApp } from '@/test/renderizar';
 import { servidor } from '@/test/servidor';
 
 const urlMesas = `${config.apiUrl}/api/mesas`;
@@ -20,6 +20,7 @@ const mesa = (numero: number, cambios: Partial<MesaDto> = {}): MesaDto => ({
   pedidoActivoId: null,
   proximaReserva: null,
   pedidoActivo: null,
+  version: 7,
   ...cambios,
 });
 const delLocal = [
@@ -36,10 +37,20 @@ const problema = (status: number, cuerpo: Record<string, unknown>) =>
 
 const entrar = () => iniciarSesion(crearAuth({ permisos: permisosDeRol.administradorLocal }));
 
+let mesas: MesaDto[] = [];
+/** Otra persona cambia la mesa: la próxima lectura ya la trae distinta. */
+function cambiaOtro(id: string, cambios: Partial<MesaDto>) {
+  mesas = mesas.map((m) => (m.id === id ? { ...m, ...cambios, version: m.version + 1 } : m));
+}
+
 /** Las mesas viven en el "servidor"; sin IncluirInactivas no manda las inactivas, como el backend. */
-async function abrir(iniciales: MesaDto[] = delLocal, rechazo?: () => Response) {
+async function abrir(
+  iniciales: MesaDto[] = delLocal,
+  rechazo?: () => Response | undefined,
+  queryClient = crearQueryClientDePrueba(),
+) {
   entrar();
-  let mesas = iniciales;
+  mesas = iniciales;
   const envios: { metodo: string; id?: string; cuerpo: unknown }[] = [];
   servidor.use(
     http.get(urlMesas, ({ request }) => {
@@ -49,7 +60,8 @@ async function abrir(iniciales: MesaDto[] = delLocal, rechazo?: () => Response) 
     http.post(urlMesas, async ({ request }) => {
       const cuerpo = (await request.json()) as Partial<MesaDto>;
       envios.push({ metodo: 'POST', cuerpo });
-      if (rechazo) return rechazo();
+      const no = rechazo?.();
+      if (no) return no;
       const nueva = mesa(cuerpo.numero!, cuerpo);
       mesas = [...mesas, nueva];
       return HttpResponse.json(nueva, { status: 201 });
@@ -57,12 +69,15 @@ async function abrir(iniciales: MesaDto[] = delLocal, rechazo?: () => Response) 
     http.put(`${urlMesas}/:id`, async ({ params, request }) => {
       const cuerpo = (await request.json()) as Partial<MesaDto>;
       envios.push({ metodo: 'PUT', id: String(params.id), cuerpo });
-      if (rechazo) return rechazo();
-      mesas = mesas.map((m) => (m.id === params.id ? { ...m, ...cuerpo } : m));
+      const no = rechazo?.();
+      if (no) return no;
+      mesas = mesas.map((m) =>
+        m.id === params.id ? { ...m, ...cuerpo, version: m.version + 1 } : m,
+      );
       return HttpResponse.json(mesas.find((m) => m.id === params.id));
     }),
   );
-  renderizarApp('/administracion/mesas');
+  renderizarApp('/administracion/mesas', { queryClient });
   await waitFor(() => expect(screen.getByRole('button', { name: 'Nueva mesa' })).toBeEnabled());
   return envios;
 }
@@ -123,7 +138,7 @@ describe('PA-34 Mesas del local', () => {
       {
         metodo: 'PUT',
         id: 'mesa-2',
-        cuerpo: { numero: 2, capacidad: 2, zona: null, activa: true },
+        cuerpo: { numero: 2, capacidad: 2, zona: null, activa: true, version: 7 },
       },
     ]);
   });
@@ -201,6 +216,74 @@ describe('PA-34 Mesas del local', () => {
     await tocar('Guardar');
     await userEvent.click(await screen.findByRole('button', { name: 'Desactivar mesa' }));
     await waitFor(() => expect(envios).toHaveLength(2));
+  });
+
+  it('Guarda_con_la_version_con_que_se_abrio', async () => {
+    const envios = await abrir();
+    for (const personas of ['2', '3']) {
+      await tocar('Editar mesa 2');
+      await escribir('Personas', personas);
+      await tocar('Guardar');
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+      await screen.findByText(`${personas} personas`);
+    }
+
+    expect(envios.map((e) => e.cuerpo)).toMatchObject([{ version: 7 }, { version: 8 }]);
+  });
+
+  it('Cambio_ajeno_avisa_y_no_guarda_hasta_cargarlo', async () => {
+    const respuestas = [problema(409, { detail: 'Otra persona modificó esta mesa.' })];
+    const envios = await abrir(delLocal, () => respuestas.shift());
+    await tocar('Editar mesa 2');
+    await escribir('Personas', '2');
+    cambiaOtro('mesa-2', { capacidad: 8 });
+    await tocar('Guardar');
+
+    const cargar = await screen.findByRole('button', { name: 'Cargar la mesa actual' });
+    expect(screen.getByRole('alert')).toHaveTextContent('Otra persona cambió esta mesa');
+    expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled();
+    expect(campo('Personas')).toHaveValue('2'); // lo escrito sigue ahí hasta decidir
+    await userEvent.click(cargar);
+    expect(campo('Personas')).toHaveValue('8');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    await escribir('Zona (opcional)', 'Patio');
+    await tocar('Guardar');
+    expect(await screen.findByText('Mesa guardada.')).toBeInTheDocument();
+    expect(envios.map((e) => e.cuerpo)).toMatchObject([
+      { version: 7, capacidad: 2 },
+      { version: 8, capacidad: 8, zona: 'Patio' },
+    ]);
+  });
+
+  it('Si_la_lista_se_recarga_con_el_cuadro_abierto_tambien_avisa', async () => {
+    const queryClient = crearQueryClientDePrueba();
+    const envios = await abrir(delLocal, undefined, queryClient);
+    await tocar('Editar mesa 2');
+    cambiaOtro('mesa-2', { capacidad: 8 });
+    await act(() => queryClient.invalidateQueries());
+
+    expect(await screen.findByRole('button', { name: 'Cargar la mesa actual' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled();
+    expect(envios).toHaveLength(0);
+  });
+
+  it('Si_cambia_con_la_confirmacion_abierta_no_pisa_el_cambio', async () => {
+    const queryClient = crearQueryClientDePrueba();
+    const rechazo = () => problema(409, { detail: 'Otra persona.' });
+    const envios = await abrir(delLocal, rechazo, queryClient);
+    await tocar('Editar mesa 2');
+    await userEvent.click(screen.getByRole('switch', { name: 'Activa' }));
+    await tocar('Guardar');
+    const desactivar = await screen.findByRole('button', { name: 'Desactivar mesa' });
+    cambiaOtro('mesa-2', { capacidad: 8 });
+    await act(() => queryClient.invalidateQueries());
+    await screen.findByText('8 personas');
+    await userEvent.click(desactivar);
+
+    expect(await screen.findByRole('button', { name: 'Cargar la mesa actual' })).toBeEnabled();
+    expect(envios.map((e) => e.cuerpo)).toMatchObject([{ version: 7 }]); // la que vio, no la nueva
+    expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled();
   });
 
   it('Doble_toque_crea_una_sola', async () => {

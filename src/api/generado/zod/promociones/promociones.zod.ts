@@ -79,9 +79,10 @@ export const GetApiPromocionesResponse = zod
             }),
           ),
           creadoEn: zod.iso.datetime({ offset: true }),
+          version: zod.int(),
         })
         .describe(
-          'Situacion: RN-141, a la fecha de Lima. Usada: algún pedido la tiene, así que no se puede borrar (RN-107).',
+          'Situacion: RN-141, a la fecha de Lima. Usada: algún pedido la tiene, así que no se puede borrar (RN-107).\nVersion: se devuelve tal cual al guardar (RN-150); cambiar solo sus sedes también la cambia.',
         ),
     ),
     pagina: zod.int(),
@@ -177,9 +178,10 @@ export const PostApiPromocionesResponse = zod
       }),
     ),
     creadoEn: zod.iso.datetime({ offset: true }),
+    version: zod.int(),
   })
   .describe(
-    'Situacion: RN-141, a la fecha de Lima. Usada: algún pedido la tiene, así que no se puede borrar (RN-107).',
+    'Situacion: RN-141, a la fecha de Lima. Usada: algún pedido la tiene, así que no se puede borrar (RN-107).\nVersion: se devuelve tal cual al guardar (RN-150); cambiar solo sus sedes también la cambia.',
   );
 
 export const ObtenerPromocionParams = zod.object({
@@ -216,9 +218,10 @@ export const ObtenerPromocionResponse = zod
       }),
     ),
     creadoEn: zod.iso.datetime({ offset: true }),
+    version: zod.int(),
   })
   .describe(
-    'Situacion: RN-141, a la fecha de Lima. Usada: algún pedido la tiene, así que no se puede borrar (RN-107).',
+    'Situacion: RN-141, a la fecha de Lima. Usada: algún pedido la tiene, así que no se puede borrar (RN-107).\nVersion: se devuelve tal cual al guardar (RN-150); cambiar solo sus sedes también la cambia.',
   );
 
 /**
@@ -239,50 +242,52 @@ export const putApiPromocionesIdBodyValorMax = 99999999.99;
 
 export const putApiPromocionesIdBodyLocalesMin = 1;
 
-export const PutApiPromocionesIdBody = zod
-  .object({
-    nombre: zod
-      .string()
-      .min(putApiPromocionesIdBodyNombreMin)
-      .max(putApiPromocionesIdBodyNombreMax)
-      .nullable(),
-    descripcion: zod
-      .string()
-      .min(putApiPromocionesIdBodyDescripcionMin)
-      .max(putApiPromocionesIdBodyDescripcionMax)
-      .nullish(),
-    tipoDescuento: zod.union([
-      zod.null(),
-      zod
-        .enum(['Porcentaje', 'MontoFijo'])
-        .describe(
-          'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
-        ),
-    ]),
-    valor: zod
-      .number()
-      .min(putApiPromocionesIdBodyValorMin)
-      .max(putApiPromocionesIdBodyValorMax)
-      .nullable()
-      .describe('Porcentaje (hasta 100) o soles.'),
-    vigenteDesde: zod.iso.date().nullable(),
-    vigenteHasta: zod.iso.date().nullish().describe('Incluida. Sin fecha: no vence.'),
-    dirigidaA: zod
-      .enum(['Todos', 'Clientes', 'Colaboradores'])
-      .optional()
+export const PutApiPromocionesIdBody = zod.object({
+  version: zod
+    .int()
+    .nullable()
+    .describe(
+      'La versión que devolvió la promoción al abrirla (RN-150). Si alguien la cambió después, 409.',
+    ),
+  nombre: zod
+    .string()
+    .min(putApiPromocionesIdBodyNombreMin)
+    .max(putApiPromocionesIdBodyNombreMax)
+    .nullable(),
+  descripcion: zod
+    .string()
+    .min(putApiPromocionesIdBodyDescripcionMin)
+    .max(putApiPromocionesIdBodyDescripcionMax)
+    .nullish(),
+  tipoDescuento: zod.union([
+    zod.null(),
+    zod
+      .enum(['Porcentaje', 'MontoFijo'])
       .describe(
-        'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
+        'Porcentaje sobre el subtotal (0 &lt; valor ≤ 100) o monto fijo en soles con tope en el subtotal (RN-105).',
       ),
-    activa: zod.boolean().optional(),
-    locales: zod
-      .array(zod.uuid())
-      .min(putApiPromocionesIdBodyLocalesMin)
-      .nullable()
-      .describe('Sedes donde aplica (al menos una).'),
-  })
-  .describe(
-    'POST y PUT (el PUT reemplaza todo, sedes incluidas). RN-103 de forma (400): valor &gt; 0 con 2 decimales, porcentaje\nhasta 100, fin no anterior al inicio y al menos una sede. Fechas del calendario de Lima, ambas incluidas.',
-  );
+  ]),
+  valor: zod
+    .number()
+    .min(putApiPromocionesIdBodyValorMin)
+    .max(putApiPromocionesIdBodyValorMax)
+    .nullable()
+    .describe('Porcentaje (hasta 100) o soles.'),
+  vigenteDesde: zod.iso.date().nullable(),
+  vigenteHasta: zod.iso.date().nullish().describe('Incluida. Sin fecha: no vence.'),
+  dirigidaA: zod
+    .enum(['Todos', 'Clientes', 'Colaboradores'])
+    .optional()
+    .describe(
+      'RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos.',
+    ),
+  activa: zod.boolean().optional(),
+  locales: zod
+    .array(zod.uuid())
+    .min(putApiPromocionesIdBodyLocalesMin)
+    .nullable()
+    .describe('Sedes donde aplica (al menos una).'),
+});
 
 export const PutApiPromocionesIdResponse = zod
   .object({
@@ -314,9 +319,10 @@ export const PutApiPromocionesIdResponse = zod
       }),
     ),
     creadoEn: zod.iso.datetime({ offset: true }),
+    version: zod.int(),
   })
   .describe(
-    'Situacion: RN-141, a la fecha de Lima. Usada: algún pedido la tiene, así que no se puede borrar (RN-107).',
+    'Situacion: RN-141, a la fecha de Lima. Usada: algún pedido la tiene, así que no se puede borrar (RN-107).\nVersion: se devuelve tal cual al guardar (RN-150); cambiar solo sus sedes también la cambia.',
   );
 
 /**

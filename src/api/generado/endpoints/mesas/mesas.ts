@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ActualizarMesaRequest,
   GetApiMesasParams,
   GuardarMesaRequest,
   MesaDto,
@@ -447,14 +448,14 @@ export const getPutApiMesasIdUrl = (id: string) => {
  */
 export const putApiMesasId = async (
   id: string,
-  guardarMesaRequest: GuardarMesaRequest,
+  actualizarMesaRequest: ActualizarMesaRequest,
   options?: Parameters<typeof clienteHttp>[1],
 ): Promise<MesaDto> => {
   return clienteHttp<MesaDto>(getPutApiMesasIdUrl(id), {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(guardarMesaRequest),
+    body: JSON.stringify(actualizarMesaRequest),
   });
 };
 
@@ -497,9 +498,9 @@ export const getPutApiMesasIdMutationOptions = <
 };
 
 export type PutApiMesasIdMutationResult = NonNullable<Awaited<ReturnType<typeof putApiMesasId>>>;
-export type PutApiMesasIdMutationBody = BodyType<GuardarMesaRequest>;
+export type PutApiMesasIdMutationBody = BodyType<ActualizarMesaRequest>;
 export type PutApiMesasIdMutationError = ErrorType<ValidationProblemDetails | ProblemDetails>;
-export type PutApiMesasIdMutationVariables = { id: string; data: BodyType<GuardarMesaRequest> };
+export type PutApiMesasIdMutationVariables = { id: string; data: BodyType<ActualizarMesaRequest> };
 
 /** @summary Actualiza todos los datos de la mesa. Para retirarla, envía activa: false (422 si está en uso, RN-138). */
 export const usePutApiMesasId = <

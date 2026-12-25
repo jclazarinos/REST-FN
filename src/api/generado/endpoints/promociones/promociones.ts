@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ActualizarPromocionRequest,
   GetApiPromocionesParams,
   GuardarPromocionRequest,
   ProblemDetails,
@@ -454,14 +455,14 @@ export const getPutApiPromocionesIdUrl = (id: string) => {
  */
 export const putApiPromocionesId = async (
   id: string,
-  guardarPromocionRequest: GuardarPromocionRequest,
+  actualizarPromocionRequest: ActualizarPromocionRequest,
   options?: Parameters<typeof clienteHttp>[1],
 ): Promise<PromocionDto> => {
   return clienteHttp<PromocionDto>(getPutApiPromocionesIdUrl(id), {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(guardarPromocionRequest),
+    body: JSON.stringify(actualizarPromocionRequest),
   });
 };
 
@@ -506,11 +507,11 @@ export const getPutApiPromocionesIdMutationOptions = <
 export type PutApiPromocionesIdMutationResult = NonNullable<
   Awaited<ReturnType<typeof putApiPromocionesId>>
 >;
-export type PutApiPromocionesIdMutationBody = BodyType<GuardarPromocionRequest>;
+export type PutApiPromocionesIdMutationBody = BodyType<ActualizarPromocionRequest>;
 export type PutApiPromocionesIdMutationError = ErrorType<ValidationProblemDetails | ProblemDetails>;
 export type PutApiPromocionesIdMutationVariables = {
   id: string;
-  data: BodyType<GuardarPromocionRequest>;
+  data: BodyType<ActualizarPromocionRequest>;
 };
 
 /** @summary Reemplaza todo, sedes incluidas. Los pedidos que ya la tienen no cambian (RN-105). */

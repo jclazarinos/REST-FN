@@ -18,8 +18,10 @@ import {
   postApiPromocionesBodyValorMin,
 } from '@/api/generado/zod/promociones/promociones.zod';
 import { mostrarEnFormulario } from '@/compartido/errores';
+import { useFichaAbierta, versionDe } from '@/compartido/ficha-abierta';
 import { formatearSoles, hoyEnLima } from '@/compartido/formato';
 import { esquemaMonto, leerMonto } from '@/compartido/montos';
+import { AvisoCambioAjeno } from '@/components/aviso-cambio-ajeno';
 import { Campo } from '@/components/campo';
 import { CampoTexto } from '@/components/campo-texto';
 import { ErrorDeFormulario } from '@/components/error-de-formulario';
@@ -113,6 +115,7 @@ export function FormularioPromocion({ promocion }: { promocion: PromocionDto | n
   ];
   const orden = locales.map((l) => l.id);
 
+  const { base, cambioAjeno, abrir } = useFichaAbierta(promocion, versionDe); // RN-150
   const form = useForm<Escrito, unknown, Valores>({
     resolver: zodResolver(esquema),
     defaultValues: escritoDe(promocion, orden),
@@ -126,6 +129,11 @@ export function FormularioPromocion({ promocion }: { promocion: PromocionDto | n
     control: form.control,
     name: ['tipoDescuento', 'valor', 'vigenteHasta', 'activa'],
   });
+
+  function empezarDe(actual: PromocionDto) {
+    abrir(actual);
+    form.reset(escritoDe(actual, orden));
+  }
 
   function guardar(v: Valores) {
     if (enviando.current) return;
@@ -141,7 +149,7 @@ export function FormularioPromocion({ promocion }: { promocion: PromocionDto | n
       enviando.current = false;
       mostrarEnFormulario(error, form.setError, CAMPOS);
     };
-    if (!promocion) {
+    if (!base) {
       crear.mutate(
         { data },
         {
@@ -157,14 +165,14 @@ export function FormularioPromocion({ promocion }: { promocion: PromocionDto | n
       return;
     }
     actualizar.mutate(
-      { id: promocion.id, data },
+      { id: base.id, data: { ...data, version: base.version } },
       {
         onError,
         onSuccess: (guardada) => {
           enviando.current = false;
-          queryClient.setQueryData(getObtenerPromocionQueryKey(promocion.id), guardada);
+          queryClient.setQueryData(getObtenerPromocionQueryKey(base.id), guardada);
           invalidar();
-          form.reset(escritoDe(guardada, orden));
+          empezarDe(guardada);
           toast.success('Promoción guardada.');
         },
       },
@@ -296,13 +304,21 @@ export function FormularioPromocion({ promocion }: { promocion: PromocionDto | n
           Los pedidos que ya tienen esta promoción conservan el descuento con que se aplicó.
         </p>
       )}
-      <ErrorDeFormulario mensaje={errors.root?.message} />
+      {cambioAjeno ? (
+        <AvisoCambioAjeno
+          que="esta promoción"
+          actual="la promoción actual"
+          onCargar={() => promocion && empezarDe(promocion)}
+        />
+      ) : (
+        <ErrorDeFormulario mensaje={errors.root?.message} />
+      )}
 
       <Button
         type="submit"
         size="lg"
         className="w-full"
-        disabled={guardando || (!!promocion && !isDirty)}
+        disabled={guardando || cambioAjeno || (!!base && !isDirty)}
       >
         {guardando ? 'Guardando…' : promocion ? 'Guardar' : 'Crear promoción'}
       </Button>

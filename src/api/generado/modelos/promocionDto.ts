@@ -11,6 +11,7 @@ import type { TipoDescuento } from './tipoDescuento';
 
 /**
  * Situacion: RN-141, a la fecha de Lima. Usada: algún pedido la tiene, así que no se puede borrar (RN-107).
+ * Version: se devuelve tal cual al guardar (RN-150); cambiar solo sus sedes también la cambia.
  */
 export interface PromocionDto {
   id: string;
@@ -28,4 +29,5 @@ export interface PromocionDto {
   usada: boolean;
   sedes: SedePromocionDto[];
   creadoEn: string;
+  version: number;
 }
