@@ -61,13 +61,12 @@ describe('PA-03 (b) Cabecera y menú por permisos', () => {
     expect(etiquetasDe(menuPrincipal())).toEqual(['Inicio', 'Salón', 'Cocina']);
   });
 
-  it('Una_seccion_sin_programar_muestra_proximamente_y_se_marca_activa', async () => {
+  it('La_seccion_abierta_se_marca_activa', async () => {
     entrarComo('administradorLocal', 'Administrador de local');
-    renderizarApp('/reportes');
+    renderizarApp('/administracion');
 
-    expect(await screen.findByRole('heading', { name: 'Reportes' })).toBeInTheDocument();
-    expect(screen.getByText('Esta sección llega pronto.')).toBeInTheDocument();
-    expect(within(menuPrincipal()).getByRole('link', { name: 'Reportes' })).toHaveAttribute(
+    expect(await screen.findByRole('heading', { name: 'Administración' })).toBeInTheDocument();
+    expect(within(menuPrincipal()).getByRole('link', { name: 'Administración' })).toHaveAttribute(
       'aria-current',
       'page',
     );

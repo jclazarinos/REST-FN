@@ -15,6 +15,11 @@ const soles = new Intl.NumberFormat(IDIOMA, {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
+const numero = new Intl.NumberFormat(IDIOMA, { maximumFractionDigits: 0 });
+const porcentaje = new Intl.NumberFormat(IDIOMA, {
+  style: 'percent',
+  maximumFractionDigits: 1,
+});
 const fecha = new Intl.DateTimeFormat(IDIOMA, {
   timeZone: ZONA,
   day: '2-digit',
@@ -40,6 +45,16 @@ export type Instante = string | Date;
 /** 12.5 → "S/ 12.50" · 1234.5 → "S/ 1,234.50" · -3 → "-S/ 3.00". */
 export function formatearSoles(monto: number): string {
   return soles.format(monto);
+}
+
+/** Una cantidad entera: 1200 → "1,200". */
+export function formatearNumero(cantidad: number): string {
+  return numero.format(cantidad);
+}
+
+/** Una fracción: 0.382 → "38.2%" · 1 → "100%". */
+export function formatearPorcentaje(fraccion: number): string {
+  return porcentaje.format(fraccion);
 }
 
 /** Instante → día en Lima: "18/12/2026". */

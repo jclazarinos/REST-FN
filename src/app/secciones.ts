@@ -20,10 +20,24 @@ import { tieneAlguno, useSesion } from '@/features/auth';
  * PA-03 · RF-03: las secciones del menú, en orden de operación. Cada una se muestra si la sesión tiene ALGUNO de
  * sus permisos (o es super admin). Un permiso que se ejerce desde otra pantalla no abre una sección: el mesero
  * tiene cuentas.dividir, pero divide la cuenta desde el pedido (Salón), así que no ve Caja.
- * Sin permisos = siempre visible (Inicio). Cuando un módulo exista, su ruta deja de mostrar "próximamente".
+ * Sin permisos = siempre visible (Inicio).
  */
+export type RutaDeSeccion =
+  | '/'
+  | '/salon'
+  | '/cocina'
+  | '/delivery'
+  | '/reservas'
+  | '/caja'
+  | '/comprobantes'
+  | '/carta'
+  | '/clientes'
+  | '/promociones'
+  | '/reportes'
+  | '/administracion';
+
 export interface Seccion {
-  ruta: string;
+  ruta: RutaDeSeccion;
   etiqueta: string;
   icono: LucideIcon;
   permisos: Permiso[];
