@@ -101,6 +101,7 @@ describe('PA-03 (b) Cabecera y menú por permisos', () => {
       'Caja',
       'Comprobantes',
       'Carta',
+      'Inventario',
       'Clientes',
       'Reportes',
       'Administración',

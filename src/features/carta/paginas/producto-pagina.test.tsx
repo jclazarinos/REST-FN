@@ -5,7 +5,8 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { getGetApiCartaQueryKey } from '@/api/generado/endpoints/carta/carta';
 import type { CategoriaDto, ProductoDetalleDto } from '@/api/generado/modelos';
-import { localMiraflores, localPrincipal } from '@/test/datos';
+import { iniciarSesion } from '@/features/auth';
+import { crearAuth, localMiraflores, localPrincipal } from '@/test/datos';
 import { crearQueryClientDePrueba, renderizarApp } from '@/test/renderizar';
 import { servidor } from '@/test/servidor';
 import {
@@ -592,5 +593,21 @@ describe('PA-30 Producto en los locales (CU-12)', () => {
 
     expect(await screen.findByRole('alert')).toBeInTheDocument();
     expect(boton('Retirar del local')).toBeEnabled();
+  });
+});
+
+describe('PA-56 Entrada a la receta', () => {
+  it.each([
+    [['carta.gestionar', 'insumos.gestionar'], true],
+    [['carta.gestionar'], false],
+  ])('Enlace_a_la_receta_segun_permiso %s', async (permisos, seVe) => {
+    iniciarSesion(crearAuth({ permisos }));
+    conCategorias([entradas]);
+    const { producto } = enElServidor(crearDetalle());
+    renderizarApp(`${RUTA}/${producto.id}`);
+    await screen.findByRole('heading', { name: producto.nombre });
+    const enlace = screen.queryByRole('link', { name: 'Ver la receta' });
+    if (seVe) expect(enlace).toHaveAttribute('href', `${RUTA}/${producto.id}/receta`);
+    else expect(enlace).not.toBeInTheDocument();
   });
 });

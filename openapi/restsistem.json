@@ -6,7 +6,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:5241/"
+      "url": "http://localhost:5245/"
     }
   ],
   "paths": {
@@ -3360,6 +3360,822 @@
         }
       }
     },
+    "/api/inventario/insumos": {
+      "get": {
+        "tags": [
+          "Inventario"
+        ],
+        "summary": "CU-71: insumos con el stock de la sede. soloBajoMinimo=true es la alerta de lo que falta.",
+        "parameters": [
+          {
+            "name": "Buscar",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "minLength": 0,
+              "type": "string"
+            }
+          },
+          {
+            "name": "SoloActivos",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "SoloBajoMinimo",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "Pagina",
+            "in": "query",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Tamano",
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoPaginadoOfInsumoDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Inventario"
+        ],
+        "summary": "CU-70: crea un insumo en el catálogo, con stock 0 en todas las sedes.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardarInsumoRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardarInsumoRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardarInsumoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsumoDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/insumos/{id}": {
+      "get": {
+        "tags": [
+          "Inventario"
+        ],
+        "operationId": "ObtenerInsumo",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsumoDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Inventario"
+        ],
+        "summary": "CU-70: edita la ficha. La unidad no cambia si ya tiene recetas o movimientos (422).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActualizarInsumoRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActualizarInsumoRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActualizarInsumoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsumoDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/insumos/{id}/local": {
+      "put": {
+        "tags": [
+          "Inventario"
+        ],
+        "summary": "CU-70: el stock mínimo y el costo en la sede de la sesión.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigurarInsumoRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigurarInsumoRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfigurarInsumoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsumoDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/compras": {
+      "post": {
+        "tags": [
+          "Inventario"
+        ],
+        "summary": "CU-73: sube el stock y promedia el costo (RN-158). Todas las líneas o ninguna.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarCompraRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarCompraRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarCompraRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MovimientoInventarioDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/mermas": {
+      "post": {
+        "tags": [
+          "Inventario"
+        ],
+        "summary": "CU-74: baja el stock por una pérdida. No puede ser más de lo que hay (422).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarMermaRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarMermaRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarMermaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MovimientoInventarioDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/conteos": {
+      "post": {
+        "tags": [
+          "Inventario"
+        ],
+        "summary": "CU-75: conteo físico. Responde los ajustes hechos; si el stock cambió mientras se contaba, 409 (RN-159).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarConteoRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarConteoRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarConteoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MovimientoInventarioDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventario/movimientos": {
+      "get": {
+        "tags": [
+          "Inventario"
+        ],
+        "summary": "CU-76: quién cambió el stock de la sede, cuándo y por qué.",
+        "parameters": [
+          {
+            "name": "InsumoId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Tipo",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/TipoMovimiento"
+            }
+          },
+          {
+            "name": "Desde",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Hasta",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Pagina",
+            "in": "query",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Tamano",
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoPaginadoOfMovimientoInventarioDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/locales": {
       "get": {
         "tags": [
@@ -6032,6 +6848,176 @@
         }
       }
     },
+    "/api/productos/{productoId}/receta": {
+      "get": {
+        "tags": [
+          "Recetas"
+        ],
+        "summary": "Un producto sin receta responde items vacío.",
+        "parameters": [
+          {
+            "name": "productoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecetaDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Recetas"
+        ],
+        "summary": "Reemplaza la receta completa. Exige la versión leída (409 si el producto o su receta cambiaron).",
+        "parameters": [
+          {
+            "name": "productoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardarRecetaRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardarRecetaRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuardarRecetaRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecetaDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/reportes/ventas": {
       "get": {
         "tags": [
@@ -7986,6 +8972,42 @@
         },
         "description": "PUT: la ficha completa más la versión que se leyó (RN-142). Sin ella, una copia vieja podría reactivar un\nconsentimiento que el cliente ya retiró."
       },
+      "ActualizarInsumoRequest": {
+        "required": [
+          "version",
+          "nombre",
+          "unidad"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "La versión que devolvió el insumo al abrirlo (RN-150). Si alguien lo cambió después, 409.",
+            "format": "uint32"
+          },
+          "nombre": {
+            "maxLength": 100,
+            "minLength": 2,
+            "type": "string"
+          },
+          "unidad": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UnidadInsumo"
+              }
+            ]
+          },
+          "activo": {
+            "type": "boolean"
+          }
+        }
+      },
       "ActualizarLocalRequest": {
         "required": [
           "version",
@@ -9328,6 +10350,34 @@
         },
         "description": "Una fila del listado (CU-49). BajaPendiente: anulado aquí, pero SUNAT aún no aceptó la baja (RN-140)."
       },
+      "ConfigurarInsumoRequest": {
+        "required": [
+          "stockMinimo"
+        ],
+        "type": "object",
+        "properties": {
+          "stockMinimo": {
+            "maximum": 9999999.999,
+            "minimum": 0,
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "costo": {
+            "maximum": 9999999.999,
+            "minimum": 0,
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Costo por unidad de medida. Sin enviarlo, se conserva el promedio de las compras (RN-158).",
+            "format": "double"
+          }
+        },
+        "description": "Lo que cada sede decide de un insumo. El stock no está: solo cambia con un movimiento (RN-155)."
+      },
       "CorregirEntregaRequest": {
         "required": [
           "direccion",
@@ -10396,6 +11446,33 @@
         },
         "description": "CU-63. Todo es de forma (400): el RUC con su dígito verificador (RN-92) y las longitudes. La primera vez crea la\nempresa; después la actualiza (RN-128: nunca hay dos)."
       },
+      "GuardarInsumoRequest": {
+        "required": [
+          "nombre",
+          "unidad"
+        ],
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "maxLength": 100,
+            "minLength": 2,
+            "type": "string"
+          },
+          "unidad": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/UnidadInsumo"
+              }
+            ]
+          },
+          "activo": {
+            "type": "boolean"
+          }
+        }
+      },
       "GuardarLocalRequest": {
         "required": [
           "nombre",
@@ -10598,6 +11675,30 @@
         },
         "description": "POST y PUT (el PUT reemplaza todo, sedes incluidas). RN-103 de forma (400): valor &gt; 0 con 2 decimales, porcentaje\nhasta 100, fin no anterior al inicio y al menos una sede. Fechas del calendario de Lima, ambas incluidas."
       },
+      "GuardarRecetaRequest": {
+        "required": [
+          "items",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecetaItemRequest"
+            },
+            "description": "La receta completa: reemplaza a la anterior. Vacía = el producto no descuenta nada."
+          },
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "uint32"
+          }
+        }
+      },
       "GuardarReservaRequest": {
         "required": [
           "clienteId",
@@ -10694,6 +11795,55 @@
           }
         }
       },
+      "InsumoDto": {
+        "required": [
+          "id",
+          "nombre",
+          "unidad",
+          "activo",
+          "stock",
+          "stockMinimo",
+          "costo",
+          "bajoMinimo",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nombre": {
+            "type": "string"
+          },
+          "unidad": {
+            "$ref": "#/components/schemas/UnidadInsumo"
+          },
+          "activo": {
+            "type": "boolean"
+          },
+          "stock": {
+            "type": "number",
+            "format": "double"
+          },
+          "stockMinimo": {
+            "type": "number",
+            "format": "double"
+          },
+          "costo": {
+            "type": "number",
+            "format": "double"
+          },
+          "bajoMinimo": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          }
+        },
+        "description": "Un insumo con las existencias de la sede de la sesión. Costo es por unidad de medida (por gramo, mililitro o unidad).\nVersion se devuelve tal cual al guardar la ficha (RN-150)."
+      },
       "ItemCartaDto": {
         "required": [
           "productoId",
@@ -10752,6 +11902,42 @@
           }
         }
       },
+      "LineaCompraRequest": {
+        "required": [
+          "insumoId",
+          "cantidad",
+          "costoTotal"
+        ],
+        "type": "object",
+        "properties": {
+          "insumoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "cantidad": {
+            "maximum": 9999999.999,
+            "minimum": 0.001,
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "costoTotal": {
+            "maximum": 9999999.999,
+            "minimum": 0,
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "Lo que se pagó por toda la línea, en soles.",
+            "format": "double"
+          }
+        }
+      },
       "LineaComprobanteDto": {
         "required": [
           "descripcion",
@@ -10774,6 +11960,40 @@
           },
           "total": {
             "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "LineaConteoRequest": {
+        "required": [
+          "insumoId",
+          "contado",
+          "stockVisto"
+        ],
+        "type": "object",
+        "properties": {
+          "insumoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "contado": {
+            "maximum": 9999999.999,
+            "minimum": 0,
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "stockVisto": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "El stock que mostraba la pantalla al contar (RN-159). Si cambió, 409.",
             "format": "double"
           }
         }
@@ -11003,6 +12223,64 @@
         ],
         "type": "string",
         "description": "Cómo se repartirá la cuenta al cobrar (lo usa Caja)."
+      },
+      "MovimientoInventarioDto": {
+        "required": [
+          "id",
+          "insumoId",
+          "insumo",
+          "unidad",
+          "tipo",
+          "cantidad",
+          "stockResultante",
+          "costoUnitario",
+          "motivo",
+          "usuario",
+          "creadoEn"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "insumoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "insumo": {
+            "type": "string"
+          },
+          "unidad": {
+            "$ref": "#/components/schemas/UnidadInsumo"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoMovimiento"
+          },
+          "cantidad": {
+            "type": "number",
+            "format": "double"
+          },
+          "stockResultante": {
+            "type": "number",
+            "format": "double"
+          },
+          "costoUnitario": {
+            "type": "number",
+            "format": "double"
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "usuario": {
+            "type": "string"
+          },
+          "creadoEn": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "Cantidad con signo: positiva entra, negativa sale."
       },
       "OfertaVistaRequest": {
         "required": [
@@ -11928,6 +13206,86 @@
         "type": "string",
         "description": "RN-55. Clientes: cualquier cliente registrado (incluidos colaboradores). Colaboradores: solo ellos."
       },
+      "RecetaDto": {
+        "required": [
+          "productoId",
+          "producto",
+          "items",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "productoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "producto": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecetaItemDto"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          }
+        },
+        "description": "Lo que lleva una unidad del producto. Version es la del producto: la receta es parte de su ficha."
+      },
+      "RecetaItemDto": {
+        "required": [
+          "insumoId",
+          "insumo",
+          "unidad",
+          "cantidad"
+        ],
+        "type": "object",
+        "properties": {
+          "insumoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "insumo": {
+            "type": "string"
+          },
+          "unidad": {
+            "$ref": "#/components/schemas/UnidadInsumo"
+          },
+          "cantidad": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "RecetaItemRequest": {
+        "required": [
+          "insumoId",
+          "cantidad"
+        ],
+        "type": "object",
+        "properties": {
+          "insumoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "cantidad": {
+            "maximum": 9999999.999,
+            "minimum": 0.001,
+            "type": [
+              "null",
+              "number"
+            ],
+            "description": "En la unidad del insumo: 200 (g de carne), 0.5 (cebolla).",
+            "format": "double"
+          }
+        }
+      },
       "RefreshRequest": {
         "required": [
           "refreshToken"
@@ -11936,6 +13294,51 @@
         "properties": {
           "refreshToken": {
             "type": "string"
+          }
+        }
+      },
+      "RegistrarCompraRequest": {
+        "required": [
+          "motivo",
+          "lineas"
+        ],
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "maxLength": 200,
+            "minLength": 3,
+            "type": "string",
+            "description": "De dónde vino: \"Mercado, boleta 001-234\"."
+          },
+          "lineas": {
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineaCompraRequest"
+            }
+          }
+        }
+      },
+      "RegistrarConteoRequest": {
+        "required": [
+          "motivo",
+          "lineas"
+        ],
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "maxLength": 200,
+            "minLength": 3,
+            "type": "string"
+          },
+          "lineas": {
+            "maxItems": 200,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineaConteoRequest"
+            }
           }
         }
       },
@@ -11952,6 +13355,37 @@
           }
         },
         "description": "CU-27 y RN-78: motivo obligatorio (400 si falta o está en blanco; la BD lo exige además con un CHECK)."
+      },
+      "RegistrarMermaRequest": {
+        "required": [
+          "insumoId",
+          "cantidad",
+          "motivo"
+        ],
+        "type": "object",
+        "properties": {
+          "insumoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "cantidad": {
+            "maximum": 9999999.999,
+            "minimum": 0.001,
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "motivo": {
+            "maxLength": 200,
+            "minLength": 3,
+            "type": "string"
+          }
+        }
       },
       "RegistrarPagoRequest": {
         "required": [
@@ -12255,6 +13689,40 @@
         },
         "description": "Respuesta estándar de todos los listados paginados."
       },
+      "ResultadoPaginadoOfInsumoDto": {
+        "required": [
+          "items",
+          "pagina",
+          "tamano",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InsumoDto"
+            }
+          },
+          "pagina": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamano": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPaginas": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Respuesta estándar de todos los listados paginados."
+      },
       "ResultadoPaginadoOfLocalDto": {
         "required": [
           "items",
@@ -12268,6 +13736,40 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/LocalDto"
+            }
+          },
+          "pagina": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tamano": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPaginas": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Respuesta estándar de todos los listados paginados."
+      },
+      "ResultadoPaginadoOfMovimientoInventarioDto": {
+        "required": [
+          "items",
+          "pagina",
+          "tamano",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MovimientoInventarioDto"
             }
           },
           "pagina": {
@@ -12689,6 +14191,16 @@
         ],
         "type": "string"
       },
+      "TipoMovimiento": {
+        "enum": [
+          "Compra",
+          "Venta",
+          "Merma",
+          "Ajuste"
+        ],
+        "type": "string",
+        "description": "RN-155: por qué cambió el stock."
+      },
       "TipoPedido": {
         "enum": [
           "Salon",
@@ -12892,6 +14404,15 @@
           }
         },
         "description": "Una fila de los cierres (CU-31). EfectivoEsperado: abierto, se calcula ahora (inicial + efectivo cobrado);\ncerrado, es el snapshot del cierre (RN-44). AbiertoEn es cuándo se abrió (creado_en)."
+      },
+      "UnidadInsumo": {
+        "enum": [
+          "Gramo",
+          "Mililitro",
+          "Unidad"
+        ],
+        "type": "string",
+        "description": "En qué se mide un insumo. Las cantidades van siempre en esta unidad (2 kg de carne = 2000 Gramo)."
       },
       "UsuarioDetalleDto": {
         "required": [
@@ -13185,6 +14706,9 @@
       "name": "Empresa"
     },
     {
+      "name": "Inventario"
+    },
+    {
       "name": "Locales"
     },
     {
@@ -13201,6 +14725,9 @@
     },
     {
       "name": "Promociones"
+    },
+    {
+      "name": "Recetas"
     },
     {
       "name": "Reportes"

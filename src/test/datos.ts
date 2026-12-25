@@ -66,6 +66,7 @@ export const permisosDeRol = {
     'clientes.gestionar',
     'promociones.aplicar',
     'reservas.gestionar',
+    'inventario.operar',
   ],
   mesero: ['pedidos.crear', 'cuentas.dividir', 'cocina.ver'],
   cocinero: ['cocina.ver', 'cocina.actualizar', 'carta.disponibilidad'],

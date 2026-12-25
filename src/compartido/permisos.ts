@@ -38,6 +38,9 @@ export const Permisos = {
   PromocionesGestionar: 'promociones.gestionar',
   PromocionesAplicar: 'promociones.aplicar',
   ReservasGestionar: 'reservas.gestionar',
+  // Inventario
+  InsumosGestionar: 'insumos.gestionar',
+  InventarioOperar: 'inventario.operar',
 } as const;
 
 export type Permiso = (typeof Permisos)[keyof typeof Permisos];

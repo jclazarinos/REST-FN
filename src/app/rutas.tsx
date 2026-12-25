@@ -18,6 +18,13 @@ import {
   RegistrarDeliveryPagina,
 } from '@/features/delivery';
 import { EmpresaPagina } from '@/features/empresas';
+import {
+  CompraPagina,
+  ConteoPagina,
+  InsumosPagina,
+  MovimientosPagina,
+  RecetaPagina,
+} from '@/features/inventario';
 import { LocalesPagina, LocalPagina } from '@/features/locales';
 import { MesasPagina } from '@/features/mesas';
 import { PersonalPagina, PersonaPagina } from '@/features/personal';
@@ -53,6 +60,7 @@ const PAGINAS: Record<RutaDeSeccion, ReactNode> = {
   '/caja': <CajaSeccion />,
   '/comprobantes': <ComprobantesPagina />,
   '/carta': <CartaSeccion />,
+  '/inventario': <InsumosPagina />,
   '/clientes': <ClientesPagina />,
   '/promociones': <PromocionesPagina />,
   '/reportes': <ReportesPagina />,
@@ -148,6 +156,23 @@ function rutasDeCarta(): RouteObject[] {
     { path: '/carta/categorias', element: conPermiso(<CategoriasPagina />) },
     { path: '/carta/productos/nuevo', element: conPermiso(<ProductoPagina />) },
     { path: '/carta/productos/:productoId', element: conPermiso(<ProductoPagina />) },
+  ];
+}
+
+/** Inventario (PA-56 a PA-60): la receta es de quien gestiona los insumos; mover el stock, de quien opera el del local. */
+function rutasDeInventario(): RouteObject[] {
+  const conPermiso = (permiso: Permiso, pagina: ReactNode) => (
+    <RutaProtegida permiso={permiso}>{pagina}</RutaProtegida>
+  );
+  const operar = Permisos.InventarioOperar;
+  return [
+    {
+      path: '/carta/productos/:productoId/receta',
+      element: conPermiso(Permisos.InsumosGestionar, <RecetaPagina />),
+    },
+    { path: '/inventario/compra', element: conPermiso(operar, <CompraPagina />) },
+    { path: '/inventario/conteo', element: conPermiso(operar, <ConteoPagina />) },
+    { path: '/inventario/movimientos', element: conPermiso(operar, <MovimientosPagina />) },
   ];
 }
 
@@ -257,6 +282,7 @@ const rutasDeLaApp: RouteObject[] = [
           ...rutasDeLocales(),
           ...rutasDeRoles(),
           ...rutasDeCarta(),
+          ...rutasDeInventario(),
           ...rutasDeClientes(),
           ...rutasDeReservas(),
           ...rutasDePromociones(),

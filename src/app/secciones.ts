@@ -7,6 +7,7 @@ import {
   ChefHat,
   House,
   LayoutGrid,
+  Package,
   ReceiptText,
   Settings,
   Users,
@@ -31,6 +32,7 @@ export type RutaDeSeccion =
   | '/caja'
   | '/comprobantes'
   | '/carta'
+  | '/inventario'
   | '/clientes'
   | '/promociones'
   | '/reportes'
@@ -76,6 +78,12 @@ export const SECCIONES: Seccion[] = [
     etiqueta: 'Carta',
     icono: BookOpen,
     permisos: [Permisos.CartaGestionar, Permisos.CartaDisponibilidad],
+  },
+  {
+    ruta: '/inventario',
+    etiqueta: 'Inventario',
+    icono: Package,
+    permisos: [Permisos.InventarioOperar, Permisos.InsumosGestionar],
   },
   { ruta: '/clientes', etiqueta: 'Clientes', icono: Users, permisos: [Permisos.ClientesGestionar] },
   {

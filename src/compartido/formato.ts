@@ -16,6 +16,7 @@ const soles = new Intl.NumberFormat(IDIOMA, {
   maximumFractionDigits: 2,
 });
 const numero = new Intl.NumberFormat(IDIOMA, { maximumFractionDigits: 0 });
+const cantidades = new Intl.NumberFormat(IDIOMA, { maximumFractionDigits: 3 });
 const porcentaje = new Intl.NumberFormat(IDIOMA, {
   style: 'percent',
   maximumFractionDigits: 1,
@@ -55,6 +56,11 @@ export function formatearSoles(monto: number): string {
 /** Una cantidad entera: 1200 → "1,200". */
 export function formatearNumero(cantidad: number): string {
   return numero.format(cantidad);
+}
+
+/** Una cantidad de insumo, con hasta 3 decimales: 0.5 → "0.5" · 5000 → "5,000". */
+export function formatearCantidad(cantidad: number): string {
+  return cantidades.format(cantidad);
 }
 
 /** Una fracción: 0.382 → "38.2%" · 1 → "100%". */
