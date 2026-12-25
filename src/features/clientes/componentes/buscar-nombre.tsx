@@ -4,10 +4,10 @@ import { getGetApiDocumentosTipoNumeroQueryOptions } from '@/api/generado/endpoi
 import type { TipoDocumentoCliente } from '@/api/generado/modelos';
 import { mensajeDeError } from '@/compartido/errores';
 import { Permisos } from '@/compartido/permisos';
+import { Aviso } from '@/components/aviso';
 import { Button } from '@/components/ui/button';
 import { tieneAlguno, useSesion } from '@/features/auth';
 import { FORMATO, seConsulta, type ValoresCliente } from '../esquemas';
-import { Aviso } from './aviso';
 
 /** CU-38: trae el nombre del DNI o RUC. El endpoint exige comprobantes.emitir; sin él, lo completa el guardado (RN-102). */
 export function BuscarNombre({ form }: { form: UseFormReturn<ValoresCliente> }) {

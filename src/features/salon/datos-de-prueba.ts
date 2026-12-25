@@ -21,6 +21,7 @@ export function mesa(numero: number, cambios: Partial<MesaDto> = {}): MesaDto {
     activa: true,
     pedidoActivoId: null,
     pedidoActivo: null,
+    proximaReserva: null,
     ocupada: false,
     ...cambios,
   };

@@ -83,6 +83,7 @@ describe('PA-02 Elegir local', () => {
         nombre: 'San Isidro',
         rol: null,
         deliveryHabilitado: false,
+        reservasHabilitadas: false,
       },
     ];
     iniciarSesion(

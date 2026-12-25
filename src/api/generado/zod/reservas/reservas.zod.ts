@@ -37,9 +37,10 @@ export const GetApiReservasResponseItem = zod
     motivoCancelacion: zod.string().nullable(),
     pedidoId: zod.uuid().nullable(),
     creadoEn: zod.iso.datetime({ offset: true }),
+    version: zod.int(),
   })
   .describe(
-    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida).',
+    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida). Version: se devuelve tal cual al guardar (RN-144).',
   );
 export const GetApiReservasResponse = zod.array(GetApiReservasResponseItem);
 
@@ -75,7 +76,7 @@ export const PostApiReservasBody = zod
     nota: zod.string().min(postApiReservasBodyNotaMin).max(postApiReservasBodyNotaMax).nullish(),
   })
   .describe(
-    'POST y PUT (el PUT reemplaza los datos). Fecha y hora de LIMA. Sin duración: la configurada (Reservas:DuracionMinutos).\nForma (400) aquí; que sea futura, quepa en la mesa y no se cruce (RN-108, RN-110) lo ven el servicio y la entidad.',
+    'POST, y base del PUT (que reemplaza los datos). Fecha y hora de LIMA. Sin duración: la configurada (Reservas:DuracionMinutos).\nForma (400) aquí; que sea futura, quepa en la mesa y no se cruce (RN-108, RN-110) lo ven el servicio y la entidad.',
   );
 
 export const PostApiReservasResponse = zod
@@ -100,9 +101,10 @@ export const PostApiReservasResponse = zod
     motivoCancelacion: zod.string().nullable(),
     pedidoId: zod.uuid().nullable(),
     creadoEn: zod.iso.datetime({ offset: true }),
+    version: zod.int(),
   })
   .describe(
-    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida).',
+    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida). Version: se devuelve tal cual al guardar (RN-144).',
   );
 
 export const ObtenerReservaParams = zod.object({
@@ -131,13 +133,14 @@ export const ObtenerReservaResponse = zod
     motivoCancelacion: zod.string().nullable(),
     pedidoId: zod.uuid().nullable(),
     creadoEn: zod.iso.datetime({ offset: true }),
+    version: zod.int(),
   })
   .describe(
-    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida).',
+    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida). Version: se devuelve tal cual al guardar (RN-144).',
   );
 
 /**
- * @summary CU-41: reemplaza los datos de una reserva Pendiente o Confirmada (RN-109).
+ * @summary CU-41: reemplaza los datos de una reserva Pendiente o Confirmada (RN-109). Exige la version leída (RN-144).
  */
 export const PutApiReservasIdParams = zod.object({
   id: zod.uuid(),
@@ -154,6 +157,12 @@ export const putApiReservasIdBodyNotaMax = 300;
 
 export const PutApiReservasIdBody = zod
   .object({
+    version: zod
+      .int()
+      .nullable()
+      .describe(
+        'uint? + [Required]: un cuerpo sin versión responde 400 en vez de compararse con 0.',
+      ),
     clienteId: zod.uuid().nullable(),
     fecha: zod.iso.date().nullable(),
     hora: zod.iso.time({}).nullable(),
@@ -171,7 +180,7 @@ export const PutApiReservasIdBody = zod
     nota: zod.string().min(putApiReservasIdBodyNotaMin).max(putApiReservasIdBodyNotaMax).nullish(),
   })
   .describe(
-    'POST y PUT (el PUT reemplaza los datos). Fecha y hora de LIMA. Sin duración: la configurada (Reservas:DuracionMinutos).\nForma (400) aquí; que sea futura, quepa en la mesa y no se cruce (RN-108, RN-110) lo ven el servicio y la entidad.',
+    'PUT: los datos completos más la versión que se leyó (RN-144). Sin ella, una copia vieja borraría en silencio lo que\notra persona acaba de cambiar.',
   );
 
 export const PutApiReservasIdResponse = zod
@@ -196,9 +205,10 @@ export const PutApiReservasIdResponse = zod
     motivoCancelacion: zod.string().nullable(),
     pedidoId: zod.uuid().nullable(),
     creadoEn: zod.iso.datetime({ offset: true }),
+    version: zod.int(),
   })
   .describe(
-    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida).',
+    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida). Version: se devuelve tal cual al guardar (RN-144).',
   );
 
 /**
@@ -230,9 +240,10 @@ export const PostApiReservasIdConfirmarResponse = zod
     motivoCancelacion: zod.string().nullable(),
     pedidoId: zod.uuid().nullable(),
     creadoEn: zod.iso.datetime({ offset: true }),
+    version: zod.int(),
   })
   .describe(
-    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida).',
+    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida). Version: se devuelve tal cual al guardar (RN-144).',
   );
 
 /**
@@ -275,9 +286,10 @@ export const PostApiReservasIdCancelarResponse = zod
     motivoCancelacion: zod.string().nullable(),
     pedidoId: zod.uuid().nullable(),
     creadoEn: zod.iso.datetime({ offset: true }),
+    version: zod.int(),
   })
   .describe(
-    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida).',
+    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida). Version: se devuelve tal cual al guardar (RN-144).',
   );
 
 /**
@@ -309,9 +321,10 @@ export const PostApiReservasIdNoAsistioResponse = zod
     motivoCancelacion: zod.string().nullable(),
     pedidoId: zod.uuid().nullable(),
     creadoEn: zod.iso.datetime({ offset: true }),
+    version: zod.int(),
   })
   .describe(
-    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida).',
+    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida). Version: se devuelve tal cual al guardar (RN-144).',
   );
 
 /**
@@ -350,7 +363,8 @@ export const PostApiReservasIdLlegadaResponse = zod
     motivoCancelacion: zod.string().nullable(),
     pedidoId: zod.uuid().nullable(),
     creadoEn: zod.iso.datetime({ offset: true }),
+    version: zod.int(),
   })
   .describe(
-    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida).',
+    'Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida). Version: se devuelve tal cual al guardar (RN-144).',
   );

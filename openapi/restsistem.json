@@ -6402,7 +6402,7 @@
         "tags": [
           "Reservas"
         ],
-        "summary": "CU-41: reemplaza los datos de una reserva Pendiente o Confirmada (RN-109).",
+        "summary": "CU-41: reemplaza los datos de una reserva Pendiente o Confirmada (RN-109). Exige la version leída (RN-144).",
         "parameters": [
           {
             "name": "id",
@@ -6418,17 +6418,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarReservaRequest"
+                "$ref": "#/components/schemas/ActualizarReservaRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarReservaRequest"
+                "$ref": "#/components/schemas/ActualizarReservaRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarReservaRequest"
+                "$ref": "#/components/schemas/ActualizarReservaRequest"
               }
             }
           },
@@ -7925,6 +7925,82 @@
           }
         },
         "description": "PUT: la ficha completa más la versión que se leyó (RN-142). Sin ella, una copia vieja podría reactivar un\nconsentimiento que el cliente ya retiró."
+      },
+      "ActualizarReservaRequest": {
+        "required": [
+          "version",
+          "clienteId",
+          "fecha",
+          "hora",
+          "personas"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "uint? + [Required]: un cuerpo sin versión responde 400 en vez de compararse con 0.",
+            "format": "uint32"
+          },
+          "clienteId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "fecha": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "hora": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
+          },
+          "personas": {
+            "maximum": 50,
+            "minimum": 1,
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "mesaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Opcional: se puede asignar después o al llegar.",
+            "format": "uuid"
+          },
+          "duracionMinutos": {
+            "maximum": 360,
+            "minimum": 30,
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "nota": {
+            "maxLength": 300,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "PUT: los datos completos más la versión que se leyó (RN-144). Sin ella, una copia vieja borraría en silencio lo que\notra persona acaba de cambiar."
       },
       "ActualizarUsuarioRequest": {
         "required": [
@@ -10253,7 +10329,7 @@
             ]
           }
         },
-        "description": "POST y PUT (el PUT reemplaza los datos). Fecha y hora de LIMA. Sin duración: la configurada (Reservas:DuracionMinutos).\nForma (400) aquí; que sea futura, quepa en la mesa y no se cruce (RN-108, RN-110) lo ven el servicio y la entidad."
+        "description": "POST, y base del PUT (que reemplaza los datos). Fecha y hora de LIMA. Sin duración: la configurada (Reservas:DuracionMinutos).\nForma (400) aquí; que sea futura, quepa en la mesa y no se cruce (RN-108, RN-110) lo ven el servicio y la entidad."
       },
       "GuardarRolRequest": {
         "required": [
@@ -10386,7 +10462,8 @@
           "id",
           "nombre",
           "rol",
-          "deliveryHabilitado"
+          "deliveryHabilitado",
+          "reservasHabilitadas"
         ],
         "type": "object",
         "properties": {
@@ -10405,9 +10482,12 @@
           },
           "deliveryHabilitado": {
             "type": "boolean"
+          },
+          "reservasHabilitadas": {
+            "type": "boolean"
           }
         },
-        "description": "Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).\nDeliveryHabilitado (RN-135): el cliente sabe si ofrecer \"Registrar delivery\" (RN-35) sin exigir locales.gestionar. Es\ninformativo y se pone al día al renovar la sesión; quien decide sigue siendo el backend (422 al registrar)."
+        "description": "Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).\nDeliveryHabilitado (RN-135): el cliente sabe si ofrecer \"Registrar delivery\" (RN-35) sin exigir locales.gestionar. Es\ninformativo y se pone al día al renovar la sesión; quien decide sigue siendo el backend (422 al registrar).\nReservasHabilitadas, igual, para \"Nueva reserva\" (RN-56)."
       },
       "LocalDto": {
         "required": [
@@ -10499,7 +10579,8 @@
           "zona",
           "activa",
           "pedidoActivoId",
-          "pedidoActivo"
+          "pedidoActivo",
+          "proximaReserva"
         ],
         "type": "object",
         "properties": {
@@ -10541,11 +10622,21 @@
               }
             ]
           },
+          "proximaReserva": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProximaReservaMesaDto"
+              }
+            ]
+          },
           "ocupada": {
             "type": "boolean"
           }
         },
-        "description": "Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).\nPedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con\npedidos.ver_todos); si no, null aunque la mesa esté ocupada."
+        "description": "Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).\nPedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con\npedidos.ver_todos); si no, null aunque la mesa esté ocupada. ProximaReserva (RN-146): un aviso, no un bloqueo."
       },
       "MetodoPago": {
         "enum": [
@@ -11399,6 +11490,24 @@
         },
         "description": "CU-54: la promoción aplicada. Tipo, valor y público son la copia congelada en el pedido (RN-105), no los de hoy de la\npromoción; el nombre sí es el actual."
       },
+      "ProximaReservaMesaDto": {
+        "required": [
+          "inicio",
+          "personas"
+        ],
+        "type": "object",
+        "properties": {
+          "inicio": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "personas": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "RN-146: la reserva activa que empieza pronto en la mesa, o que ya empezó y sigue esperando. Sin nombre ni teléfono:\nel plano lo ve personal sin reservas.gestionar. Inicio en UTC."
+      },
       "PublicarProductoRequest": {
         "type": "object",
         "properties": {
@@ -11515,7 +11624,8 @@
           "nota",
           "motivoCancelacion",
           "pedidoId",
-          "creadoEn"
+          "creadoEn",
+          "version"
         ],
         "type": "object",
         "properties": {
@@ -11595,9 +11705,13 @@
           "creadoEn": {
             "type": "string",
             "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
           }
         },
-        "description": "Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida)."
+        "description": "Una reserva. Fecha y Hora son de Lima (lo que ve el personal); Inicio y Fin, los instantes en UTC. PedidoId: el\npedido que abrió la llegada (solo Atendida). Version: se devuelve tal cual al guardar (RN-144)."
       },
       "RestablecerPasswordRequest": {
         "required": [

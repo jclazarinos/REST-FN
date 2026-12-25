@@ -8,6 +8,7 @@
 export * from './abrirTurnoRequest';
 export * from './actualizarCategoriaRequest';
 export * from './actualizarClienteRequest';
+export * from './actualizarReservaRequest';
 export * from './actualizarUsuarioRequest';
 export * from './agregarDetallesRequest';
 export * from './ajustarPagoRequest';
@@ -116,6 +117,7 @@ export * from './productoSedeDto';
 export * from './promocionAplicableDto';
 export * from './promocionDto';
 export * from './promocionPedidoDto';
+export * from './proximaReservaMesaDto';
 export * from './publicarProductoRequest';
 export * from './publicoPromocion';
 export * from './refreshRequest';

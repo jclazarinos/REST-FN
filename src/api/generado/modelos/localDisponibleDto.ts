@@ -9,6 +9,7 @@
  * Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).
  * DeliveryHabilitado (RN-135): el cliente sabe si ofrecer "Registrar delivery" (RN-35) sin exigir locales.gestionar. Es
  * informativo y se pone al día al renovar la sesión; quien decide sigue siendo el backend (422 al registrar).
+ * ReservasHabilitadas, igual, para "Nueva reserva" (RN-56).
  */
 export interface LocalDisponibleDto {
   id: string;
@@ -16,4 +17,5 @@ export interface LocalDisponibleDto {
   /** @nullable */
   rol: string | null;
   deliveryHabilitado: boolean;
+  reservasHabilitadas: boolean;
 }

@@ -10,6 +10,7 @@ afterAll(() => {
   vi.unstubAllEnvs();
 });
 const {
+  contarPersonas,
   diaEnLima,
   formatearDia,
   formatearFecha,
@@ -17,6 +18,9 @@ const {
   formatearHora,
   formatearSoles,
   hoyEnLima,
+  instanteDeLima,
+  leerDia,
+  sumarDias,
 } = await import('./formato');
 
 describe('RF-06 Fechas en hora de Lima', () => {
@@ -53,6 +57,29 @@ describe('RF-06 Fechas en hora de Lima', () => {
     expect(formatearHora('2026-12-18T10:30:00-05:00')).toBe('10:30');
     expect(formatearHora(new Date('2026-12-18T15:30:00Z'))).toBe('10:30');
     expect(() => formatearHora('ayer')).toThrow(RangeError);
+  });
+});
+
+describe('RF-06 Días de la agenda', () => {
+  it('Leer_un_dia_acepta_futuros_y_descarta_los_que_no_existen', () => {
+    expect(leerDia('2027-03-01', 'hoy')).toBe('2027-03-01');
+    expect(leerDia('2028-02-29', 'hoy')).toBe('2028-02-29');
+    for (const malo of [null, '', '2027-02-31', '2027-13-01', '0002-01-01', '1/3/2027']) {
+      expect(leerDia(malo, 'hoy')).toBe('hoy');
+    }
+  });
+
+  it('Sumar_dias_cruza_meses_y_anios', () => {
+    expect(sumarDias('2026-12-31', 1)).toBe('2027-01-01');
+    expect(sumarDias('2027-03-01', -1)).toBe('2027-02-28');
+  });
+
+  it('Un_dia_y_hora_de_Lima_como_instante', () => {
+    expect(instanteDeLima('2026-12-24', '20:30').toISOString()).toBe('2026-12-25T01:30:00.000Z');
+  });
+
+  it('Cuenta_personas', () => {
+    expect([1, 4].map(contarPersonas)).toEqual(['1 persona', '4 personas']);
   });
 });
 

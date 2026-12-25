@@ -6,7 +6,7 @@
  */
 
 /**
- * POST y PUT (el PUT reemplaza los datos). Fecha y hora de LIMA. Sin duración: la configurada (Reservas:DuracionMinutos).
+ * POST, y base del PUT (que reemplaza los datos). Fecha y hora de LIMA. Sin duración: la configurada (Reservas:DuracionMinutos).
  * Forma (400) aquí; que sea futura, quepa en la mesa y no se cruce (RN-108, RN-110) lo ven el servicio y la entidad.
  */
 export interface GuardarReservaRequest {

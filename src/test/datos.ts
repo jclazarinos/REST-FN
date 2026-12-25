@@ -5,6 +5,7 @@ export const localPrincipal: LocalDisponibleDto = {
   nombre: 'Local principal',
   rol: 'Mesero',
   deliveryHabilitado: true,
+  reservasHabilitadas: true,
 };
 
 export const localMiraflores: LocalDisponibleDto = {
@@ -12,6 +13,7 @@ export const localMiraflores: LocalDisponibleDto = {
   nombre: 'Miraflores',
   rol: 'Cajero',
   deliveryHabilitado: false,
+  reservasHabilitadas: false,
 };
 
 /** Respuesta de login/refresh de ejemplo: una persona con un solo local (ya elegido). */
