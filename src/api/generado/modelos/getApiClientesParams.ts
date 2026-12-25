@@ -8,7 +8,7 @@ import type { TipoCliente } from './tipoCliente';
 
 export type GetApiClientesParams = {
   /**
-   * Parte del nombre, el documento o el teléfono.
+   * Parte del nombre, el documento o el teléfono (con o sin separadores, RN-143).
    * @minLength 0
    * @maxLength 100
    */

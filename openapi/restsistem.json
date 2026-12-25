@@ -6,7 +6,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:8080/"
+      "url": "http://localhost:5241/"
     }
   ],
   "paths": {
@@ -1060,7 +1060,7 @@
           {
             "name": "Buscar",
             "in": "query",
-            "description": "Parte del nombre, el documento o el teléfono.",
+            "description": "Parte del nombre, el documento o el teléfono (con o sin separadores, RN-143).",
             "schema": {
               "maxLength": 100,
               "minLength": 0,
@@ -1279,7 +1279,7 @@
         "tags": [
           "Clientes"
         ],
-        "summary": "Reemplaza la ficha completa. Retirar el consentimiento borra la fecha de nacimiento (RN-99).",
+        "summary": "Reemplaza la ficha completa. Retirar el consentimiento borra la fecha de nacimiento (RN-99). Exige la versión leída: 409 si otra persona guardó antes (RN-142).",
         "parameters": [
           {
             "name": "id",
@@ -1295,17 +1295,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarClienteRequest"
+                "$ref": "#/components/schemas/ActualizarClienteRequest"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarClienteRequest"
+                "$ref": "#/components/schemas/ActualizarClienteRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/GuardarClienteRequest"
+                "$ref": "#/components/schemas/ActualizarClienteRequest"
               }
             }
           },
@@ -7842,6 +7842,90 @@
           }
         }
       },
+      "ActualizarClienteRequest": {
+        "required": [
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "description": "uint? + [Required]: un cuerpo sin versión responde 400 en vez de compararse con 0.",
+            "format": "uint32"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoCliente"
+          },
+          "tipoDoc": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Null o Ninguno: sin documento.",
+                "$ref": "#/components/schemas/TipoDocumentoCliente"
+              }
+            ]
+          },
+          "numDoc": {
+            "maxLength": 15,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nombres": {
+            "maxLength": 200,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Con DNI o RUC puede omitirse: se completa con la consulta (RN-102)."
+          },
+          "telefono": {
+            "maxLength": 20,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "maxLength": 150,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fechaNacimiento": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Solo con AceptaPromociones (RN-99).",
+            "format": "date"
+          },
+          "aceptaPromociones": {
+            "type": "boolean",
+            "description": "RN-99: consentimiento explícito; por defecto, no."
+          },
+          "usuarioId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Solo para un Colaborador (RN-100).",
+            "format": "uuid"
+          }
+        },
+        "description": "PUT: la ficha completa más la versión que se leyó (RN-142). Sin ella, una copia vieja podría reactivar un\nconsentimiento que el cliente ya retiró."
+      },
       "ActualizarUsuarioRequest": {
         "required": [
           "nombre",
@@ -8449,8 +8533,10 @@
           "aceptaPromociones",
           "consentimientoEn",
           "usuarioId",
+          "usuario",
           "anonimizado",
-          "creadoEn"
+          "creadoEn",
+          "version"
         ],
         "type": "object",
         "properties": {
@@ -8516,15 +8602,25 @@
             ],
             "format": "uuid"
           },
+          "usuario": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "anonimizado": {
             "type": "boolean"
           },
           "creadoEn": {
             "type": "string",
             "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
           }
         },
-        "description": "Un cliente anonimizado (RN-101) se sigue viendo: sin datos personales y con Anonimizado = true."
+        "description": "Un cliente anonimizado (RN-101) se sigue viendo: sin datos personales y con Anonimizado = true.\nUsuario: el nombre del usuario vinculado (RN-100), para quien no puede ver la lista de usuarios.\nVersion: se devuelve tal cual al guardar (RN-142)."
       },
       "ClientePedidoDto": {
         "required": [

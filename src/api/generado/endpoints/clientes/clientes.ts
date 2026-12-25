@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ActualizarClienteRequest,
   ClienteDto,
   GetApiClientesParams,
   GuardarClienteRequest,
@@ -443,18 +444,18 @@ export const getPutApiClientesIdUrl = (id: string) => {
 };
 
 /**
- * @summary Reemplaza la ficha completa. Retirar el consentimiento borra la fecha de nacimiento (RN-99).
+ * @summary Reemplaza la ficha completa. Retirar el consentimiento borra la fecha de nacimiento (RN-99). Exige la versión leída: 409 si otra persona guardó antes (RN-142).
  */
 export const putApiClientesId = async (
   id: string,
-  guardarClienteRequest: GuardarClienteRequest,
+  actualizarClienteRequest: ActualizarClienteRequest,
   options?: Parameters<typeof clienteHttp>[1],
 ): Promise<ClienteDto> => {
   return clienteHttp<ClienteDto>(getPutApiClientesIdUrl(id), {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(guardarClienteRequest),
+    body: JSON.stringify(actualizarClienteRequest),
   });
 };
 
@@ -499,14 +500,14 @@ export const getPutApiClientesIdMutationOptions = <
 export type PutApiClientesIdMutationResult = NonNullable<
   Awaited<ReturnType<typeof putApiClientesId>>
 >;
-export type PutApiClientesIdMutationBody = BodyType<GuardarClienteRequest>;
+export type PutApiClientesIdMutationBody = BodyType<ActualizarClienteRequest>;
 export type PutApiClientesIdMutationError = ErrorType<ValidationProblemDetails | ProblemDetails>;
 export type PutApiClientesIdMutationVariables = {
   id: string;
-  data: BodyType<GuardarClienteRequest>;
+  data: BodyType<ActualizarClienteRequest>;
 };
 
-/** @summary Reemplaza la ficha completa. Retirar el consentimiento borra la fecha de nacimiento (RN-99). */
+/** @summary Reemplaza la ficha completa. Retirar el consentimiento borra la fecha de nacimiento (RN-99). Exige la versión leída: 409 si otra persona guardó antes (RN-142). */
 export const usePutApiClientesId = <
   TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
   TContext = unknown,

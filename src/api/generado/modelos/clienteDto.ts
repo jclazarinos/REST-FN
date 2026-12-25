@@ -9,6 +9,8 @@ import type { TipoDocumentoCliente } from './tipoDocumentoCliente';
 
 /**
  * Un cliente anonimizado (RN-101) se sigue viendo: sin datos personales y con Anonimizado = true.
+ * Usuario: el nombre del usuario vinculado (RN-100), para quien no puede ver la lista de usuarios.
+ * Version: se devuelve tal cual al guardar (RN-142).
  */
 export interface ClienteDto {
   id: string;
@@ -28,6 +30,9 @@ export interface ClienteDto {
   consentimientoEn: string | null;
   /** @nullable */
   usuarioId: string | null;
+  /** @nullable */
+  usuario: string | null;
   anonimizado: boolean;
   creadoEn: string;
+  version: number;
 }

@@ -7,6 +7,7 @@
 
 export * from './abrirTurnoRequest';
 export * from './actualizarCategoriaRequest';
+export * from './actualizarClienteRequest';
 export * from './actualizarUsuarioRequest';
 export * from './agregarDetallesRequest';
 export * from './ajustarPagoRequest';

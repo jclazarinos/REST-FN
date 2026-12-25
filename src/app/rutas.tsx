@@ -10,6 +10,7 @@ import {
   PorCobrarPagina,
 } from '@/features/caja';
 import { AgotadosPagina, CategoriasPagina, ProductoPagina } from '@/features/carta';
+import { ClientePagina, ClientesPagina } from '@/features/clientes';
 import { CocinaPagina } from '@/features/cocina';
 import {
   DetalleDeliveryPagina,
@@ -49,6 +50,7 @@ const PAGINAS: Partial<Record<string, ReactNode>> = {
   '/caja': <CajaSeccion />,
   '/comprobantes': <ComprobantesPagina />,
   '/carta': <CartaSeccion />,
+  '/clientes': <ClientesPagina />,
   '/promociones': <PromocionesPagina />,
   '/administracion': <AdministracionPagina />,
 };
@@ -133,6 +135,19 @@ function rutasDeCarta(): RouteObject[] {
   ];
 }
 
+/** Clientes (PA-45): el mismo permiso que exige todo /api/clientes. */
+function rutasDeClientes(): RouteObject[] {
+  const pagina = (
+    <RutaProtegida permiso={Permisos.ClientesGestionar}>
+      <ClientePagina />
+    </RutaProtegida>
+  );
+  return [
+    { path: '/clientes/nuevo', element: pagina },
+    { path: '/clientes/:clienteId', element: pagina },
+  ];
+}
+
 /** Promociones (PA-43): el mismo permiso que exige todo /api/promociones. */
 function rutasDePromociones(): RouteObject[] {
   const pagina = (
@@ -212,6 +227,7 @@ const rutasDeLaApp: RouteObject[] = [
           },
           ...rutasDeLocales(),
           ...rutasDeCarta(),
+          ...rutasDeClientes(),
           ...rutasDePromociones(),
           ...rutasDeGestion(),
           ...SECCIONES.filter((s) => s.ruta !== '/').map((s) => ({

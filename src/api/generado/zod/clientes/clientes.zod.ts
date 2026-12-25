@@ -21,7 +21,7 @@ export const GetApiClientesQueryParams = zod.object({
     .min(getApiClientesQueryBuscarMin)
     .max(getApiClientesQueryBuscarMax)
     .optional()
-    .describe('Parte del nombre, el documento o el teléfono.'),
+    .describe('Parte del nombre, el documento o el teléfono (con o sin separadores, RN-143).'),
   Tipo: zod.enum(['Cliente', 'Colaborador']).optional(),
   IncluirAnonimizados: zod
     .boolean()
@@ -51,11 +51,13 @@ export const GetApiClientesResponse = zod
           aceptaPromociones: zod.boolean(),
           consentimientoEn: zod.iso.datetime({ offset: true }).nullable(),
           usuarioId: zod.uuid().nullable(),
+          usuario: zod.string().nullable(),
           anonimizado: zod.boolean(),
           creadoEn: zod.iso.datetime({ offset: true }),
+          version: zod.int(),
         })
         .describe(
-          'Un cliente anonimizado (RN-101) se sigue viendo: sin datos personales y con Anonimizado = true.',
+          'Un cliente anonimizado (RN-101) se sigue viendo: sin datos personales y con Anonimizado = true.\nUsuario: el nombre del usuario vinculado (RN-100), para quien no puede ver la lista de usuarios.\nVersion: se devuelve tal cual al guardar (RN-142).',
         ),
     ),
     pagina: zod.int(),
@@ -139,11 +141,13 @@ export const PostApiClientesResponse = zod
     aceptaPromociones: zod.boolean(),
     consentimientoEn: zod.iso.datetime({ offset: true }).nullable(),
     usuarioId: zod.uuid().nullable(),
+    usuario: zod.string().nullable(),
     anonimizado: zod.boolean(),
     creadoEn: zod.iso.datetime({ offset: true }),
+    version: zod.int(),
   })
   .describe(
-    'Un cliente anonimizado (RN-101) se sigue viendo: sin datos personales y con Anonimizado = true.',
+    'Un cliente anonimizado (RN-101) se sigue viendo: sin datos personales y con Anonimizado = true.\nUsuario: el nombre del usuario vinculado (RN-100), para quien no puede ver la lista de usuarios.\nVersion: se devuelve tal cual al guardar (RN-142).',
   );
 
 export const ObtenerClienteParams = zod.object({
@@ -167,15 +171,17 @@ export const ObtenerClienteResponse = zod
     aceptaPromociones: zod.boolean(),
     consentimientoEn: zod.iso.datetime({ offset: true }).nullable(),
     usuarioId: zod.uuid().nullable(),
+    usuario: zod.string().nullable(),
     anonimizado: zod.boolean(),
     creadoEn: zod.iso.datetime({ offset: true }),
+    version: zod.int(),
   })
   .describe(
-    'Un cliente anonimizado (RN-101) se sigue viendo: sin datos personales y con Anonimizado = true.',
+    'Un cliente anonimizado (RN-101) se sigue viendo: sin datos personales y con Anonimizado = true.\nUsuario: el nombre del usuario vinculado (RN-100), para quien no puede ver la lista de usuarios.\nVersion: se devuelve tal cual al guardar (RN-142).',
   );
 
 /**
- * @summary Reemplaza la ficha completa. Retirar el consentimiento borra la fecha de nacimiento (RN-99).
+ * @summary Reemplaza la ficha completa. Retirar el consentimiento borra la fecha de nacimiento (RN-99). Exige la versión leída: 409 si otra persona guardó antes (RN-142).
  */
 export const PutApiClientesIdParams = zod.object({
   id: zod.uuid(),
@@ -195,6 +201,12 @@ export const putApiClientesIdBodyEmailMax = 150;
 
 export const PutApiClientesIdBody = zod
   .object({
+    version: zod
+      .int()
+      .nullable()
+      .describe(
+        'uint? + [Required]: un cuerpo sin versión responde 400 en vez de compararse con 0.',
+      ),
     tipo: zod
       .enum(['Cliente', 'Colaborador'])
       .optional()
@@ -236,7 +248,7 @@ export const PutApiClientesIdBody = zod
     usuarioId: zod.uuid().nullish().describe('Solo para un Colaborador (RN-100).'),
   })
   .describe(
-    'POST y PUT (el PUT reemplaza la ficha completa). Forma (400): el documento con el formato de su tipo (RN-54) y el\nnombre, que solo puede faltar con DNI o RUC porque entonces se autocompleta (RN-102). Las reglas de negocio\n(consentimiento, colaborador) son 422 y las decide la entidad.',
+    'PUT: la ficha completa más la versión que se leyó (RN-142). Sin ella, una copia vieja podría reactivar un\nconsentimiento que el cliente ya retiró.',
   );
 
 export const PutApiClientesIdResponse = zod
@@ -256,11 +268,13 @@ export const PutApiClientesIdResponse = zod
     aceptaPromociones: zod.boolean(),
     consentimientoEn: zod.iso.datetime({ offset: true }).nullable(),
     usuarioId: zod.uuid().nullable(),
+    usuario: zod.string().nullable(),
     anonimizado: zod.boolean(),
     creadoEn: zod.iso.datetime({ offset: true }),
+    version: zod.int(),
   })
   .describe(
-    'Un cliente anonimizado (RN-101) se sigue viendo: sin datos personales y con Anonimizado = true.',
+    'Un cliente anonimizado (RN-101) se sigue viendo: sin datos personales y con Anonimizado = true.\nUsuario: el nombre del usuario vinculado (RN-100), para quien no puede ver la lista de usuarios.\nVersion: se devuelve tal cual al guardar (RN-142).',
   );
 
 /**
@@ -287,9 +301,11 @@ export const PostApiClientesIdAnonimizarResponse = zod
     aceptaPromociones: zod.boolean(),
     consentimientoEn: zod.iso.datetime({ offset: true }).nullable(),
     usuarioId: zod.uuid().nullable(),
+    usuario: zod.string().nullable(),
     anonimizado: zod.boolean(),
     creadoEn: zod.iso.datetime({ offset: true }),
+    version: zod.int(),
   })
   .describe(
-    'Un cliente anonimizado (RN-101) se sigue viendo: sin datos personales y con Anonimizado = true.',
+    'Un cliente anonimizado (RN-101) se sigue viendo: sin datos personales y con Anonimizado = true.\nUsuario: el nombre del usuario vinculado (RN-100), para quien no puede ver la lista de usuarios.\nVersion: se devuelve tal cual al guardar (RN-142).',
   );
