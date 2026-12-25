@@ -55,10 +55,11 @@ export const GetApiMesasResponseItem = zod
           'RN-146: la reserva activa que empieza pronto en la mesa, o que ya empezó y sigue esperando. Sin nombre ni teléfono:\nel plano lo ve personal sin reservas.gestionar. Inicio en UTC.',
         ),
     ]),
+    version: zod.int(),
     ocupada: zod.boolean().optional(),
   })
   .describe(
-    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).\nPedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con\npedidos.ver_todos); si no, null aunque la mesa esté ocupada. ProximaReserva (RN-146): un aviso, no un bloqueo.',
+    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).\nPedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con\npedidos.ver_todos); si no, null aunque la mesa esté ocupada. ProximaReserva (RN-146): un aviso, no un bloqueo.\nVersion: se devuelve tal cual al guardar (RN-150); la pantalla de mesas edita desde la lista.',
   );
 export const GetApiMesasResponse = zod.array(GetApiMesasResponseItem);
 
@@ -123,10 +124,11 @@ export const PostApiMesasResponse = zod
           'RN-146: la reserva activa que empieza pronto en la mesa, o que ya empezó y sigue esperando. Sin nombre ni teléfono:\nel plano lo ve personal sin reservas.gestionar. Inicio en UTC.',
         ),
     ]),
+    version: zod.int(),
     ocupada: zod.boolean().optional(),
   })
   .describe(
-    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).\nPedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con\npedidos.ver_todos); si no, null aunque la mesa esté ocupada. ProximaReserva (RN-146): un aviso, no un bloqueo.',
+    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).\nPedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con\npedidos.ver_todos); si no, null aunque la mesa esté ocupada. ProximaReserva (RN-146): un aviso, no un bloqueo.\nVersion: se devuelve tal cual al guardar (RN-150); la pantalla de mesas edita desde la lista.',
   );
 
 export const ObtenerMesaParams = zod.object({
@@ -170,10 +172,11 @@ export const ObtenerMesaResponse = zod
           'RN-146: la reserva activa que empieza pronto en la mesa, o que ya empezó y sigue esperando. Sin nombre ni teléfono:\nel plano lo ve personal sin reservas.gestionar. Inicio en UTC.',
         ),
     ]),
+    version: zod.int(),
     ocupada: zod.boolean().optional(),
   })
   .describe(
-    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).\nPedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con\npedidos.ver_todos); si no, null aunque la mesa esté ocupada. ProximaReserva (RN-146): un aviso, no un bloqueo.',
+    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).\nPedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con\npedidos.ver_todos); si no, null aunque la mesa esté ocupada. ProximaReserva (RN-146): un aviso, no un bloqueo.\nVersion: se devuelve tal cual al guardar (RN-150); la pantalla de mesas edita desde la lista.',
   );
 
 /**
@@ -192,20 +195,22 @@ export const putApiMesasIdBodyCapacidadMax = 50;
 export const putApiMesasIdBodyZonaMin = 0;
 export const putApiMesasIdBodyZonaMax = 50;
 
-export const PutApiMesasIdBody = zod
-  .object({
-    numero: zod.int().min(putApiMesasIdBodyNumeroMin).max(putApiMesasIdBodyNumeroMax).optional(),
-    capacidad: zod
-      .int()
-      .min(putApiMesasIdBodyCapacidadMin)
-      .max(putApiMesasIdBodyCapacidadMax)
-      .optional(),
-    zona: zod.string().min(putApiMesasIdBodyZonaMin).max(putApiMesasIdBodyZonaMax).nullish(),
-    activa: zod.boolean().optional(),
-  })
-  .describe(
-    'Sirve para crear y para actualizar. Para "retirar" una mesa se envía activa: false (no hay borrado).',
-  );
+export const PutApiMesasIdBody = zod.object({
+  version: zod
+    .int()
+    .nullable()
+    .describe(
+      'La versión que devolvió la mesa al abrirla (RN-150). Si alguien la cambió después, 409.',
+    ),
+  numero: zod.int().min(putApiMesasIdBodyNumeroMin).max(putApiMesasIdBodyNumeroMax).optional(),
+  capacidad: zod
+    .int()
+    .min(putApiMesasIdBodyCapacidadMin)
+    .max(putApiMesasIdBodyCapacidadMax)
+    .optional(),
+  zona: zod.string().min(putApiMesasIdBodyZonaMin).max(putApiMesasIdBodyZonaMax).nullish(),
+  activa: zod.boolean().optional(),
+});
 
 export const PutApiMesasIdResponse = zod
   .object({
@@ -244,8 +249,9 @@ export const PutApiMesasIdResponse = zod
           'RN-146: la reserva activa que empieza pronto en la mesa, o que ya empezó y sigue esperando. Sin nombre ni teléfono:\nel plano lo ve personal sin reservas.gestionar. Inicio en UTC.',
         ),
     ]),
+    version: zod.int(),
     ocupada: zod.boolean().optional(),
   })
   .describe(
-    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).\nPedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con\npedidos.ver_todos); si no, null aunque la mesa esté ocupada. ProximaReserva (RN-146): un aviso, no un bloqueo.',
+    'Una mesa del salón con su estado del momento. Ocupada se deriva (RN-25): es ocupada si tiene un pedido\nAbierto o PorCobrar, y PedidoActivoId es ese pedido (para abrirlo directo desde el plano del salón).\nPedidoActivo es su resumen (RN-119), solo si quien consulta puede ver ese pedido (RN-32: propio, o con\npedidos.ver_todos); si no, null aunque la mesa esté ocupada. ProximaReserva (RN-146): un aviso, no un bloqueo.\nVersion: se devuelve tal cual al guardar (RN-150); la pantalla de mesas edita desde la lista.',
   );

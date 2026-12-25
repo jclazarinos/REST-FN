@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
@@ -17,9 +17,11 @@ import {
 } from '@/api/generado/zod/reservas/reservas.zod';
 import { falloLaCarga } from '@/compartido/consulta';
 import { mostrarEnFormulario } from '@/compartido/errores';
+import { useFichaAbierta, versionDe } from '@/compartido/ficha-abierta';
 import { contarPersonas, hoyEnLima, leerDia } from '@/compartido/formato';
 import { Permisos } from '@/compartido/permisos';
 import { Aviso } from '@/components/aviso';
+import { AvisoCambioAjeno } from '@/components/aviso-cambio-ajeno';
 import { Campo } from '@/components/campo';
 import { ErrorDeFormulario } from '@/components/error-de-formulario';
 import { Button } from '@/components/ui/button';
@@ -47,10 +49,7 @@ export function FormularioReserva({ reserva, dia }: { reserva: ReservaDto | null
   const navigate = useNavigate();
   const invalidar = useInvalidarReservas();
   const puedeElegir = useTienePermiso(Permisos.ClientesGestionar);
-  // RN-144: la reserva tal como se abrió. Un 409 la vuelve a pedir; guardar con ESA versión nueva y estos datos viejos
-  // pisaría el cambio de la otra persona, así que solo se avanza al cargar la actual.
-  const [base, setBase] = useState(reserva);
-  const cambioAjeno = !!reserva && !!base && reserva.version !== base.version;
+  const { base, cambioAjeno, abrir } = useFichaAbierta(reserva, versionDe); // RN-144
 
   const form = useForm<ValoresReserva>({
     resolver: zodResolver(esquemaReserva),
@@ -107,8 +106,8 @@ export function FormularioReserva({ reserva, dia }: { reserva: ReservaDto | null
     else crear.mutate({ data }, respuesta);
   }
 
-  function cargarActual(actual: ReservaDto) {
-    setBase(actual);
+  function empezarDe(actual: ReservaDto) {
+    abrir(actual);
     form.reset(escritoDe(actual));
   }
 
@@ -234,15 +233,11 @@ export function FormularioReserva({ reserva, dia }: { reserva: ReservaDto | null
       </Campo>
 
       {cambioAjeno ? (
-        <div role="alert" className="space-y-3 rounded-lg border border-destructive bg-card p-4">
-          <p className="text-sm text-destructive">
-            Otra persona cambió esta reserva después de que la abriste. Carga la actual y vuelve a
-            hacer tus cambios: lo que escribiste aquí se descarta.
-          </p>
-          <Button type="button" variant="outline" onClick={() => cargarActual(reserva)}>
-            Cargar la reserva actual
-          </Button>
-        </div>
+        <AvisoCambioAjeno
+          que="esta reserva"
+          actual="la reserva actual"
+          onCargar={() => reserva && empezarDe(reserva)}
+        />
       ) : (
         <ErrorDeFormulario mensaje={errors.root?.message} />
       )}

@@ -81,7 +81,7 @@ export function MesasPagina() {
 
       {abierta && (
         <DialogoMesa
-          mesa={abierta === 'nueva' ? null : abierta}
+          mesa={abierta === 'nueva' ? null : (todas.find((m) => m.id === abierta.id) ?? abierta)}
           numeroSugerido={siguiente}
           zonas={zonas}
           onCerrar={() => setAbierta(null)}

@@ -67,6 +67,7 @@ export function crearDetalle(cambios: Partial<ProductoDetalleDto> = {}): Product
   return {
     ...crearProducto(),
     sedes: [{ localId: localPrincipal.id, local: 'Local principal', precio: 35, visible: true }],
+    version: 7,
     ...cambios,
   };
 }

@@ -249,7 +249,11 @@ describe('PA-43 Editar promoción', () => {
   it('Se_puede_volver_a_guardar', async () => {
     duenio();
     await abrir(promocion());
-    const cuerpos = alEnviar('put', ok(promocion({ activa: false, situacion: 'Inactiva' })));
+    const cuerpos = alEnviar(
+      'put',
+      ok(promocion({ activa: false, situacion: 'Inactiva', version: 8 })),
+      ok(promocion({ version: 9 })),
+    );
     const activa = screen.getByRole('switch', { name: 'Activa' });
     const guardar = screen.getByRole('button', { name: 'Guardar' });
     await userEvent.click(activa);
@@ -259,7 +263,43 @@ describe('PA-43 Editar promoción', () => {
     await userEvent.click(activa);
     await userEvent.click(guardar);
     await waitFor(() => expect(cuerpos).toHaveLength(2));
-    expect(cuerpos).toMatchObject([{ activa: false }, { activa: true }]);
+    expect(cuerpos).toMatchObject([
+      { activa: false, version: 7 },
+      { activa: true, version: 8 }, // la que devolvió el guardado
+    ]);
+  });
+
+  it('Cambio_ajeno_avisa_y_no_guarda_hasta_cargarlo', async () => {
+    duenio();
+    const { servida } = await abrir(promocion());
+    const miraflores = { localId: localMiraflores.id, nombre: localMiraflores.nombre };
+    const cuerpos = alEnviar(
+      'put',
+      () => problema(409, { detail: 'Otra persona modificó esta promoción.' }),
+      ok(promocion({ version: 9 })),
+    );
+    const guardar = screen.getByRole('button', { name: 'Guardar' });
+    await userEvent.click(screen.getByRole('switch', { name: 'Activa' }));
+    // Otra persona solo cambió los locales.
+    servida.actual = promocion({ sedes: [miraflores], version: 8 });
+    await userEvent.click(guardar);
+
+    const cargar = await screen.findByRole('button', { name: 'Cargar la promoción actual' });
+    expect(screen.getByRole('alert')).toHaveTextContent('Otra persona cambió esta promoción');
+    expect(guardar).toBeDisabled();
+    expect(screen.getByRole('checkbox', { name: 'Local principal' })).toBeChecked();
+    await userEvent.click(cargar);
+    expect(screen.getByRole('checkbox', { name: 'Local principal' })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Miraflores' })).toBeChecked();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('switch', { name: 'Activa' }));
+    await userEvent.click(guardar);
+    expect(await screen.findByText('Promoción guardada.')).toBeInTheDocument();
+    expect(cuerpos).toMatchObject([
+      { version: 7, locales: [localPrincipal.id] },
+      { version: 8, locales: [localMiraflores.id], activa: false },
+    ]);
   });
 
   it('Error_404_no_existe', async () => {

@@ -18,7 +18,9 @@ import {
   postApiProductosBodyPrecioBaseMin,
 } from '@/api/generado/zod/productos/productos.zod';
 import { mostrarEnFormulario } from '@/compartido/errores';
+import { useFichaAbierta, versionDe } from '@/compartido/ficha-abierta';
 import { esquemaMonto } from '@/compartido/montos';
+import { AvisoCambioAjeno } from '@/components/aviso-cambio-ajeno';
 import { Campo } from '@/components/campo';
 import { CampoTexto } from '@/components/campo-texto';
 import { ErrorDeFormulario } from '@/components/error-de-formulario';
@@ -81,6 +83,7 @@ export function FormularioProducto({ producto, categorias }: Props) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const invalidar = useInvalidarCarta();
+  const { base, cambioAjeno, abrir } = useFichaAbierta(producto, versionDe); // RN-150
   const form = useForm<Escrito, unknown, Valores>({
     resolver: zodResolver(esquema),
     defaultValues: escritoDe(producto),
@@ -92,6 +95,11 @@ export function FormularioProducto({ producto, categorias }: Props) {
   const { errors, isDirty } = form.formState;
   const guardando = crear.isPending || actualizar.isPending;
 
+  function empezarDe(actual: ProductoDetalleDto) {
+    abrir(actual);
+    form.reset(escritoDe(actual));
+  }
+
   function guardar(v: Valores) {
     if (enviando.current) return;
     enviando.current = true;
@@ -100,7 +108,7 @@ export function FormularioProducto({ producto, categorias }: Props) {
       enviando.current = false;
       mostrarEnFormulario(error, form.setError, CAMPOS);
     };
-    if (!producto) {
+    if (!base) {
       crear.mutate(
         { data },
         {
@@ -116,14 +124,14 @@ export function FormularioProducto({ producto, categorias }: Props) {
       return;
     }
     actualizar.mutate(
-      { id: producto.id, data },
+      { id: base.id, data: { ...data, version: base.version } },
       {
         onError,
         onSuccess: (guardado) => {
           enviando.current = false;
-          queryClient.setQueryData(getObtenerProductoQueryKey(producto.id), guardado);
+          queryClient.setQueryData(getObtenerProductoQueryKey(base.id), guardado);
           invalidar();
-          form.reset(escritoDe(guardado));
+          empezarDe(guardado);
           toast.success('Producto guardado.');
         },
       },
@@ -131,7 +139,7 @@ export function FormularioProducto({ producto, categorias }: Props) {
   }
 
   function validado(v: Valores) {
-    if (producto?.activo && !v.activo) setPorDesactivar(v);
+    if (base?.activo && !v.activo) setPorDesactivar(v);
     else guardar(v);
   }
 
@@ -196,13 +204,21 @@ export function FormularioProducto({ producto, categorias }: Props) {
           />
         </div>
 
-        <ErrorDeFormulario mensaje={errors.root?.message} />
+        {cambioAjeno ? (
+          <AvisoCambioAjeno
+            que="este producto"
+            actual="el producto actual"
+            onCargar={() => producto && empezarDe(producto)}
+          />
+        ) : (
+          <ErrorDeFormulario mensaje={errors.root?.message} />
+        )}
 
         <Button
           type="submit"
           size="lg"
           className="w-full"
-          disabled={guardando || (!!producto && !isDirty)}
+          disabled={guardando || cambioAjeno || (!!base && !isDirty)}
         >
           {guardando ? 'Guardando…' : producto ? 'Guardar' : 'Crear producto'}
         </Button>

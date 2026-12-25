@@ -4,10 +4,12 @@
  * RestSistem.Api | v1
  * OpenAPI spec version: 1.0.0
  */
+import type { OfertaVistaRequest } from './ofertaVistaRequest';
 
 /**
  * Ofrecer un producto en una sede (PUT: crea o reemplaza la oferta).
  * Sin precio, la sede toma el precio base del producto (RN-59). "Agotado hoy" no se toca aquí: lo controla el local.
+ * Anterior (RN-151): lo que mostraba la pantalla. Si ya no es lo guardado, 409.
  */
 export interface PublicarProductoRequest {
   /**
@@ -18,4 +20,5 @@ export interface PublicarProductoRequest {
   precio?: number | null;
   /** Si se muestra en la carta de esa sede. */
   visible?: boolean;
+  anterior: null | OfertaVistaRequest;
 }

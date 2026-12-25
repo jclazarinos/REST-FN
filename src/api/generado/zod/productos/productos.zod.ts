@@ -124,8 +124,11 @@ export const PostApiProductosResponse = zod
     ),
     creadoEn: zod.iso.datetime({ offset: true }),
     actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
+    version: zod.int(),
   })
-  .describe('Detalle: el producto con todas las sedes donde se ofrece.');
+  .describe(
+    'Detalle: el producto con todas las sedes donde se ofrece. Version: se devuelve tal cual al guardar (RN-150).',
+  );
 
 export const ObtenerProductoParams = zod.object({
   id: zod.uuid(),
@@ -153,8 +156,11 @@ export const ObtenerProductoResponse = zod
     ),
     creadoEn: zod.iso.datetime({ offset: true }),
     actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
+    version: zod.int(),
   })
-  .describe('Detalle: el producto con todas las sedes donde se ofrece.');
+  .describe(
+    'Detalle: el producto con todas las sedes donde se ofrece. Version: se devuelve tal cual al guardar (RN-150).',
+  );
 
 export const PutApiProductosIdParams = zod.object({
   id: zod.uuid(),
@@ -169,35 +175,34 @@ export const putApiProductosIdBodyDescripcionMax = 500;
 export const putApiProductosIdBodyPrecioBaseMin = 0.01;
 export const putApiProductosIdBodyPrecioBaseMax = 99999999.99;
 
-export const PutApiProductosIdBody = zod
-  .object({
-    categoriaId: zod.uuid().nullable(),
-    nombre: zod.string().min(putApiProductosIdBodyNombreMin).max(putApiProductosIdBodyNombreMax),
-    descripcion: zod
-      .string()
-      .min(putApiProductosIdBodyDescripcionMin)
-      .max(putApiProductosIdBodyDescripcionMax)
-      .nullish(),
-    precioBase: zod
-      .number()
-      .min(putApiProductosIdBodyPrecioBaseMin)
-      .max(putApiProductosIdBodyPrecioBaseMax)
-      .optional()
-      .describe(
-        'Precio sugerido con IGV incluido. Lo toma una sede al publicarlo sin precio propio.',
-      ),
-    requiereCocina: zod
-      .boolean()
-      .optional()
-      .describe('false para lo que no se prepara (bebidas embotelladas).'),
-    activo: zod
-      .boolean()
-      .optional()
-      .describe('false lo retira de todas las sedes (borrado lógico).'),
-  })
-  .describe(
-    'Sirve para crear y para actualizar (se editan todos los campos a la vez, como en locales).',
-  );
+export const PutApiProductosIdBody = zod.object({
+  version: zod
+    .int()
+    .nullable()
+    .describe(
+      'La versión que devolvió el producto al abrirlo (RN-150). Si alguien lo cambió después, 409.',
+    ),
+  categoriaId: zod.uuid().nullable(),
+  nombre: zod.string().min(putApiProductosIdBodyNombreMin).max(putApiProductosIdBodyNombreMax),
+  descripcion: zod
+    .string()
+    .min(putApiProductosIdBodyDescripcionMin)
+    .max(putApiProductosIdBodyDescripcionMax)
+    .nullish(),
+  precioBase: zod
+    .number()
+    .min(putApiProductosIdBodyPrecioBaseMin)
+    .max(putApiProductosIdBodyPrecioBaseMax)
+    .optional()
+    .describe(
+      'Precio sugerido con IGV incluido. Lo toma una sede al publicarlo sin precio propio.',
+    ),
+  requiereCocina: zod
+    .boolean()
+    .optional()
+    .describe('false para lo que no se prepara (bebidas embotelladas).'),
+  activo: zod.boolean().optional().describe('false lo retira de todas las sedes (borrado lógico).'),
+});
 
 export const PutApiProductosIdResponse = zod
   .object({
@@ -221,8 +226,11 @@ export const PutApiProductosIdResponse = zod
     ),
     creadoEn: zod.iso.datetime({ offset: true }),
     actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
+    version: zod.int(),
   })
-  .describe('Detalle: el producto con todas las sedes donde se ofrece.');
+  .describe(
+    'Detalle: el producto con todas las sedes donde se ofrece. Version: se devuelve tal cual al guardar (RN-150).',
+  );
 
 /**
  * @summary CU-12: ofrece el producto en una sede, o reemplaza su precio y visibilidad. Sin precio, toma el precio base.
@@ -243,9 +251,20 @@ export const PutApiProductosIdLocalesLocalIdBody = zod
       .max(putApiProductosIdLocalesLocalIdBodyPrecioMax)
       .nullish(),
     visible: zod.boolean().optional().describe('Si se muestra en la carta de esa sede.'),
+    anterior: zod.union([
+      zod.null(),
+      zod
+        .object({
+          precio: zod.number().nullable(),
+          visible: zod.boolean().nullable(),
+        })
+        .describe(
+          'La oferta que mostraba la pantalla; null si no estaba publicado. Hay que enviarla siempre.',
+        ),
+    ]),
   })
   .describe(
-    'Ofrecer un producto en una sede (PUT: crea o reemplaza la oferta).\nSin precio, la sede toma el precio base del producto (RN-59). "Agotado hoy" no se toca aquí: lo controla el local.',
+    'Ofrecer un producto en una sede (PUT: crea o reemplaza la oferta).\nSin precio, la sede toma el precio base del producto (RN-59). "Agotado hoy" no se toca aquí: lo controla el local.\nAnterior (RN-151): lo que mostraba la pantalla. Si ya no es lo guardado, 409.',
   );
 
 export const PutApiProductosIdLocalesLocalIdResponse = zod
@@ -270,8 +289,11 @@ export const PutApiProductosIdLocalesLocalIdResponse = zod
     ),
     creadoEn: zod.iso.datetime({ offset: true }),
     actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
+    version: zod.int(),
   })
-  .describe('Detalle: el producto con todas las sedes donde se ofrece.');
+  .describe(
+    'Detalle: el producto con todas las sedes donde se ofrece. Version: se devuelve tal cual al guardar (RN-150).',
+  );
 
 /**
  * @summary CU-12: retira el producto de esa sede (deja de existir allí; el catálogo maestro no cambia).

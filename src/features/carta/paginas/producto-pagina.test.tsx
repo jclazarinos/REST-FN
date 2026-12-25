@@ -1,4 +1,5 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { onlineManager } from '@tanstack/react-query';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -21,7 +22,7 @@ import {
 const RUTA = '/carta/productos';
 
 /** El producto vive en el "servidor", como en el backend: PUT de un local reemplaza la oferta; sin precio, usa el base. */
-function enElServidor(inicial: ProductoDetalleDto, rechazo?: () => Response) {
+function enElServidor(inicial: ProductoDetalleDto, rechazo?: () => Response | undefined) {
   const s = {
     producto: inicial,
     cuerpos: [] as Record<string, unknown>[],
@@ -30,8 +31,9 @@ function enElServidor(inicial: ProductoDetalleDto, rechazo?: () => Response) {
   async function guardar(request: Request) {
     const cuerpo = (await request.json()) as Record<string, unknown>;
     s.cuerpos.push(cuerpo);
-    if (rechazo) return rechazo();
-    s.producto = { ...s.producto, ...cuerpo };
+    const no = rechazo?.();
+    if (no) return no;
+    s.producto = { ...s.producto, ...cuerpo, version: s.producto.version + 1 };
     return HttpResponse.json(s.producto);
   }
   const url = `${urlProductos}/${inicial.id}`;
@@ -46,7 +48,8 @@ function enElServidor(inicial: ProductoDetalleDto, rechazo?: () => Response) {
       const cuerpo = (await request.json()) as { precio?: number | null; visible: boolean };
       const localId = String(params.localId);
       s.ofertas.push({ metodo: 'PUT', local: localId, cuerpo });
-      if (rechazo) return rechazo();
+      const no = rechazo?.();
+      if (no) return no;
       const local = [localPrincipal, localMiraflores].find((l) => l.id === localId)!.nombre;
       const precio = cuerpo.precio ?? s.producto.precioBase;
       s.producto = {
@@ -80,7 +83,7 @@ async function escribir(etiqueta: string, texto: string) {
 
 async function editar(
   producto = crearDetalle(),
-  rechazo?: () => Response,
+  rechazo?: () => Response | undefined,
   categorias?: CategoriaDto[],
 ) {
   duenio();
@@ -222,6 +225,7 @@ describe('PA-29 Editar producto', () => {
         precioBase: 40,
         requiereCocina: true,
         activo: true,
+        version: 7,
       },
     ]);
     expect(boton('Guardar')).toBeDisabled();
@@ -261,6 +265,73 @@ describe('PA-29 Editar producto', () => {
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: /^Publicar en/ })).not.toBeInTheDocument(),
     );
+  });
+
+  it('Si_cambia_con_la_confirmacion_abierta_no_pisa_el_cambio', async () => {
+    const { s } = await editar(crearDetalle(), () => problema(409, { detail: 'Otra persona.' }));
+    await userEvent.click(interruptor('Activo'));
+    await userEvent.click(boton('Guardar'));
+    const desactivar = await screen.findByRole('button', { name: 'Desactivar producto' });
+    // Al volver la red se piden otra vez los datos, que otra persona ya cambió.
+    s.producto = { ...s.producto, precioBase: 45, version: 8 };
+    act(() => {
+      onlineManager.setOnline(false);
+      onlineManager.setOnline(true);
+    });
+    await screen.findByText(/Otra persona cambió/);
+    await userEvent.click(desactivar);
+
+    await waitFor(() => expect(s.cuerpos).toMatchObject([{ version: 7 }])); // la que vio, no la nueva
+    expect(await screen.findByRole('button', { name: 'Cargar el producto actual' })).toBeEnabled();
+    expect(boton('Guardar')).toBeDisabled();
+  });
+
+  it('Guarda_con_la_version_con_que_se_abrio', async () => {
+    const { s } = await editar();
+    let visto = false;
+    const vigia = new MutationObserver(() => {
+      visto ||= !!screen.queryByText(/Otra persona cambió/);
+    });
+    vigia.observe(document.body, { childList: true, subtree: true });
+    for (const [n, precio] of [
+      [1, '40'],
+      [2, '41'],
+    ] as const) {
+      await escribir(PRECIO_BASE, precio);
+      await userEvent.click(boton('Guardar'));
+      await waitFor(() => expect(s.cuerpos).toHaveLength(n));
+      await waitFor(() => expect(boton('Guardar')).toBeDisabled());
+    }
+
+    vigia.disconnect();
+    expect(s.cuerpos).toMatchObject([{ version: 7 }, { version: 8 }]);
+    expect(visto).toBe(false); // un guardado propio no es un cambio ajeno
+  });
+
+  it('Cambio_ajeno_avisa_y_no_guarda_hasta_cargarlo', async () => {
+    const respuestas = [problema(409, { detail: 'Otra persona modificó este producto.' })];
+    const { s } = await editar(crearDetalle(), () => respuestas.shift());
+    await escribir('Nombre', 'Lomo fino');
+    s.producto = { ...s.producto, precioBase: 45, activo: false, version: 8 };
+    await userEvent.click(boton('Guardar'));
+
+    const cargar = await screen.findByRole('button', { name: 'Cargar el producto actual' });
+    expect(screen.getByRole('alert')).toHaveTextContent('Otra persona cambió este producto');
+    expect(boton('Guardar')).toBeDisabled();
+    expect(campo('Nombre')).toHaveValue('Lomo fino');
+    await userEvent.click(cargar);
+    expect(campo('Nombre')).toHaveValue('Lomo saltado');
+    expect(campo(PRECIO_BASE)).toHaveValue('45.00');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    // Ya estaba desactivado: no se vuelve a preguntar.
+    await escribir('Nombre', 'Lomo fino');
+    await userEvent.click(boton('Guardar'));
+    expect(await screen.findByText('Producto guardado.')).toBeInTheDocument();
+    expect(s.cuerpos).toMatchObject([
+      { version: 7, precioBase: 32 },
+      { version: 8, precioBase: 45, activo: false, nombre: 'Lomo fino' },
+    ]);
   });
 
   it('Error_400_marca_el_campo', async () => {
@@ -346,7 +417,11 @@ describe('PA-30 Producto en los locales (CU-12)', () => {
 
     expect(await screen.findByText('Publicado en Miraflores.')).toBeInTheDocument();
     expect(s.ofertas).toEqual([
-      { metodo: 'PUT', local: localMiraflores.id, cuerpo: { precio: 32, visible: true } },
+      {
+        metodo: 'PUT',
+        local: localMiraflores.id,
+        cuerpo: { precio: 32, visible: true, anterior: null },
+      },
     ]);
     await waitFor(() => expect(filas()[1]).toMatch(/^Miraflores S\/ 32\.00/));
   });
@@ -365,7 +440,11 @@ describe('PA-30 Producto en los locales (CU-12)', () => {
     await userEvent.click(within(screen.getByRole('alertdialog')).getByText('Guardar'));
 
     expect(await screen.findByText('Guardado en Local principal.')).toBeInTheDocument();
-    expect(s.ofertas[0]?.cuerpo).toEqual({ precio: 36.9, visible: false });
+    expect(s.ofertas[0]?.cuerpo).toEqual({
+      precio: 36.9,
+      visible: false,
+      anterior: { precio: 35, visible: false }, // lo que mostraba (RN-151)
+    });
   });
 
   it('Ocultar_reenvia_el_precio_del_local', async () => {
@@ -375,7 +454,74 @@ describe('PA-30 Producto en los locales (CU-12)', () => {
     await userEvent.click(within(screen.getByRole('alertdialog')).getByText('Guardar'));
 
     await waitFor(() => expect(filas()[0]).toMatch(/^Local principal S\/ 35\.00 Oculto/));
-    expect(s.ofertas[0]?.cuerpo).toEqual({ precio: 35, visible: false });
+    expect(s.ofertas[0]?.cuerpo).toEqual({
+      precio: 35,
+      visible: false,
+      anterior: { precio: 35, visible: true },
+    });
+  });
+
+  const enPrincipal = (precio: number, visible = true) => [
+    { localId: localPrincipal.id, local: 'Local principal', precio, visible },
+  ];
+  const cuadro = () => within(screen.getByRole('alertdialog'));
+
+  it('Cambio_ajeno_del_precio_avisa_y_no_guarda_hasta_cargarlo', async () => {
+    const respuestas = [problema(409, { detail: 'Otra persona cambió este producto.' })];
+    const { s } = await editar(crearDetalle(), () => respuestas.shift());
+    await userEvent.click(boton('Cambiar en Local principal'));
+    await screen.findByLabelText(PRECIO_LOCAL);
+    await escribir(PRECIO_LOCAL, '36');
+    s.producto = { ...s.producto, sedes: enPrincipal(39, false) };
+    await userEvent.click(cuadro().getByRole('button', { name: 'Guardar' }));
+
+    const cargar = await screen.findByRole('button', { name: 'Cargar los datos actuales' });
+    expect(cuadro().getByRole('alert')).toHaveTextContent(
+      'Otra persona cambió este producto en Local principal',
+    );
+    expect(cuadro().getByRole('button', { name: 'Guardar' })).toBeDisabled();
+    expect(campo(PRECIO_LOCAL)).toHaveValue('36');
+    await userEvent.click(cargar);
+    expect(campo(PRECIO_LOCAL)).toHaveValue('39.00');
+    expect(interruptor('Se muestra en la carta')).not.toBeChecked();
+
+    await escribir(PRECIO_LOCAL, '40');
+    await userEvent.click(cuadro().getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText('Guardado en Local principal.')).toBeInTheDocument();
+    expect(s.ofertas.map((o) => o.cuerpo)).toEqual([
+      { precio: 36, visible: true, anterior: { precio: 35, visible: true } },
+      { precio: 40, visible: false, anterior: { precio: 39, visible: false } },
+    ]);
+  });
+
+  it.each([
+    ['cambia el precio', 'Cambiar en Local principal', enPrincipal(39), '39.00', 'Guardar'],
+    ['lo oculta', 'Cambiar en Local principal', enPrincipal(35, false), '35.00', 'Guardar'],
+    ['lo retira', 'Cambiar en Local principal', [], '32.00', 'Publicar'],
+    [
+      'lo publica',
+      'Publicar en Miraflores',
+      [
+        ...enPrincipal(35),
+        { localId: localMiraflores.id, local: 'Miraflores', precio: 28, visible: true },
+      ],
+      '28.00',
+      'Guardar',
+    ],
+  ])('Avisa_si_mientras_tanto_otro_%s', async (_, abrirlo, sedes, precio, accion) => {
+    const { s } = await editar();
+    await userEvent.click(boton(abrirlo));
+    await screen.findByLabelText(PRECIO_LOCAL);
+    s.producto = { ...s.producto, sedes };
+    act(() => {
+      onlineManager.setOnline(false);
+      onlineManager.setOnline(true);
+    });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Cargar los datos actuales' }));
+    expect(campo(PRECIO_LOCAL)).toHaveValue(precio);
+    expect(cuadro().getByRole('button', { name: accion })).toBeEnabled();
+    expect(s.ofertas).toHaveLength(0);
   });
 
   it('Cambiar_un_precio_refresca_la_carta_del_salon', async () => {

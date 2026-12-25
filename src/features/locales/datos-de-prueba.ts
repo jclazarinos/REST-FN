@@ -23,6 +23,7 @@ export function crearLocal(cambios: Partial<LocalDto> = {}): LocalDto {
     activo: true,
     creadoEn: '2026-12-01T12:00:00Z',
     actualizadoEn: null,
+    version: 7,
     ...cambios,
   };
 }

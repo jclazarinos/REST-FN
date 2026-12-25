@@ -5,6 +5,9 @@
  * OpenAPI spec version: 1.0.0
  */
 
+/**
+ * Version: se devuelve tal cual al guardar (RN-150).
+ */
 export interface LocalDto {
   id: string;
   nombre: string;
@@ -19,4 +22,5 @@ export interface LocalDto {
   creadoEn: string;
   /** @nullable */
   actualizadoEn: string | null;
+  version: number;
 }

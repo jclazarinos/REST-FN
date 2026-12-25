@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ActualizarLocalRequest,
   GetApiLocalesParams,
   GuardarLocalRequest,
   LocalDto,
@@ -442,14 +443,14 @@ activo o si tiene turnos de caja o pedidos abiertos (RN-136).
  */
 export const putApiLocalesId = async (
   id: string,
-  guardarLocalRequest: GuardarLocalRequest,
+  actualizarLocalRequest: ActualizarLocalRequest,
   options?: Parameters<typeof clienteHttp>[1],
 ): Promise<LocalDto> => {
   return clienteHttp<LocalDto>(getPutApiLocalesIdUrl(id), {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(guardarLocalRequest),
+    body: JSON.stringify(actualizarLocalRequest),
   });
 };
 
@@ -494,9 +495,12 @@ export const getPutApiLocalesIdMutationOptions = <
 export type PutApiLocalesIdMutationResult = NonNullable<
   Awaited<ReturnType<typeof putApiLocalesId>>
 >;
-export type PutApiLocalesIdMutationBody = BodyType<GuardarLocalRequest>;
+export type PutApiLocalesIdMutationBody = BodyType<ActualizarLocalRequest>;
 export type PutApiLocalesIdMutationError = ErrorType<ValidationProblemDetails | ProblemDetails>;
-export type PutApiLocalesIdMutationVariables = { id: string; data: BodyType<GuardarLocalRequest> };
+export type PutApiLocalesIdMutationVariables = {
+  id: string;
+  data: BodyType<ActualizarLocalRequest>;
+};
 
 /**
  * @summary Actualiza todos los datos del local. Para "cerrarlo", envía activo: false (no hay borrado): 422 si es el único

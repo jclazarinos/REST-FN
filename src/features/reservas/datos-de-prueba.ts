@@ -43,6 +43,7 @@ export function mesa(numero: number, cambios: Partial<MesaDto> = {}): MesaDto {
     pedidoActivo: null,
     proximaReserva: null,
     ocupada: false,
+    version: 7,
     ...cambios,
   };
 }

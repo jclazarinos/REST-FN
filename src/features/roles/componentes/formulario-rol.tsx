@@ -16,7 +16,9 @@ import {
   postApiRolesBodyNombreMax,
 } from '@/api/generado/zod/roles/roles.zod';
 import { mostrarEnFormulario } from '@/compartido/errores';
+import { useFichaAbierta, versionDe } from '@/compartido/ficha-abierta';
 import { Aviso } from '@/components/aviso';
+import { AvisoCambioAjeno } from '@/components/aviso-cambio-ajeno';
 import { CampoTexto } from '@/components/campo-texto';
 import { ErrorDeFormulario } from '@/components/error-de-formulario';
 import { Button } from '@/components/ui/button';
@@ -30,14 +32,7 @@ const CAMPOS = ['nombre', 'descripcion'] as const;
 export function FormularioRol({ rol, catalogo }: { rol: RolDto | null; catalogo: PermisoDto[] }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  // RN-148: el rol tal como se abrió. Un 409 vuelve a pedirlo; guardar con ESA versión nueva y estos permisos viejos
-  // pisaría el cambio de la otra persona, así que solo se avanza al cargar el rol actual.
-  // `reemplazada`: la versión que acaba de reemplazar un guardado propio; sin ella el aviso parpadearía.
-  const [{ base, reemplazada }, setApertura] = useState<{
-    base: RolDto | null;
-    reemplazada?: number;
-  }>({ base: rol });
-  const cambioAjeno = !!rol && !!base && ![base.version, reemplazada].includes(rol.version);
+  const { base, cambioAjeno, abrir } = useFichaAbierta(rol, versionDe); // RN-148
 
   const form = useForm<ValoresRol>({
     resolver: zodResolver(esquemaRol),
@@ -53,7 +48,7 @@ export function FormularioRol({ rol, catalogo }: { rol: RolDto | null; catalogo:
   const { agregados, quitados } = diferencia(catalogo, base?.permisos ?? [], permisos);
 
   function empezarDe(actual: RolDto) {
-    setApertura({ base: actual, reemplazada: base?.version });
+    abrir(actual);
     form.reset(escritoDe(actual));
   }
 
@@ -143,15 +138,11 @@ export function FormularioRol({ rol, catalogo }: { rol: RolDto | null; catalogo:
       )}
 
       {cambioAjeno ? (
-        <div role="alert" className="space-y-3 rounded-lg border border-destructive bg-card p-4">
-          <p className="text-sm text-destructive">
-            Otra persona cambió este rol después de que lo abriste. Carga el rol actual y vuelve a
-            hacer tus cambios: lo que marcaste aquí se descarta.
-          </p>
-          <Button type="button" variant="outline" onClick={() => empezarDe(rol)}>
-            Cargar el rol actual
-          </Button>
-        </div>
+        <AvisoCambioAjeno
+          que="este rol"
+          actual="el rol actual"
+          onCargar={() => rol && empezarDe(rol)}
+        />
       ) : (
         <ErrorDeFormulario mensaje={errors.root?.message} />
       )}

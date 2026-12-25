@@ -1,4 +1,5 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { onlineManager } from '@tanstack/react-query';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -13,13 +14,14 @@ import { crearLocal, duenio, elDeLaSesion, problema, urlLocales } from '../datos
 const RUTA = '/administracion/locales';
 
 /** El local vive en el "servidor": GET lo lee, POST y PUT lo guardan (o responden `rechazo`). Cuenta los refresh. */
-function enElServidor(inicial: LocalDto, rechazo?: () => Response) {
+function enElServidor(inicial: LocalDto, rechazo?: () => Response | undefined) {
   const s = { local: inicial, lecturas: 0, cuerpos: [] as Record<string, unknown>[], refresh: 0 };
   async function guardar(request: Request) {
     const cuerpo = (await request.json()) as Record<string, unknown>;
     s.cuerpos.push(cuerpo);
-    if (rechazo) return rechazo();
-    s.local = { ...s.local, ...cuerpo };
+    const no = rechazo?.();
+    if (no) return no;
+    s.local = { ...s.local, ...cuerpo, version: s.local.version + 1 };
     return HttpResponse.json(s.local);
   }
   servidor.use(
@@ -48,7 +50,7 @@ const campo = (etiqueta: string) => screen.getByLabelText(etiqueta);
 const interruptor = (nombre: string) => screen.getByRole('switch', { name: nombre });
 const boton = (nombre: string) => screen.getByRole('button', { name: nombre });
 
-async function editar(local: LocalDto, rechazo?: () => Response) {
+async function editar(local: LocalDto, rechazo?: () => Response | undefined) {
   duenio();
   const s = enElServidor(local, rechazo);
   const router = renderizarApp(`${RUTA}/${local.id}`);
@@ -149,6 +151,7 @@ describe('PA-26 Editar local', () => {
         deliveryHabilitado: true,
         reservasHabilitadas: true,
         activo: true,
+        version: 7,
       },
     ]);
     expect(boton('Guardar')).toBeDisabled();
@@ -158,6 +161,52 @@ describe('PA-26 Editar local', () => {
     await router.navigate(RUTA);
     await userEvent.click(await screen.findByRole('link', { name: /Barranco/ }));
     expect(await screen.findByLabelText('Dirección')).toHaveValue('Av. Nueva 1');
+  });
+
+  it('Guarda_con_la_version_con_que_se_abrio', async () => {
+    const { s } = await editar(crearLocal());
+    let visto = false;
+    const vigia = new MutationObserver(() => {
+      visto ||= !!screen.queryByText(/Otra persona cambió/);
+    });
+    vigia.observe(document.body, { childList: true, subtree: true });
+    for (const n of [1, 2]) {
+      await userEvent.click(interruptor('Delivery'));
+      await userEvent.click(boton('Guardar'));
+      await waitFor(() => expect(s.cuerpos).toHaveLength(n));
+      await waitFor(() => expect(boton('Guardar')).toHaveTextContent('Guardar'));
+      await waitFor(() => expect(boton('Guardar')).toBeDisabled());
+    }
+
+    vigia.disconnect();
+    expect(s.cuerpos).toMatchObject([{ version: 7 }, { version: 8 }]);
+    expect(visto).toBe(false); // un guardado propio no es un cambio ajeno
+  });
+
+  it('Cambio_ajeno_avisa_y_no_guarda_hasta_cargarlo', async () => {
+    const respuestas = [problema(409, { detail: 'Otra persona modificó este local.' })];
+    const { s } = await editar(crearLocal(), () => respuestas.shift());
+    await userEvent.click(interruptor('Delivery'));
+    s.local = { ...s.local, direccion: 'Av. Nueva 1', activo: false, version: 8 };
+    await userEvent.click(boton('Guardar'));
+
+    const cargar = await screen.findByRole('button', { name: 'Cargar el local actual' });
+    expect(screen.getByRole('alert')).toHaveTextContent('Otra persona cambió este local');
+    expect(boton('Guardar')).toBeDisabled();
+    expect(interruptor('Delivery')).toBeChecked();
+    await userEvent.click(cargar);
+    expect(campo('Dirección')).toHaveValue('Av. Nueva 1');
+    expect(interruptor('Delivery')).not.toBeChecked();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    // Ya estaba desactivado: no se vuelve a preguntar.
+    await userEvent.click(interruptor('Delivery'));
+    await userEvent.click(boton('Guardar'));
+    expect(await screen.findByText('Local guardado.')).toBeInTheDocument();
+    expect(s.cuerpos).toMatchObject([
+      { version: 7, direccion: 'Av. Grau 200, Barranco' },
+      { version: 8, direccion: 'Av. Nueva 1', activo: false, deliveryHabilitado: true },
+    ]);
   });
 
   it('Error_400_marca_el_campo', async () => {
@@ -223,6 +272,25 @@ describe('PA-26 Desactivar (RN-136)', () => {
 
     expect(await screen.findByText('Local guardado.')).toBeInTheDocument();
     expect(s.cuerpos).toEqual([expect.objectContaining({ activo: false })]);
+  });
+
+  it('Si_cambia_con_la_confirmacion_abierta_no_pisa_el_cambio', async () => {
+    const { s } = await editar(crearLocal(), () => problema(409, { detail: 'Otra persona.' }));
+    await userEvent.click(interruptor('Local activo'));
+    await userEvent.click(boton('Guardar'));
+    const desactivar = await screen.findByRole('button', { name: 'Desactivar local' });
+    // Al volver la red se piden otra vez los datos, que otra persona ya cambió.
+    s.local = { ...s.local, direccion: 'Av. Nueva 1', version: 8 };
+    act(() => {
+      onlineManager.setOnline(false);
+      onlineManager.setOnline(true);
+    });
+    await screen.findByText(/Otra persona cambió/);
+    await userEvent.click(desactivar);
+
+    await waitFor(() => expect(s.cuerpos).toMatchObject([{ version: 7 }])); // la que vio, no la nueva
+    expect(await screen.findByRole('button', { name: 'Cargar el local actual' })).toBeEnabled();
+    expect(boton('Guardar')).toBeDisabled();
   });
 
   it('Editar_un_local_inactivo_no_pide_confirmacion', async () => {

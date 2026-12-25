@@ -25,18 +25,21 @@ export const GetApiLocalesQueryParams = zod.object({
 export const GetApiLocalesResponse = zod
   .object({
     items: zod.array(
-      zod.object({
-        id: zod.uuid(),
-        nombre: zod.string(),
-        direccion: zod.string(),
-        telefono: zod.string().nullable(),
-        codigoSunat: zod.string().nullable(),
-        deliveryHabilitado: zod.boolean(),
-        reservasHabilitadas: zod.boolean(),
-        activo: zod.boolean(),
-        creadoEn: zod.iso.datetime({ offset: true }),
-        actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
-      }),
+      zod
+        .object({
+          id: zod.uuid(),
+          nombre: zod.string(),
+          direccion: zod.string(),
+          telefono: zod.string().nullable(),
+          codigoSunat: zod.string().nullable(),
+          deliveryHabilitado: zod.boolean(),
+          reservasHabilitadas: zod.boolean(),
+          activo: zod.boolean(),
+          creadoEn: zod.iso.datetime({ offset: true }),
+          actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
+          version: zod.int(),
+        })
+        .describe('Version: se devuelve tal cual al guardar (RN-150).'),
     ),
     pagina: zod.int(),
     tamano: zod.int(),
@@ -83,35 +86,41 @@ export const PostApiLocalesBody = zod
     'Sirve para crear y para actualizar (en un local se editan todos sus campos a la vez).',
   );
 
-export const PostApiLocalesResponse = zod.object({
-  id: zod.uuid(),
-  nombre: zod.string(),
-  direccion: zod.string(),
-  telefono: zod.string().nullable(),
-  codigoSunat: zod.string().nullable(),
-  deliveryHabilitado: zod.boolean(),
-  reservasHabilitadas: zod.boolean(),
-  activo: zod.boolean(),
-  creadoEn: zod.iso.datetime({ offset: true }),
-  actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
-});
+export const PostApiLocalesResponse = zod
+  .object({
+    id: zod.uuid(),
+    nombre: zod.string(),
+    direccion: zod.string(),
+    telefono: zod.string().nullable(),
+    codigoSunat: zod.string().nullable(),
+    deliveryHabilitado: zod.boolean(),
+    reservasHabilitadas: zod.boolean(),
+    activo: zod.boolean(),
+    creadoEn: zod.iso.datetime({ offset: true }),
+    actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
+    version: zod.int(),
+  })
+  .describe('Version: se devuelve tal cual al guardar (RN-150).');
 
 export const ObtenerLocalParams = zod.object({
   id: zod.uuid(),
 });
 
-export const ObtenerLocalResponse = zod.object({
-  id: zod.uuid(),
-  nombre: zod.string(),
-  direccion: zod.string(),
-  telefono: zod.string().nullable(),
-  codigoSunat: zod.string().nullable(),
-  deliveryHabilitado: zod.boolean(),
-  reservasHabilitadas: zod.boolean(),
-  activo: zod.boolean(),
-  creadoEn: zod.iso.datetime({ offset: true }),
-  actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
-});
+export const ObtenerLocalResponse = zod
+  .object({
+    id: zod.uuid(),
+    nombre: zod.string(),
+    direccion: zod.string(),
+    telefono: zod.string().nullable(),
+    codigoSunat: zod.string().nullable(),
+    deliveryHabilitado: zod.boolean(),
+    reservasHabilitadas: zod.boolean(),
+    activo: zod.boolean(),
+    creadoEn: zod.iso.datetime({ offset: true }),
+    actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
+    version: zod.int(),
+  })
+  .describe('Version: se devuelve tal cual al guardar (RN-150).');
 
 /**
  * @summary Actualiza todos los datos del local. Para "cerrarlo", envía activo: false (no hay borrado): 422 si es el único
@@ -132,45 +141,47 @@ export const putApiLocalesIdBodyTelefonoMax = 20;
 
 export const putApiLocalesIdBodyCodigoSunatRegExp = new RegExp('^[0-9]{4}$');
 
-export const PutApiLocalesIdBody = zod
-  .object({
-    nombre: zod.string().min(putApiLocalesIdBodyNombreMin).max(putApiLocalesIdBodyNombreMax),
-    direccion: zod
-      .string()
-      .min(putApiLocalesIdBodyDireccionMin)
-      .max(putApiLocalesIdBodyDireccionMax),
-    telefono: zod
-      .string()
-      .min(putApiLocalesIdBodyTelefonoMin)
-      .max(putApiLocalesIdBodyTelefonoMax)
-      .nullish(),
-    codigoSunat: zod
-      .string()
-      .regex(putApiLocalesIdBodyCodigoSunatRegExp)
-      .nullish()
-      .describe('Código de anexo SUNAT: 4 dígitos (p. ej. "0001").'),
-    deliveryHabilitado: zod.boolean().optional(),
-    reservasHabilitadas: zod.boolean().optional(),
-    activo: zod
-      .boolean()
-      .optional()
-      .describe(
-        'Desactivar un local lo saca del login; las sesiones abiertas lo pierden en su próximo refresh.',
-      ),
-  })
-  .describe(
-    'Sirve para crear y para actualizar (en un local se editan todos sus campos a la vez).',
-  );
-
-export const PutApiLocalesIdResponse = zod.object({
-  id: zod.uuid(),
-  nombre: zod.string(),
-  direccion: zod.string(),
-  telefono: zod.string().nullable(),
-  codigoSunat: zod.string().nullable(),
-  deliveryHabilitado: zod.boolean(),
-  reservasHabilitadas: zod.boolean(),
-  activo: zod.boolean(),
-  creadoEn: zod.iso.datetime({ offset: true }),
-  actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
+export const PutApiLocalesIdBody = zod.object({
+  version: zod
+    .int()
+    .nullable()
+    .describe(
+      'La versión que devolvió el local al abrirlo (RN-150). Si alguien lo cambió después, 409.',
+    ),
+  nombre: zod.string().min(putApiLocalesIdBodyNombreMin).max(putApiLocalesIdBodyNombreMax),
+  direccion: zod.string().min(putApiLocalesIdBodyDireccionMin).max(putApiLocalesIdBodyDireccionMax),
+  telefono: zod
+    .string()
+    .min(putApiLocalesIdBodyTelefonoMin)
+    .max(putApiLocalesIdBodyTelefonoMax)
+    .nullish(),
+  codigoSunat: zod
+    .string()
+    .regex(putApiLocalesIdBodyCodigoSunatRegExp)
+    .nullish()
+    .describe('Código de anexo SUNAT: 4 dígitos (p. ej. "0001").'),
+  deliveryHabilitado: zod.boolean().optional(),
+  reservasHabilitadas: zod.boolean().optional(),
+  activo: zod
+    .boolean()
+    .optional()
+    .describe(
+      'Desactivar un local lo saca del login; las sesiones abiertas lo pierden en su próximo refresh.',
+    ),
 });
+
+export const PutApiLocalesIdResponse = zod
+  .object({
+    id: zod.uuid(),
+    nombre: zod.string(),
+    direccion: zod.string(),
+    telefono: zod.string().nullable(),
+    codigoSunat: zod.string().nullable(),
+    deliveryHabilitado: zod.boolean(),
+    reservasHabilitadas: zod.boolean(),
+    activo: zod.boolean(),
+    creadoEn: zod.iso.datetime({ offset: true }),
+    actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
+    version: zod.int(),
+  })
+  .describe('Version: se devuelve tal cual al guardar (RN-150).');

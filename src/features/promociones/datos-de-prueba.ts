@@ -25,6 +25,7 @@ export function promocion(cambios: Partial<PromocionDto> = {}): PromocionDto {
     usada: false,
     sedes: [{ localId: localPrincipal.id, nombre: localPrincipal.nombre }],
     creadoEn: '2026-12-01T12:00:00Z',
+    version: 7,
     ...cambios,
   };
 }

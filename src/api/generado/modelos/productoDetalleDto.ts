@@ -7,7 +7,7 @@
 import type { ProductoSedeDto } from './productoSedeDto';
 
 /**
- * Detalle: el producto con todas las sedes donde se ofrece.
+ * Detalle: el producto con todas las sedes donde se ofrece. Version: se devuelve tal cual al guardar (RN-150).
  */
 export interface ProductoDetalleDto {
   id: string;
@@ -23,4 +23,5 @@ export interface ProductoDetalleDto {
   creadoEn: string;
   /** @nullable */
   actualizadoEn: string | null;
+  version: number;
 }

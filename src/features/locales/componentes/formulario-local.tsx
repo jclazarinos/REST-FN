@@ -21,7 +21,10 @@ import {
   postApiLocalesBodyTelefonoMax,
 } from '@/api/generado/zod/locales/locales.zod';
 import { mostrarEnFormulario } from '@/compartido/errores';
+import { useFichaAbierta, versionDe } from '@/compartido/ficha-abierta';
+import { AvisoCambioAjeno } from '@/components/aviso-cambio-ajeno';
 import { CampoTexto } from '@/components/campo-texto';
+import { ErrorDeFormulario } from '@/components/error-de-formulario';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -90,6 +93,7 @@ export function FormularioLocal({ local }: { local: LocalDto | null }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const esElDeLaSesion = useSesion()?.local?.id === local?.id && local !== null;
+  const { base, cambioAjeno, abrir } = useFichaAbierta(local, versionDe); // RN-150
   const form = useForm<Valores>({
     resolver: zodResolver(esquema),
     defaultValues: valoresDe(local),
@@ -101,6 +105,11 @@ export function FormularioLocal({ local }: { local: LocalDto | null }) {
   const { errors, isDirty } = form.formState;
   const guardando = crear.isPending || actualizar.isPending;
 
+  function empezarDe(actual: LocalDto) {
+    abrir(actual);
+    form.reset(valoresDe(actual));
+  }
+
   function guardar(v: Valores) {
     if (enviando.current) return;
     enviando.current = true;
@@ -109,7 +118,7 @@ export function FormularioLocal({ local }: { local: LocalDto | null }) {
       enviando.current = false;
       mostrarEnFormulario(error, form.setError, CAMPOS);
     };
-    if (!local) {
+    if (!base) {
       crear.mutate(
         { data },
         {
@@ -128,14 +137,14 @@ export function FormularioLocal({ local }: { local: LocalDto | null }) {
       return;
     }
     actualizar.mutate(
-      { id: local.id, data },
+      { id: base.id, data: { ...data, version: base.version } },
       {
         onError,
         onSuccess: (guardado) => {
           enviando.current = false;
-          queryClient.setQueryData(getObtenerLocalQueryKey(local.id), guardado);
+          queryClient.setQueryData(getObtenerLocalQueryKey(base.id), guardado);
           void queryClient.invalidateQueries({ queryKey: getGetApiLocalesQueryKey() });
-          form.reset(valoresDe(guardado));
+          empezarDe(guardado);
           toast.success('Local guardado.');
           refrescarLocalesDeLaSesion();
         },
@@ -144,7 +153,7 @@ export function FormularioLocal({ local }: { local: LocalDto | null }) {
   }
 
   function validado(v: Valores) {
-    if (local?.activo && !v.activo) setPorDesactivar(v);
+    if (base?.activo && !v.activo) setPorDesactivar(v);
     else guardar(v);
   }
 
@@ -205,20 +214,21 @@ export function FormularioLocal({ local }: { local: LocalDto | null }) {
           />
         </div>
 
-        {errors.root && (
-          <p
-            role="alert"
-            className="rounded-md border border-destructive bg-card px-3 py-2 text-sm text-destructive"
-          >
-            {errors.root.message}
-          </p>
+        {cambioAjeno ? (
+          <AvisoCambioAjeno
+            que="este local"
+            actual="el local actual"
+            onCargar={() => local && empezarDe(local)}
+          />
+        ) : (
+          <ErrorDeFormulario mensaje={errors.root?.message} />
         )}
 
         <Button
           type="submit"
           size="lg"
           className="w-full"
-          disabled={guardando || (!!local && !isDirty)}
+          disabled={guardando || cambioAjeno || (!!base && !isDirty)}
         >
           {guardando ? 'Guardando…' : local ? 'Guardar' : 'Crear local'}
         </Button>

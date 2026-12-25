@@ -77,7 +77,13 @@ export function LocalesDelProducto({ producto }: { producto: ProductoDetalleDto 
       </ul>
 
       {abierto?.que === 'publicar' && (
-        <DialogoPublicar producto={producto} {...abierto.fila} onCerrar={cerrar} />
+        <DialogoPublicar
+          producto={producto}
+          localId={abierto.fila.localId}
+          local={abierto.fila.local}
+          oferta={producto.sedes.find((s) => s.localId === abierto.fila.localId)}
+          onCerrar={cerrar}
+        />
       )}
       {abierto?.que === 'retirar' && (
         <DialogoRetirar

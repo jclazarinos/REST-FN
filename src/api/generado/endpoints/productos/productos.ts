@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ActualizarProductoRequest,
   CartaCompletadaDto,
   CompletarCartaRequest,
   GetApiProductosParams,
@@ -443,14 +444,14 @@ export const getPutApiProductosIdUrl = (id: string) => {
 
 export const putApiProductosId = async (
   id: string,
-  guardarProductoRequest: GuardarProductoRequest,
+  actualizarProductoRequest: ActualizarProductoRequest,
   options?: Parameters<typeof clienteHttp>[1],
 ): Promise<ProductoDetalleDto> => {
   return clienteHttp<ProductoDetalleDto>(getPutApiProductosIdUrl(id), {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(guardarProductoRequest),
+    body: JSON.stringify(actualizarProductoRequest),
   });
 };
 
@@ -495,11 +496,11 @@ export const getPutApiProductosIdMutationOptions = <
 export type PutApiProductosIdMutationResult = NonNullable<
   Awaited<ReturnType<typeof putApiProductosId>>
 >;
-export type PutApiProductosIdMutationBody = BodyType<GuardarProductoRequest>;
+export type PutApiProductosIdMutationBody = BodyType<ActualizarProductoRequest>;
 export type PutApiProductosIdMutationError = ErrorType<ValidationProblemDetails | ProblemDetails>;
 export type PutApiProductosIdMutationVariables = {
   id: string;
-  data: BodyType<GuardarProductoRequest>;
+  data: BodyType<ActualizarProductoRequest>;
 };
 
 export const usePutApiProductosId = <
