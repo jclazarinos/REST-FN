@@ -1,13 +1,18 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { getGetApiCajaEstadoQueryKey } from '@/api/generado/endpoints/caja/caja';
 import { useGetApiMesas } from '@/api/generado/endpoints/mesas/mesas';
 import { usePostApiReservasIdLlegada } from '@/api/generado/endpoints/reservas/reservas';
 import type { MesaDto, ReservaDto } from '@/api/generado/modelos';
 import { alDia } from '@/compartido/al-dia';
+import { useSinCaja } from '@/compartido/caja-abierta';
 import { falloLaCarga } from '@/compartido/consulta';
 import { mensajeDeError } from '@/compartido/errores';
 import { contarPersonas } from '@/compartido/formato';
+import { Permisos } from '@/compartido/permisos';
 import { Aviso } from '@/components/aviso';
+import { AvisoSinCaja } from '@/components/aviso-sin-caja';
 import { ErrorDeFormulario } from '@/components/error-de-formulario';
 import { EstadoDeError } from '@/components/estado-de-error';
 import {
@@ -21,13 +26,14 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useTienePermiso } from '@/features/auth';
 import { MesasLibres } from '@/features/salon';
 import { INTERVALO_AGENDA, useInvalidarReservas } from '../consultas';
 
 /**
  * PA-48 · Registrar la llegada (CU-56): la reserva pasa a Atendida, se abre el pedido de su mesa (RN-111) y se sigue en la
  * comanda. Propone la mesa reservada; si está ocupada o no tiene, se elige una libre. Si la elegida se ocupa mientras
- * tanto (409), el diálogo sigue abierto con las mesas recargadas.
+ * tanto (409), el diálogo sigue abierto con las mesas recargadas. Sin caja abierta no se puede sentar (RF-24).
  */
 export function DialogoLlegada({
   reserva: r,
@@ -37,7 +43,10 @@ export function DialogoLlegada({
   onCerrar: () => void;
 }) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const invalidar = useInvalidarReservas();
+  const operaCaja = useTienePermiso(Permisos.CajaOperar);
+  const sinCaja = useSinCaja();
   const mesas = useGetApiMesas(undefined, {
     query: { ...alDia(INTERVALO_AGENDA), refetchOnMount: 'always' },
   });
@@ -63,6 +72,7 @@ export function DialogoLlegada({
         onError: (e) => {
           enviando.current = false;
           setError(mensajeDeError(e));
+          void queryClient.invalidateQueries({ queryKey: getGetApiCajaEstadoQueryKey() });
         },
         onSettled: invalidar,
       },
@@ -79,6 +89,7 @@ export function DialogoLlegada({
           </AlertDialogDescription>
         </AlertDialogHeader>
 
+        {sinCaja && <AvisoSinCaja operaCaja={operaCaja} />}
         {suMesaOcupada && (
           <Aviso>La mesa {r.mesaNumero}, que tenía reservada, está ocupada. Elige otra.</Aviso>
         )}
@@ -108,7 +119,7 @@ export function DialogoLlegada({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={registrar.isPending}>Volver</AlertDialogCancel>
           <Button
-            disabled={!elegida || registrar.isPending}
+            disabled={!elegida || sinCaja || registrar.isPending}
             onClick={() => elegida && confirmar(elegida)}
           >
             {registrar.isPending

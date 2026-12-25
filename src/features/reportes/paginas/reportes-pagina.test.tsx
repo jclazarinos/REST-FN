@@ -9,10 +9,12 @@ import { renderizarApp } from '@/test/renderizar';
 import { servidor } from '@/test/servidor';
 import {
   AHORA,
+  CAJAS,
   HOY,
   MESEROS,
   PRODUCTOS,
   SIN_VENTAS,
+  urlCajas,
   urlMeseros,
   urlProductos,
   urlVentas,
@@ -371,6 +373,32 @@ describe('PA-51 Reportes: meseros', () => {
     let sana = false;
     alPedir(urlMeseros, () => (sana ? HttpResponse.json([]) : falla()));
     renderizarApp('/reportes?vista=meseros');
+
+    await screen.findByRole('alert');
+    sana = true;
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(await screen.findByText('No hay ventas en esas fechas.')).toBeInTheDocument();
+  });
+});
+
+describe('PA-54 Reportes: cajas', () => {
+  it('Muestra_atendido_y_cobrado_por_caja', async () => {
+    const consultas = alPedir(urlCajas, () => HttpResponse.json(CAJAS));
+    renderizarApp(`/reportes?vista=cajas&${RANGO}`);
+
+    expect(filas(await screen.findByRole('table', { name: 'Ventas por caja' }))).toEqual([
+      ['Ana Torres · 24/12/2026 08:00', '5', 'S/ 200.00', 'S/ 90.00'],
+      ['Eva Díaz · 23/12/2026 08:00', '0', 'S/ 0.00', 'S/ 210.00'],
+      ['Sin caja registrada', '3', 'S/ 100.00', 'S/ 0.00'], // Pedidos_sin_caja_en_su_fila
+    ]);
+    expect(screen.getByRole('note')).toHaveTextContent('aunque el pedido se abriera con otra');
+    expect(consultas).toEqual([{ Desde: '2026-12-22', Hasta: HOY }]);
+  });
+
+  it('Cajas_vacio_y_error', async () => {
+    let sana = false;
+    alPedir(urlCajas, () => (sana ? HttpResponse.json([]) : falla()));
+    renderizarApp('/reportes?vista=cajas');
 
     await screen.findByRole('alert');
     sana = true;

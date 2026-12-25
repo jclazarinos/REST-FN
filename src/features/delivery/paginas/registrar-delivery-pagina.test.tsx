@@ -237,3 +237,33 @@ describe('PA-21 Registrar delivery', () => {
     expect(screen.queryByLabelText('Dirección')).not.toBeInTheDocument();
   });
 });
+
+describe('RF-24 Delivery sin caja abierta', () => {
+  it('Sin_caja_no_se_registra', async () => {
+    servidor.use(http.get(url('/api/caja/estado'), () => HttpResponse.json({ abierta: false })));
+    await abrir();
+
+    expect(await screen.findByText(/No hay caja abierta/)).toBeInTheDocument();
+    expect(boton()).toBeDisabled();
+  });
+
+  it('Si_cierran_la_caja_al_registrar_se_conserva_lo_escrito', async () => {
+    let abierta = true;
+    servidor.use(http.get(url('/api/caja/estado'), () => HttpResponse.json({ abierta })));
+    await abrir({
+      respuestas: [
+        () => {
+          abierta = false;
+          return problema(422, { detail: 'No hay ninguna caja abierta en este local.' });
+        },
+      ],
+    });
+    await llenar();
+    await elegir('Lomo saltado');
+    await userEvent.click(boton());
+
+    expect(await screen.findByText(/No hay caja abierta/)).toBeInTheDocument();
+    expect(boton()).toBeDisabled();
+    sigueLoEscrito();
+  });
+});

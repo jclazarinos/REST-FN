@@ -7,15 +7,19 @@ import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { ErrorApi } from '@/api/error-api';
+import { getGetApiCajaEstadoQueryKey } from '@/api/generado/endpoints/caja/caja';
 import { getGetApiCartaQueryKey } from '@/api/generado/endpoints/carta/carta';
 import { usePostApiDelivery } from '@/api/generado/endpoints/delivery/delivery';
 import { postApiDeliveryBodyObservacionesMax as OBSERVACIONES_MAXIMO } from '@/api/generado/zod/delivery/delivery.zod';
+import { useSinCaja } from '@/compartido/caja-abierta';
 import { mostrarEnFormulario } from '@/compartido/errores';
 import { formatearSoles } from '@/compartido/formato';
+import { Permisos } from '@/compartido/permisos';
 import { cn } from '@/compartido/utils';
 import { AvisoAlSalir } from '@/components/aviso-al-salir';
+import { AvisoSinCaja } from '@/components/aviso-sin-caja';
 import { Button } from '@/components/ui/button';
-import { useSesion } from '@/features/auth';
+import { useSesion, useTienePermiso } from '@/features/auth';
 import { aDetalles, CartaDelDia, PorEnviar, useAgotados, useBorrador } from '@/features/salon';
 import { CampoTexto } from '@/components/campo-texto';
 import { CamposContacto } from '../componentes/campos-contacto';
@@ -34,7 +38,7 @@ const CAMPOS = [...CAMPOS_CONTACTO, 'observaciones'] as const;
 /**
  * PA-21 · Ruta /delivery/nuevo (delivery.gestionar). Registrar un delivery (CU-25): los platos se eligen como en la
  * comanda (RF-07) y van con los datos de contacto en una sola petición. En un local sin delivery (RN-135) no se llega a
- * llenar nada: se explica y se vuelve al panel.
+ * llenar nada: se explica y se vuelve al panel. Sin caja abierta se conserva lo escrito y no se puede registrar (RF-24).
  */
 export function RegistrarDeliveryPagina() {
   const habilitado = useSesion()?.local?.deliveryHabilitado ?? false;
@@ -65,6 +69,8 @@ function Registro() {
   const invalidar = useInvalidarDelivery();
   const borrador = useBorrador();
   const agotados = useAgotados();
+  const operaCaja = useTienePermiso(Permisos.CajaOperar);
+  const sinCaja = useSinCaja();
   const [vista, setVista] = useState<'carta' | 'pedido'>('carta');
   const form = useForm<Valores>({
     resolver: zodResolver(esquema),
@@ -100,9 +106,10 @@ function Registro() {
           navigate(`/delivery/${pedido.id}`, { replace: true });
         },
         onError: (error) => {
-          // Un plato se agotó mientras se escribía (RN-24): la carta recargada dice cuál.
+          // Un plato se agotó (RN-24) o cerraron la caja (RN-152) mientras se escribía: lo recargado dice cuál.
           if (error instanceof ErrorApi && error.status === 422) {
             void queryClient.invalidateQueries({ queryKey: getGetApiCartaQueryKey() });
+            void queryClient.invalidateQueries({ queryKey: getGetApiCajaEstadoQueryKey() });
           }
           if (error instanceof ErrorApi && error.status === 0) invalidar();
           mostrarEnFormulario(error, form.setError, CAMPOS, {
@@ -121,6 +128,8 @@ function Registro() {
 
   return (
     <>
+      {sinCaja && <AvisoSinCaja operaCaja={operaCaja} />}
+
       {/* Tablet vertical: una columna con el selector. Horizontal (lg): la carta y el pedido a la vez. */}
       <div className="grid grid-cols-2 gap-2 lg:hidden" role="group" aria-label="Vista">
         <Button
@@ -179,7 +188,7 @@ function Registro() {
                 <span className="tabular-nums">{formatearSoles(borrador.estimado)}</span>
               </p>
             )}
-            <Button type="submit" size="lg" className="w-full" disabled={ocupado}>
+            <Button type="submit" size="lg" className="w-full" disabled={ocupado || sinCaja}>
               {ocupado ? 'Registrando…' : 'Registrar delivery'}
             </Button>
           </form>

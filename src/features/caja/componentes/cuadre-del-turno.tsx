@@ -56,6 +56,54 @@ export function CobradoPorMetodo({ turno }: { turno: TurnoDto }) {
 }
 
 /**
+ * RF-25 · Lo atendido con esta caja (los pedidos que nacieron con ella abierta, RN-153) y dónde se cobraron, aparte de lo
+ * cobrado. Se calcula en el momento: puede cambiar después del cierre. No toca el cuadre.
+ */
+export function Atendido({ turno }: { turno: TurnoDto }) {
+  const id = useId();
+  const a = turno.atendido;
+  return (
+    <section aria-labelledby={id} className="space-y-2 rounded-md border p-3 text-sm">
+      <h3 id={id} className="font-medium">
+        Atendido con esta caja
+      </h3>
+      <p className="text-muted-foreground">
+        Pedidos que se abrieron durante el turno. No cambia el cuadre.
+      </p>
+      <dl className="space-y-1">
+        <FilaAtendido
+          etiqueta="Pedidos"
+          valor={
+            a.cancelados === 0
+              ? String(a.pedidos)
+              : `${a.pedidos} (${a.cancelados} ${a.cancelados === 1 ? 'cancelado' : 'cancelados'})`
+          }
+        />
+        <FilaAtendido etiqueta="Total atendido" valor={formatearSoles(a.total)} />
+        <FilaAtendido etiqueta="Cobrado en esta caja" valor={formatearSoles(a.cobradoAqui)} />
+        <FilaAtendido etiqueta="Cobrado en otras cajas" valor={formatearSoles(a.cobradoEnOtras)} />
+        <FilaAtendido etiqueta="Pendiente de cobro" valor={formatearSoles(a.pendiente)} />
+      </dl>
+      {a.cobradoDeOtros > 0 && (
+        <p className="border-t pt-2">
+          De lo cobrado en este turno, {formatearSoles(a.cobradoDeOtros)} es de pedidos que no se
+          abrieron con esta caja.
+        </p>
+      )}
+    </section>
+  );
+}
+
+function FilaAtendido({ etiqueta, valor }: { etiqueta: string; valor: string }) {
+  return (
+    <div className="flex justify-between gap-3">
+      <dt className="text-muted-foreground">{etiqueta}</dt>
+      <dd className="tabular-nums">{valor}</dd>
+    </div>
+  );
+}
+
+/**
  * PA-16 y PA-39 · Ajustes de método (CU-64) sobre pagos de turnos ya cerrados. No cambian el efectivo esperado ni lo
  * cobrado del turno (RN-132): nadie movió dinero; solo corrigen los reportes del día del pedido. Sin ajustes no aparece.
  */

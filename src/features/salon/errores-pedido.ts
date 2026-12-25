@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { ErrorApi } from '@/api/error-api';
+import { getGetApiCajaEstadoQueryKey } from '@/api/generado/endpoints/caja/caja';
 import { getGetApiCartaQueryKey } from '@/api/generado/endpoints/carta/carta';
 import { getObtenerPedidoQueryKey } from '@/api/generado/endpoints/pedidos/pedidos';
 import { mensajeDeError } from '@/compartido/errores';
@@ -40,6 +41,10 @@ export function useErroresDelPedido(pedidoId: string | undefined) {
       if (status === 409 || status === 422 || (status === 404 && mesaElegida)) {
         invalidarSalon();
         void queryClient.invalidateQueries({ queryKey: getGetApiCartaQueryKey() });
+        if (accion === 'crear') {
+          // RN-152: quizá cerraron la caja hace un momento; el aviso de RF-24 aparece sin esperar los 15 s.
+          void queryClient.invalidateQueries({ queryKey: getGetApiCajaEstadoQueryKey() });
+        }
         if (pedidoId) {
           void queryClient.invalidateQueries({ queryKey: getObtenerPedidoQueryKey(pedidoId) });
         }

@@ -1,9 +1,15 @@
-import type { ResumenVentasDto, VentaMeseroDto, VentaProductoDto } from '@/api/generado/modelos';
+import type {
+  ResumenVentasDto,
+  VentaCajaDto,
+  VentaMeseroDto,
+  VentaProductoDto,
+} from '@/api/generado/modelos';
 import { config } from '@/compartido/config';
 
 export const urlVentas = `${config.apiUrl}/api/reportes/ventas`;
 export const urlProductos = `${config.apiUrl}/api/reportes/productos`;
 export const urlMeseros = `${config.apiUrl}/api/reportes/meseros`;
+export const urlCajas = `${config.apiUrl}/api/reportes/cajas`;
 
 /** 24/12/2026 a las 20:00 en Lima: en UTC ya es 25. */
 export const AHORA = new Date('2026-12-25T01:00:00Z');
@@ -55,4 +61,25 @@ export const PRODUCTOS: VentaProductoDto[] = [
 export const MESEROS: VentaMeseroDto[] = [
   { meseroId: 'm-1', mesero: 'Luis Rojas', pedidos: 6, total: 210, ticketPromedio: 35 },
   { meseroId: 'm-2', mesero: 'Eva Díaz', pedidos: 2, total: 90, ticketPromedio: 45 },
+];
+
+/** Las dos columnas suman 300, como el resumen. La última fila: pedidos anteriores a la caja de referencia. */
+export const CAJAS: VentaCajaDto[] = [
+  {
+    turnoId: 't-2',
+    cajero: 'Ana Torres',
+    abiertoEn: '2026-12-24T13:00:00Z',
+    pedidos: 5,
+    atendido: 200,
+    cobrado: 90,
+  },
+  {
+    turnoId: 't-1',
+    cajero: 'Eva Díaz',
+    abiertoEn: '2026-12-23T13:00:00Z',
+    pedidos: 0,
+    atendido: 0,
+    cobrado: 210,
+  },
+  { turnoId: null, cajero: null, abiertoEn: null, pedidos: 3, atendido: 100, cobrado: 0 },
 ];

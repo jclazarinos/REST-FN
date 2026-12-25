@@ -17,11 +17,13 @@ import {
   usePostApiPedidosIdReabrir,
 } from '@/api/generado/endpoints/pedidos/pedidos';
 import type { PedidoDetalleDto, PedidoDto } from '@/api/generado/modelos';
+import { useSinCaja } from '@/compartido/caja-abierta';
 import { falloLaCarga } from '@/compartido/consulta';
 import { formatearHora, formatearSoles } from '@/compartido/formato';
 import { Permisos } from '@/compartido/permisos';
 import { cn } from '@/compartido/utils';
 import { AvisoAlSalir } from '@/components/aviso-al-salir';
+import { AvisoSinCaja } from '@/components/aviso-sin-caja';
 import { EstadoDeError } from '@/components/estado-de-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -41,6 +43,7 @@ import { ESTADO_PEDIDO } from '../estados';
 /**
  * PA-06 · Tomar pedido (comanda). Tres rutas, una pantalla:
  *  - /salon/mesas/{mesaId}/nuevo y /salon/para-llevar/nuevo: comanda en borrador, sin pedido (RF-07).
+ *    Sin caja abierta conserva los platos y no se puede enviar (RF-24); se reactiva sola.
  *  - /salon/pedidos/{pedidoId}: el pedido, que se actualiza cada 10 s (RF-08).
  * La `key` reinicia el estado (el borrador) al pasar de un pedido a otro.
  */
@@ -67,6 +70,8 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
   const queryClient = useQueryClient();
   const puedeCrear = useTienePermiso(Permisos.PedidosCrear);
   const puedeCancelar = useTienePermiso(Permisos.PedidosCancelar);
+  const operaCaja = useTienePermiso(Permisos.CajaOperar);
+  const sinCaja = useSinCaja({ habilitado: !pedidoId }); // solo al abrir: un pedido ya abierto sigue igual
   const borrador = useBorrador();
   const invalidarSalon = useInvalidarSalon();
   const traducir = useErroresDelPedido(pedidoId);
@@ -273,7 +278,7 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
             <Button
               size="lg"
               className="w-full"
-              disabled={ocupado || borrador.cantidad === 0}
+              disabled={ocupado || sinCaja || borrador.cantidad === 0}
               onClick={enviar}
             >
               {crear.isPending || agregar.isPending
@@ -348,7 +353,10 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
         )}
       </header>
 
-      {aviso && <AvisoDeLaComanda aviso={aviso} ocupado={ocupado} onReintentar={enviar} />}
+      {sinCaja && <AvisoSinCaja operaCaja={operaCaja} />}
+      {aviso && (
+        <AvisoDeLaComanda aviso={aviso} ocupado={ocupado || sinCaja} onReintentar={enviar} />
+      )}
 
       {editable ? (
         <>

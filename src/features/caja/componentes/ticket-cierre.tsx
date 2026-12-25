@@ -37,6 +37,11 @@ export function TicketCierre({ turno, local }: { turno: TurnoDto; local: string 
           fuerte
         />
       )}
+      <SeparadorTicket />
+      <FilaTicket
+        izquierda="Pedidos abiertos en el turno"
+        derecha={String(turno.atendido.pedidos)}
+      />
       {turno.observaciones && (
         <>
           <SeparadorTicket />
