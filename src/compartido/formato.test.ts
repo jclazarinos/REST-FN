@@ -13,6 +13,7 @@ const {
   contarPersonas,
   diaEnLima,
   formatearDia,
+  formatearDiaMes,
   formatearFecha,
   formatearFechaHora,
   formatearHora,
@@ -45,6 +46,7 @@ describe('RF-06 Fechas en hora de Lima', () => {
     // 03:00 UTC del 19 = 22:00 del 18 en Lima: el pedido es del 18.
     const instante = '2026-12-19T03:00:00Z';
     expect(formatearFecha(instante)).toBe('18/12/2026');
+    expect(formatearDiaMes(instante)).toBe('18/12');
     expect(formatearHora(instante)).toBe('22:00');
     expect(diaEnLima(instante)).toBe('2026-12-18');
     expect(hoyEnLima(new Date(instante))).toBe('2026-12-18');

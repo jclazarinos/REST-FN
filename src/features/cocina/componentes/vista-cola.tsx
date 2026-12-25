@@ -5,7 +5,7 @@ import { useAhora } from '@/compartido/reloj';
 import { Badge } from '@/components/ui/badge';
 import { useTienePermiso } from '@/features/auth';
 import { useCola } from '../consultas';
-import { estaDemorado, minutosDesde } from '../espera';
+import { estaDemorado, formatearEsperaEnCola, minutosDesde } from '../espera';
 import { BotonAvanzar } from './boton-avanzar';
 import { ListaEnvios } from './lista-envios';
 import { TarjetaEnvio } from './tarjeta-envio';
@@ -25,10 +25,13 @@ export function VistaCola() {
           <TarjetaEnvio
             key={envio.clave}
             envio={envio}
+            ahora={ahora}
             destacada={demorado}
             lateral={
               <>
-                <span className="text-lg font-medium tabular-nums">{minutos} min</span>
+                <span className="text-lg font-medium tabular-nums">
+                  {formatearEsperaEnCola(minutos)}
+                </span>
                 {demorado && (
                   <Badge variant="advertencia">
                     <Clock aria-hidden />

@@ -1,7 +1,7 @@
 import { onlineManager } from '@tanstack/react-query';
 import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getGetApiMesasQueryKey } from '@/api/generado/endpoints/mesas/mesas';
 import {
   getGetApiPedidosQueryKey,
@@ -66,6 +66,10 @@ const enElPase = (name: string) => screen.findByRole('listitem', { name });
 const boton = (name: RegExp) => screen.findByRole('button', { name });
 const pausa = () => new Promise((ok) => setTimeout(ok, 80));
 
+/** Los platos de ejemplo son del 22/12: sin fijar el día, sus tarjetas llevarían fecha (RF-19). Los temporizadores siguen reales. */
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-22T18:12:00Z') });
+});
 afterEach(() => {
   vi.useRealTimers();
   onlineManager.setOnline(true);
@@ -89,6 +93,28 @@ describe('PA-19 Pase', () => {
     const ceviche = within(tarjeta).getByRole('listitem', { name: '1 × Ceviche' });
     expect(within(ceviche).getByText('Listo hace 8 min')).toBeInTheDocument();
     expect(new Set(lecturas)).toEqual(new Set(['Listo'])); // la cola no se consulta
+  });
+
+  it('Un_pedido_de_un_dia_anterior_muestra_su_fecha_y_la_espera_en_dias', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date('2026-12-23T19:28:00Z') });
+    conSesion();
+    paseEnElServidor([
+      listo('a', { pedidoNumero: 1 }), // de ayer
+      listo('b', {
+        pedidoId: 'pedido-hoy',
+        pedidoNumero: 1,
+        creadoEn: '2026-12-23T15:00:00Z',
+        listoEn: '2026-12-23T16:20:00Z',
+      }),
+    ]);
+    abrirPase();
+
+    const deAyer = await enElPase('Pedido 1 del 22/12, Salón · Mesa 4');
+    expect(within(deAyer).getByRole('heading')).toHaveTextContent(/^#1 · 22\/12$/);
+    expect(within(deAyer).getByText('Listo hace 1 día')).toBeInTheDocument();
+    const deHoy = await enElPase('Pedido 1, Salón · Mesa 4');
+    expect(within(deHoy).getByRole('heading')).toHaveTextContent(/^#1$/);
+    expect(within(deHoy).getByText('Listo hace 3 h')).toBeInTheDocument();
   });
 
   it('Entregar_saca_el_plato_del_pase_e_invalida_mesas_y_pedidos', async () => {

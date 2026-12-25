@@ -3,7 +3,7 @@ import { useAhora } from '@/compartido/reloj';
 import { useSesion, useTienePermiso } from '@/features/auth';
 import { usePase } from '../consultas';
 import type { Envio } from '../envios';
-import { minutosDesde } from '../espera';
+import { formatearEspera, minutosDesde } from '../espera';
 import { BotonEntregar } from './boton-entregar';
 import { ListaEnvios } from './lista-envios';
 import { TarjetaEnvio } from './tarjeta-envio';
@@ -31,11 +31,12 @@ export function VistaPase() {
         <TarjetaEnvio
           key={envio.clave}
           envio={envio}
+          ahora={ahora}
           lateral={<span className="max-w-full font-medium break-words">{envio.mesero}</span>}
           pie={(plato) => (
             <>
               <span className="text-muted-foreground tabular-nums">
-                Listo hace {minutosDesde(plato.listoEn ?? plato.creadoEn, ahora)} min
+                Listo hace {formatearEspera(minutosDesde(plato.listoEn ?? plato.creadoEn, ahora))}
               </span>
               {envio.tipo === 'Delivery' ? (
                 <span className="font-medium">Sale al despachar</span>

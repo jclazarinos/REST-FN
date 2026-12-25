@@ -2,7 +2,7 @@ import { onlineManager } from '@tanstack/react-query';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EstadoCocina, PlatoCocinaDto } from '@/api/generado/modelos';
 import { config } from '@/compartido/config';
 import { iniciarSesion } from '@/features/auth';
@@ -64,6 +64,10 @@ const problema = (status: number, detail?: string) =>
 const tarjetas = () => screen.findAllByRole('listitem', { name: /^Pedido / });
 const boton = (name: RegExp) => screen.findByRole('button', { name });
 
+/** Los platos de ejemplo son del 22/12: sin fijar el día, sus tarjetas llevarían fecha (RF-19). Los temporizadores siguen reales. */
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-22T18:12:00Z') });
+});
 afterEach(() => {
   vi.useRealTimers();
   onlineManager.setOnline(true);
@@ -232,6 +236,47 @@ describe('RF-17 Tiempo de espera en la cola', () => {
     cocinaEnElServidor([plato('a', { creadoEn: ENVIADO })]);
     renderizarApp('/cocina');
     expect(await screen.findByText('0 min')).toBeInTheDocument();
+  });
+});
+
+describe('RF-19 Fecha en pedidos de días anteriores', () => {
+  it('Un_pedido_de_hoy_no_muestra_fecha', async () => {
+    conSesion();
+    cocinaEnElServidor([plato('a')]);
+    renderizarApp('/cocina');
+    const [tarjeta] = await tarjetas();
+    expect(tarjeta).toHaveAccessibleName('Pedido 12, Salón · Mesa 4');
+    expect(within(tarjeta!).getByRole('heading')).toHaveTextContent(/^#12$/);
+  });
+
+  it('El_cambio_de_dia_sigue_la_hora_de_Lima', async () => {
+    // 04:59:40 UTC del 23 = 23:59:40 del 22 en Lima: en UTC ya cambió el día, en Lima todavía no.
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date('2026-12-23T04:59:40Z') });
+    conSesion();
+    cocinaEnElServidor([plato('a', { creadoEn: '2026-12-22T18:00:00Z' })]);
+    renderizarApp('/cocina');
+    const [tarjeta] = await tarjetas();
+    expect(within(tarjeta!).getByRole('heading')).toHaveTextContent(/^#12$/);
+
+    await vi.advanceTimersByTimeAsync(30_000); // pasa la medianoche sin recargar
+    expect(within(tarjeta!).getByRole('heading')).toHaveTextContent(/^#12 · 22\/12$/);
+    expect(tarjeta).toHaveAccessibleName('Pedido 12 del 22/12, Salón · Mesa 4');
+  });
+});
+
+describe('RF-20 Espera larga en la cola', () => {
+  it.each([
+    ['2026-12-22T21:10:00Z', 'hace 3 h'],
+    ['2026-12-23T18:00:00Z', 'hace 1 día'],
+    ['2026-12-24T18:00:00Z', 'hace 2 días'],
+  ])('La_cola_a_las_%s_dice_%s_y_sigue_demorado', async (ahora, texto) => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date(ahora) });
+    conSesion();
+    cocinaEnElServidor([plato('a')]);
+    renderizarApp('/cocina');
+    const [tarjeta] = await tarjetas();
+    expect(within(tarjeta!).getByText(texto)).toBeInTheDocument();
+    expect(within(tarjeta!).getByText('Demorado')).toBeInTheDocument();
   });
 });
 

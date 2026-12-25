@@ -26,6 +26,11 @@ const fecha = new Intl.DateTimeFormat(IDIOMA, {
   month: '2-digit',
   year: 'numeric',
 });
+const diaMes = new Intl.DateTimeFormat(IDIOMA, {
+  timeZone: ZONA,
+  day: '2-digit',
+  month: '2-digit',
+});
 const hora = new Intl.DateTimeFormat(IDIOMA, {
   timeZone: ZONA,
   hour: '2-digit',
@@ -60,6 +65,11 @@ export function formatearPorcentaje(fraccion: number): string {
 /** Instante → día en Lima: "18/12/2026". */
 export function formatearFecha(instante: Instante): string {
   return fecha.format(aDate(instante));
+}
+
+/** Instante → día y mes en Lima, sin año: "18/12". */
+export function formatearDiaMes(instante: Instante): string {
+  return diaMes.format(aDate(instante));
 }
 
 /** Instante → hora en Lima, 24 h: "20:30". */
