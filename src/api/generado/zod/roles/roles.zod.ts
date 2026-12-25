@@ -25,9 +25,10 @@ export const GetApiRolesResponseItem = zod
     codigo: zod.string().nullable(),
     permisos: zod.array(zod.string()),
     asignaciones: zod.int(),
+    version: zod.int(),
   })
   .describe(
-    'Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\nrol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112).',
+    'Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\nrol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112). Version: se devuelve tal cual al guardar\n(RN-148).',
   );
 export const GetApiRolesResponse = zod.array(GetApiRolesResponseItem);
 
@@ -58,9 +59,10 @@ export const PostApiRolesResponse = zod
     codigo: zod.string().nullable(),
     permisos: zod.array(zod.string()),
     asignaciones: zod.int(),
+    version: zod.int(),
   })
   .describe(
-    'Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\nrol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112).',
+    'Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\nrol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112). Version: se devuelve tal cual al guardar\n(RN-148).',
   );
 
 export const ObtenerRolParams = zod.object({
@@ -76,13 +78,16 @@ export const ObtenerRolResponse = zod
     codigo: zod.string().nullable(),
     permisos: zod.array(zod.string()),
     asignaciones: zod.int(),
+    version: zod.int(),
   })
   .describe(
-    'Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\nrol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112).',
+    'Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\nrol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112). Version: se devuelve tal cual al guardar\n(RN-148).',
   );
 
 /**
- * @summary Renombra el rol y reemplaza sus permisos. Llega al personal en su próximo refresh (≤ 15 min).
+ * @summary Renombra el rol y reemplaza sus permisos. Llega al personal en su próximo refresh (≤ 15 min). 403 si el rol tiene o
+tendría permisos que tú no tienes (RN-147); 409 si cambió desde que lo abriste (RN-148); 422 si le quitas la caja
+con un turno abierto (RN-149).
  */
 export const PutApiRolesIdParams = zod.object({
   id: zod.uuid(),
@@ -95,6 +100,12 @@ export const putApiRolesIdBodyDescripcionMin = 0;
 export const putApiRolesIdBodyDescripcionMax = 200;
 
 export const PutApiRolesIdBody = zod.object({
+  version: zod
+    .int()
+    .nullable()
+    .describe(
+      'La versión que devolvió el rol al abrirlo (RN-148). Si alguien lo cambió después, 409.',
+    ),
   nombre: zod.string().min(putApiRolesIdBodyNombreMin).max(putApiRolesIdBodyNombreMax),
   descripcion: zod
     .string()
@@ -115,9 +126,10 @@ export const PutApiRolesIdResponse = zod
     codigo: zod.string().nullable(),
     permisos: zod.array(zod.string()),
     asignaciones: zod.int(),
+    version: zod.int(),
   })
   .describe(
-    'Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\nrol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112).',
+    'Un rol con sus permisos. Asignaciones = cuántas personas lo tienen en algún local. Codigo: la identidad estable de un\nrol base ("cajero"), aunque lo renombren; null en los roles propios (RN-112). Version: se devuelve tal cual al guardar\n(RN-148).',
   );
 
 export const DeleteApiRolesIdParams = zod.object({

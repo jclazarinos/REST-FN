@@ -1,4 +1,12 @@
-import { Armchair, Building2, ChevronRight, Store, Users, type LucideIcon } from 'lucide-react';
+import {
+  Armchair,
+  Building2,
+  ChevronRight,
+  ShieldCheck,
+  Store,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { Link } from 'react-router';
 import { Permisos, type Permiso } from '@/compartido/permisos';
 import { tienePermiso, useSesion } from '@/features/auth';
@@ -19,6 +27,13 @@ const ACCESOS: Acceso[] = [
     descripcion: 'Quién trabaja aquí, con qué rol, y su acceso.',
     icono: Users,
     permiso: Permisos.UsuariosGestionar,
+  },
+  {
+    ruta: '/administracion/roles',
+    titulo: 'Roles y permisos',
+    descripcion: 'Qué puede hacer cada rol, en todas las sedes.',
+    icono: ShieldCheck,
+    permiso: Permisos.RolesGestionar,
   },
   {
     ruta: '/administracion/mesas',
@@ -43,7 +58,7 @@ const ACCESOS: Acceso[] = [
   },
 ];
 
-/** Sección /administracion (PA-03): los accesos que la sesión puede usar. Los roles llegan después. */
+/** Sección /administracion (PA-03): los accesos que la sesión puede usar. */
 export function AdministracionPagina() {
   const sesion = useSesion();
   const visibles = ACCESOS.filter((a) => tienePermiso(sesion, a.permiso));
@@ -69,9 +84,6 @@ export function AdministracionPagina() {
             </li>
           ))}
         </ul>
-      )}
-      {tienePermiso(sesion, Permisos.RolesGestionar) && (
-        <p className="text-sm text-muted-foreground">Los roles y sus permisos llegan pronto.</p>
       )}
     </main>
   );
