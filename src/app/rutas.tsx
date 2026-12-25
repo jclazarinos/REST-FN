@@ -22,6 +22,7 @@ import { LocalesPagina, LocalPagina } from '@/features/locales';
 import { MesasPagina } from '@/features/mesas';
 import { PersonalPagina, PersonaPagina } from '@/features/personal';
 import { PromocionesPagina, PromocionPagina } from '@/features/promociones';
+import { ReportesPagina } from '@/features/reportes';
 import { AgendaPagina, ReservaPagina } from '@/features/reservas';
 import { Permisos, type Permiso } from '@/compartido/permisos';
 import { ComandaPagina, PedidosDeHoyPagina, PlanoSalonPagina } from '@/features/salon';
@@ -31,20 +32,19 @@ import { CartaSeccion } from './carta-seccion';
 import { InicioPagina } from './inicio-pagina';
 import { Layout } from './layout';
 import { NoEncontradoPagina } from './no-encontrado-pagina';
-import { ProximamentePagina } from './proximamente-pagina';
 import { RaizApp } from './raiz-app';
-import { SECCIONES } from './secciones';
+import { SECCIONES, type RutaDeSeccion } from './secciones';
 
 /**
  * Árbol de rutas. Se exporta como datos para que los tests lo monten en memoria.
  *
  * Acceso (PA-03 · RF-03): todo lo que no es /login va dentro de <RutaProtegida>. Cada sección usa la MISMA lista
- * de permisos que su ítem de menú (app/secciones.ts), así el menú y la ruta no se desincronizan. Cuando un módulo
- * exista, su sección cambia ProximamentePagina por la página que exporta su index.ts.
+ * de permisos que su ítem de menú (app/secciones.ts), así el menú y la ruta no se desincronizan.
  * Todo cuelga de <RaizApp> (vaciar la caché al cambiar de local o cerrar la sesión, PA-02 y PA-04).
  */
-/** Las secciones que ya tienen módulo: su página reemplaza a "próximamente". */
-const PAGINAS: Partial<Record<string, ReactNode>> = {
+/** La página de cada sección del menú: si a una le falta, no compila. */
+const PAGINAS: Record<RutaDeSeccion, ReactNode> = {
+  '/': <InicioPagina />,
   '/salon': <PlanoSalonPagina />,
   '/cocina': <CocinaPagina />,
   '/delivery': <PanelDeliveryPagina />,
@@ -54,6 +54,7 @@ const PAGINAS: Partial<Record<string, ReactNode>> = {
   '/carta': <CartaSeccion />,
   '/clientes': <ClientesPagina />,
   '/promociones': <PromocionesPagina />,
+  '/reportes': <ReportesPagina />,
   '/administracion': <AdministracionPagina />,
 };
 
@@ -209,7 +210,7 @@ const rutasDeLaApp: RouteObject[] = [
       {
         element: <Layout />,
         children: [
-          { path: '/', element: <InicioPagina /> },
+          { path: '/', element: PAGINAS['/'] },
           { path: '/mi-cuenta', element: <MiCuentaPagina /> }, // PA-37: cualquier persona con sesión
           ...rutasDelSalon(),
           ...rutasDeCaja(),
@@ -248,11 +249,7 @@ const rutasDeLaApp: RouteObject[] = [
           ...rutasDeGestion(),
           ...SECCIONES.filter((s) => s.ruta !== '/').map((s) => ({
             path: s.ruta,
-            element: (
-              <RutaProtegida permiso={s.permisos}>
-                {PAGINAS[s.ruta] ?? <ProximamentePagina seccion={s} />}
-              </RutaProtegida>
-            ),
+            element: <RutaProtegida permiso={s.permisos}>{PAGINAS[s.ruta]}</RutaProtegida>,
           })),
         ],
       },

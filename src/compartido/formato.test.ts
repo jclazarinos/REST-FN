@@ -16,12 +16,22 @@ const {
   formatearFecha,
   formatearFechaHora,
   formatearHora,
+  formatearNumero,
+  formatearPorcentaje,
   formatearSoles,
   hoyEnLima,
   instanteDeLima,
   leerDia,
   sumarDias,
 } = await import('./formato');
+
+describe('Cantidades y porcentajes', () => {
+  it('Formatea_cantidades_y_porcentajes', () => {
+    expect(formatearNumero(1200)).toBe('1,200');
+    expect(formatearPorcentaje(0.3819)).toBe('38.2%');
+    expect(formatearPorcentaje(1)).toBe('100%');
+  });
+});
 
 describe('RF-06 Fechas en hora de Lima', () => {
   it('Formatea_una_fecha_UTC_en_hora_de_Lima', () => {
