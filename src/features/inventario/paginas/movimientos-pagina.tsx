@@ -27,6 +27,7 @@ const OPCIONES: { valor: string; texto: string; tipo?: TipoMovimiento }[] = [
   { valor: 'ventas', texto: 'Ventas', tipo: 'Venta' },
   { valor: 'mermas', texto: 'Mermas', tipo: 'Merma' },
   { valor: 'ajustes', texto: 'Ajustes', tipo: 'Ajuste' },
+  { valor: 'anulaciones', texto: 'Platos anulados', tipo: 'Anulacion' },
 ];
 
 /** PA-60 · Ruta /inventario/movimientos (inventario.operar). Todo cambio de stock del local (CU-76), del último al primero. */

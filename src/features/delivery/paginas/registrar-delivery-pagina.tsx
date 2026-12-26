@@ -20,7 +20,14 @@ import { AvisoAlSalir } from '@/components/aviso-al-salir';
 import { AvisoSinCaja } from '@/components/aviso-sin-caja';
 import { Button } from '@/components/ui/button';
 import { useSesion, useTienePermiso } from '@/features/auth';
-import { aDetalles, CartaDelDia, PorEnviar, useAgotados, useBorrador } from '@/features/salon';
+import {
+  aDetalles,
+  CartaDelDia,
+  imprimirLoEnviado,
+  PorEnviar,
+  useAgotados,
+  useBorrador,
+} from '@/features/salon';
 import { CampoTexto } from '@/components/campo-texto';
 import { CamposContacto } from '../componentes/campos-contacto';
 import { useInvalidarDelivery } from '../consultas';
@@ -104,6 +111,7 @@ function Registro() {
           invalidar();
           toast.success(`Delivery n.º ${pedido.numero} registrado: los platos van a cocina.`);
           navigate(`/delivery/${pedido.id}`, { replace: true });
+          imprimirLoEnviado(pedido); // PA-61
         },
         onError: (error) => {
           // Un plato se agotó (RN-24) o cerraron la caja (RN-152) mientras se escribía: lo recargado dice cuál.

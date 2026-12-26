@@ -56,6 +56,18 @@ describe('PA-60 Movimientos', () => {
     await waitFor(() => expect(router.state.location.search).toBe('?tipo=mermas&desde=2026-12-01'));
   });
 
+  it('Platos_anulados_tienen_su_filtro', async () => {
+    const { consultas } = abrir('/inventario/movimientos', [
+      movimiento({ tipo: 'Anulacion', cantidad: 200, motivo: 'Pedido #12: 1 × Lomo saltado' }),
+    ]);
+    expect(await screen.findByRole('list', { name: 'Movimientos' })).toHaveTextContent(
+      /Plato anulado.*\+200 g/,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Platos anulados' }));
+    await waitFor(() => expect(consultas.at(-1)).toContain('Tipo=Anulacion'));
+  });
+
   it('Fechas_al_reves_avisa_y_no_consulta', async () => {
     const { consultas } = abrir('/inventario/movimientos?desde=2026-12-10&hasta=2026-12-01', []);
     expect(await screen.findByText('Debe ser igual o posterior a "Desde".')).toBeInTheDocument();

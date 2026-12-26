@@ -33,6 +33,11 @@ export interface GuardarLocalRequest {
   codigoSunat?: string | null;
   deliveryHabilitado?: boolean;
   reservasHabilitadas?: boolean;
+  /**
+   * RN-162: la cocina marca sus platos en pantalla. Apagada, la comanda solo se imprime y los platos nacen Listo; al
+   * apagarla, los que estaban en cocina pasan a Listo.
+   */
+  pantallaCocina?: boolean;
   /** Desactivar un local lo saca del login; las sesiones abiertas lo pierden en su próximo refresh. */
   activo?: boolean;
 }

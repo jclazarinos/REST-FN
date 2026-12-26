@@ -5610,7 +5610,7 @@
         "tags": [
           "Pedidos"
         ],
-        "summary": "CU-21: Abierto o PorCobrar → Cancelado, con motivo obligatorio (400). Cancela los platos no entregados\ny libera la mesa. Si ya está Pagado o Cancelado: 422.",
+        "summary": "CU-21: Abierto o PorCobrar → Cancelado, con motivo obligatorio (400). Cancela los platos no entregados,\nlibera la mesa y pasa a merma los insumos de todos sus platos (RN-161). Si ya está Pagado o Cancelado: 422.",
         "parameters": [
           {
             "name": "id",
@@ -5711,7 +5711,7 @@
         "tags": [
           "Pedidos"
         ],
-        "summary": "CU-42: quita un plato. Pendiente: basta pedidos.crear y no pide motivo. EnPreparacion o Listo: exige\npedidos.cancelar (403) y motivo (422). Entregado o ya cancelado: 422. El cuerpo puede ir vacío.\nEl permiso depende del estado del plato, por eso lo decide el servicio y no una policy.",
+        "summary": "CU-42 y RN-161: anula un plato enviado, con motivo y diciendo si ya se preparó. Preparado: sus insumos pasan a merma;\nsi no, vuelven al stock. Entregado o ya cancelado: 422.",
         "parameters": [
           {
             "name": "id",
@@ -5736,41 +5736,21 @@
           "content": {
             "application/json": {
               "schema": {
-                "oneOf": [
-                  {
-                    "type": "null"
-                  },
-                  {
-                    "$ref": "#/components/schemas/CancelarDetalleRequest"
-                  }
-                ]
+                "$ref": "#/components/schemas/CancelarDetalleRequest"
               }
             },
             "text/json": {
               "schema": {
-                "oneOf": [
-                  {
-                    "type": "null"
-                  },
-                  {
-                    "$ref": "#/components/schemas/CancelarDetalleRequest"
-                  }
-                ]
+                "$ref": "#/components/schemas/CancelarDetalleRequest"
               }
             },
             "application/*+json": {
               "schema": {
-                "oneOf": [
-                  {
-                    "type": "null"
-                  },
-                  {
-                    "$ref": "#/components/schemas/CancelarDetalleRequest"
-                  }
-                ]
+                "$ref": "#/components/schemas/CancelarDetalleRequest"
               }
             }
-          }
+          },
+          "required": true
         },
         "responses": {
           "200": {
@@ -9157,6 +9137,10 @@
           "reservasHabilitadas": {
             "type": "boolean"
           },
+          "pantallaCocina": {
+            "type": "boolean",
+            "description": "RN-162: la cocina marca sus platos en pantalla. Apagada, la comanda solo se imprime y los platos nacen Listo; al\napagarla, los que estaban en cocina pasan a Listo."
+          },
           "activo": {
             "type": "boolean",
             "description": "Desactivar un local lo saca del login; las sesiones abiertas lo pierden en su próximo refresh."
@@ -9918,18 +9902,25 @@
         "description": "CU-58: la propia contraseña. La actual se pide siempre, aunque haya sesión (un equipo compartido)."
       },
       "CancelarDetalleRequest": {
+        "required": [
+          "motivo",
+          "preparado"
+        ],
         "type": "object",
         "properties": {
           "motivo": {
             "maxLength": 200,
             "minLength": 0,
+            "type": "string"
+          },
+          "preparado": {
             "type": [
               "null",
-              "string"
+              "boolean"
             ]
           }
         },
-        "description": "CU-42. El motivo es opcional en la forma: si el plato sigue Pendiente no hace falta;\nsi cocina ya lo empezó, lo exige la regla de negocio (RN-71, 422)."
+        "description": "CU-42 y RN-161. Preparado dice si la comida se perdió (merma) o vuelve al stock. bool? + [Required]: sin el \"?\", olvidarlo\nllegaría como false y devolvería al stock comida que ya se cocinó."
       },
       "CancelarPedidoRequest": {
         "required": [
@@ -11668,6 +11659,10 @@
           "reservasHabilitadas": {
             "type": "boolean"
           },
+          "pantallaCocina": {
+            "type": "boolean",
+            "description": "RN-162: la cocina marca sus platos en pantalla. Apagada, la comanda solo se imprime y los platos nacen Listo; al\napagarla, los que estaban en cocina pasan a Listo."
+          },
           "activo": {
             "type": "boolean",
             "description": "Desactivar un local lo saca del login; las sesiones abiertas lo pierden en su próximo refresh."
@@ -12173,7 +12168,8 @@
           "nombre",
           "rol",
           "deliveryHabilitado",
-          "reservasHabilitadas"
+          "reservasHabilitadas",
+          "pantallaCocina"
         ],
         "type": "object",
         "properties": {
@@ -12195,9 +12191,12 @@
           },
           "reservasHabilitadas": {
             "type": "boolean"
+          },
+          "pantallaCocina": {
+            "type": "boolean"
           }
         },
-        "description": "Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).\nDeliveryHabilitado (RN-135): el cliente sabe si ofrecer \"Registrar delivery\" (RN-35) sin exigir locales.gestionar. Es\ninformativo y se pone al día al renovar la sesión; quien decide sigue siendo el backend (422 al registrar).\nReservasHabilitadas, igual, para \"Nueva reserva\" (RN-56)."
+        "description": "Un local en el que el usuario puede trabajar, con su rol ahí (null para super admin).\nDeliveryHabilitado (RN-135): el cliente sabe si ofrecer \"Registrar delivery\" (RN-35) sin exigir locales.gestionar. Es\ninformativo y se pone al día al renovar la sesión; quien decide sigue siendo el backend (422 al registrar).\nReservasHabilitadas, igual, para \"Nueva reserva\" (RN-56). PantallaCocina, para mostrar u ocultar Cocina (RN-162)."
       },
       "LocalDto": {
         "required": [
@@ -12208,6 +12207,7 @@
           "codigoSunat",
           "deliveryHabilitado",
           "reservasHabilitadas",
+          "pantallaCocina",
           "activo",
           "creadoEn",
           "actualizadoEn",
@@ -12241,6 +12241,9 @@
             "type": "boolean"
           },
           "reservasHabilitadas": {
+            "type": "boolean"
+          },
+          "pantallaCocina": {
             "type": "boolean"
           },
           "activo": {
@@ -12589,7 +12592,9 @@
           "importe",
           "nota",
           "estadoCocina",
-          "motivoCancelacion"
+          "motivoCancelacion",
+          "requiereCocina",
+          "enviadoEn"
         ],
         "type": "object",
         "properties": {
@@ -12630,8 +12635,16 @@
               "null",
               "string"
             ]
+          },
+          "requiereCocina": {
+            "type": "boolean"
+          },
+          "enviadoEn": {
+            "type": "string",
+            "format": "date-time"
           }
-        }
+        },
+        "description": "EnviadoEn es el mismo en todos los platos de un envío: con él y RequiereCocina la caja o el mozo imprimen su comanda.\nRequiereCocina es de la carta (una gaseosa no va en la comanda), tenga o no el local pantalla de cocina (RN-162)."
       },
       "PedidoDto": {
         "required": [
@@ -14352,7 +14365,8 @@
           "Compra",
           "Venta",
           "Merma",
-          "Ajuste"
+          "Ajuste",
+          "Anulacion"
         ],
         "type": "string",
         "description": "RN-155: por qué cambió el stock."

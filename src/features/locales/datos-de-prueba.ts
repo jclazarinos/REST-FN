@@ -20,6 +20,7 @@ export function crearLocal(cambios: Partial<LocalDto> = {}): LocalDto {
     codigoSunat: '0003',
     deliveryHabilitado: false,
     reservasHabilitadas: true,
+    pantallaCocina: false,
     activo: true,
     creadoEn: '2026-12-01T12:00:00Z',
     actualizadoEn: null,

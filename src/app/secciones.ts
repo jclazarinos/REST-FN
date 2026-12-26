@@ -15,7 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Permisos, type Permiso } from '@/compartido/permisos';
-import { tieneAlguno, useSesion } from '@/features/auth';
+import { tieneAlguno, usePantallaCocina, useSesion } from '@/features/auth';
 
 /**
  * PA-03 · RF-03: las secciones del menú, en orden de operación. Cada una se muestra si la sesión tiene ALGUNO de
@@ -106,8 +106,13 @@ export const SECCIONES: Seccion[] = [
   },
 ];
 
-/** Las secciones que la sesión actual puede usar, en el orden del menú. */
+/** Las secciones que la sesión actual puede usar, en el orden del menú. Cocina, solo si el local usa su pantalla (RN-162). */
 export function useSeccionesVisibles(): Seccion[] {
   const sesion = useSesion();
-  return SECCIONES.filter((s) => s.permisos.length === 0 || tieneAlguno(sesion, s.permisos));
+  const pantallaCocina = usePantallaCocina();
+  return SECCIONES.filter(
+    (s) =>
+      (s.permisos.length === 0 || tieneAlguno(sesion, s.permisos)) &&
+      (s.ruta !== '/cocina' || pantallaCocina),
+  );
 }

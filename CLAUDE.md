@@ -44,6 +44,9 @@ Módulo de referencia: **`features/auth`**. Para crear uno nuevo usa la skill `/
 - **Errores (RF-04):** el mutator lanza `ErrorApi` (status + ProblemDetails). Las pantallas no hacen try/catch.
 - **Permisos (RF-03):** las secciones y rutas se muestran por permiso del JWT, nunca por nombre de rol.
 - **Fechas y montos (RF-06):** siempre en America/Lima y en soles (`S/ 12.50`).
+- **Comanda (PA-61, RN-162):** toda pantalla que envíe platos llama a `imprimirLoEnviado(pedido)` (`@/features/salon`) con la
+  respuesta del servidor. Solo imprime si el local no tiene pantalla de cocina, y en la impresora del equipo que envía.
+  Lo que dependa de esa pantalla se decide con `usePantallaCocina()` (`@/features/auth`).
 - **Seguridad:** prohibido `dangerouslySetInnerHTML` (regla de ESLint).
 
 ## Flujo: primero el Venn Board

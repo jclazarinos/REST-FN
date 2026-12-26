@@ -59,6 +59,8 @@ export function plato(
     nota: null,
     estadoCocina: 'Entregado',
     motivoCancelacion: null,
+    requiereCocina: true,
+    enviadoEn: '2026-12-19T18:05:00Z',
   };
 }
 

@@ -59,4 +59,5 @@ export const TIPOS: Record<
   Venta: { texto: 'Venta', variante: 'secondary' },
   Merma: { texto: 'Merma', variante: 'destructive' },
   Ajuste: { texto: 'Ajuste', variante: 'advertencia' },
+  Anulacion: { texto: 'Plato anulado', variante: 'outline' },
 };

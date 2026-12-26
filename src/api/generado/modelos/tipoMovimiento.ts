@@ -15,4 +15,5 @@ export const TipoMovimiento = {
   Venta: 'Venta',
   Merma: 'Merma',
   Ajuste: 'Ajuste',
+  Anulacion: 'Anulacion',
 } as const;

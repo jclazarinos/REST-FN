@@ -842,8 +842,8 @@ export const getPostApiPedidosIdCancelarUrl = (id: string) => {
 };
 
 /**
- * @summary CU-21: Abierto o PorCobrar → Cancelado, con motivo obligatorio (400). Cancela los platos no entregados
-y libera la mesa. Si ya está Pagado o Cancelado: 422.
+ * @summary CU-21: Abierto o PorCobrar → Cancelado, con motivo obligatorio (400). Cancela los platos no entregados,
+libera la mesa y pasa a merma los insumos de todos sus platos (RN-161). Si ya está Pagado o Cancelado: 422.
  */
 export const postApiPedidosIdCancelar = async (
   id: string,
@@ -909,8 +909,8 @@ export type PostApiPedidosIdCancelarMutationVariables = {
 };
 
 /**
- * @summary CU-21: Abierto o PorCobrar → Cancelado, con motivo obligatorio (400). Cancela los platos no entregados
-y libera la mesa. Si ya está Pagado o Cancelado: 422.
+ * @summary CU-21: Abierto o PorCobrar → Cancelado, con motivo obligatorio (400). Cancela los platos no entregados,
+libera la mesa y pasa a merma los insumos de todos sus platos (RN-161). Si ya está Pagado o Cancelado: 422.
  */
 export const usePostApiPedidosIdCancelar = <
   TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
@@ -939,21 +939,20 @@ export const getPostApiPedidosIdDetallesDetalleIdCancelarUrl = (id: string, deta
 };
 
 /**
- * @summary CU-42: quita un plato. Pendiente: basta pedidos.crear y no pide motivo. EnPreparacion o Listo: exige
-pedidos.cancelar (403) y motivo (422). Entregado o ya cancelado: 422. El cuerpo puede ir vacío.
-El permiso depende del estado del plato, por eso lo decide el servicio y no una policy.
+ * @summary CU-42 y RN-161: anula un plato enviado, con motivo y diciendo si ya se preparó. Preparado: sus insumos pasan a merma;
+si no, vuelven al stock. Entregado o ya cancelado: 422.
  */
 export const postApiPedidosIdDetallesDetalleIdCancelar = async (
   id: string,
   detalleId: string,
-  nullCancelarDetalleRequest?: null | CancelarDetalleRequest,
+  cancelarDetalleRequest: CancelarDetalleRequest,
   options?: Parameters<typeof clienteHttp>[1],
 ): Promise<PedidoDto> => {
   return clienteHttp<PedidoDto>(getPostApiPedidosIdDetallesDetalleIdCancelarUrl(id, detalleId), {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(nullCancelarDetalleRequest),
+    body: JSON.stringify(cancelarDetalleRequest),
   });
 };
 
@@ -1000,20 +999,19 @@ export type PostApiPedidosIdDetallesDetalleIdCancelarMutationResult = NonNullabl
   Awaited<ReturnType<typeof postApiPedidosIdDetallesDetalleIdCancelar>>
 >;
 export type PostApiPedidosIdDetallesDetalleIdCancelarMutationBody =
-  BodyType<null | CancelarDetalleRequest> | undefined;
+  BodyType<CancelarDetalleRequest>;
 export type PostApiPedidosIdDetallesDetalleIdCancelarMutationError = ErrorType<
   ValidationProblemDetails | ProblemDetails
 >;
 export type PostApiPedidosIdDetallesDetalleIdCancelarMutationVariables = {
   id: string;
   detalleId: string;
-  data?: BodyType<null | CancelarDetalleRequest>;
+  data: BodyType<CancelarDetalleRequest>;
 };
 
 /**
- * @summary CU-42: quita un plato. Pendiente: basta pedidos.crear y no pide motivo. EnPreparacion o Listo: exige
-pedidos.cancelar (403) y motivo (422). Entregado o ya cancelado: 422. El cuerpo puede ir vacío.
-El permiso depende del estado del plato, por eso lo decide el servicio y no una policy.
+ * @summary CU-42 y RN-161: anula un plato enviado, con motivo y diciendo si ya se preparó. Preparado: sus insumos pasan a merma;
+si no, vuelven al stock. Entregado o ya cancelado: 422.
  */
 export const usePostApiPedidosIdDetallesDetalleIdCancelar = <
   TError = ErrorType<ValidationProblemDetails | ProblemDetails>,

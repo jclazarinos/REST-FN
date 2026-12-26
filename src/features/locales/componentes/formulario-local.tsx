@@ -62,6 +62,7 @@ const esquema = z.object({
     ),
   deliveryHabilitado: z.boolean(),
   reservasHabilitadas: z.boolean(),
+  pantallaCocina: z.boolean(),
   activo: z.boolean(),
 });
 type Valores = z.infer<typeof esquema>;
@@ -84,6 +85,7 @@ function valoresDe(local: LocalDto | null): Valores {
     codigoSunat: local?.codigoSunat ?? '',
     deliveryHabilitado: local?.deliveryHabilitado ?? false,
     reservasHabilitadas: local?.reservasHabilitadas ?? false,
+    pantallaCocina: local?.pantallaCocina ?? false,
     activo: local?.activo ?? true,
   };
 }
@@ -206,6 +208,11 @@ export function FormularioLocal({ local }: { local: LocalDto | null }) {
             etiqueta="Reservas"
             ayuda="Permite reservar mesas en este local."
             {...form.register('reservasHabilitadas')}
+          />
+          <Interruptor
+            etiqueta="Pantalla de cocina"
+            ayuda="Encendida, la cocina marca sus platos en la pantalla. Apagada, la comanda solo se imprime. Al apagarla, los platos en cocina pasan a listos y no se imprimen."
+            {...form.register('pantallaCocina')}
           />
           <Interruptor
             etiqueta="Local activo"

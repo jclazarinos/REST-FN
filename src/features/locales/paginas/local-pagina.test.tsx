@@ -83,6 +83,7 @@ describe('PA-26 Crear local', () => {
         codigoSunat: null,
         deliveryHabilitado: true,
         reservasHabilitadas: false,
+        pantallaCocina: false, // apagada por defecto (RN-162)
         activo: true,
       },
     ]);
@@ -150,6 +151,7 @@ describe('PA-26 Editar local', () => {
         codigoSunat: '0003',
         deliveryHabilitado: true,
         reservasHabilitadas: true,
+        pantallaCocina: false,
         activo: true,
         version: 7,
       },
@@ -161,6 +163,16 @@ describe('PA-26 Editar local', () => {
     await router.navigate(RUTA);
     await userEvent.click(await screen.findByRole('link', { name: /Barranco/ }));
     expect(await screen.findByLabelText('Dirección')).toHaveValue('Av. Nueva 1');
+  });
+
+  it('Pantalla_de_cocina_se_apaga_y_se_guarda', async () => {
+    const { s } = await editar(crearLocal({ pantallaCocina: true }));
+    expect(interruptor('Pantalla de cocina')).toBeChecked();
+    await userEvent.click(interruptor('Pantalla de cocina'));
+    await userEvent.click(boton('Guardar'));
+
+    expect(await screen.findByText('Local guardado.')).toBeInTheDocument();
+    expect(s.cuerpos).toMatchObject([{ pantallaCocina: false }]);
   });
 
   it('Guarda_con_la_version_con_que_se_abrio', async () => {

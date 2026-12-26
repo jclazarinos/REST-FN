@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -40,6 +40,25 @@ describe('PA-03 (b) Cabecera y menú por permisos', () => {
 
     await screen.findByRole('heading', { name: 'Hola, Ana Torres' });
     expect(etiquetasDe(menuPrincipal())).toEqual(['Inicio', 'Cocina', 'Carta']);
+  });
+
+  it('Sin_pantalla_no_aparece_Cocina', async () => {
+    iniciarSesion(
+      crearAuth({
+        local: { ...localPrincipal, pantallaCocina: false },
+        permisos: permisosDeRol.mesero,
+      }),
+    );
+    const router = renderizarApp('/');
+
+    await screen.findByRole('heading', { name: 'Hola, Ana Torres' });
+    expect(etiquetasDe(menuPrincipal())).toEqual(['Inicio', 'Salón']);
+    expect(etiquetasDe(menuInferior())).toEqual(['Inicio', 'Salón']);
+    // Por la dirección se llega, pero no consulta la cola: explica por qué está vacía.
+    await act(() => router.navigate('/cocina'));
+    expect(await screen.findByRole('note')).toHaveTextContent(
+      'Este local trabaja sin pantalla de cocina',
+    );
   });
 
   it('Super_admin_ve_todo', async () => {

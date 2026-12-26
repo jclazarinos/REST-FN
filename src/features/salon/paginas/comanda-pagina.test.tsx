@@ -211,50 +211,10 @@ describe('PA-06 Tomar pedido', () => {
     expect(await within(enviado('1 × Lomo saltado')).findByText('Entregado')).toBeInTheDocument();
   });
 
-  it('Quitar_plato_pendiente_sin_motivo', async () => {
-    conSesion(permisosDeRol.mesero);
+  it('Anular_pide_motivo_y_si_se_preparo', async () => {
+    conSesion(permisosDeRol.cajero);
     cartaEnElServidor();
-    pedidoEnElServidor(
-      pedido({ detalles: [detalle(), detalle({ id: 'det-2', producto: 'Ceviche' })] }),
-    );
-    const cuerpos = alEnviar(
-      '/api/pedidos/pedido-12/detalles/det-1/cancelar',
-      pedido({
-        detalles: [
-          detalle({ estadoCocina: 'Cancelado' }),
-          detalle({ id: 'det-2', producto: 'Ceviche' }),
-        ],
-      }),
-    );
-    await abrirPedido();
-
-    await usuario.click(
-      within(enviado('1 × Lomo saltado')).getByRole('button', { name: 'Quitar' }),
-    );
-    const dialogo = await screen.findByRole('alertdialog', { name: '¿Quitar 1 × Lomo saltado?' });
-    expect(within(dialogo).queryByRole('textbox')).not.toBeInTheDocument();
-    await usuario.click(within(dialogo).getByRole('button', { name: 'Quitar plato' }));
-
-    expect(await within(enviado('1 × Lomo saltado')).findByText('Cancelado')).toBeInTheDocument();
-    expect(cuerpos).toEqual([{ motivo: null }]);
-  });
-
-  it('Quitar_plato_empezado_exige_permiso_y_motivo', async () => {
-    cartaEnElServidor();
-    const enCocina = pedido({ detalles: [detalle({ estadoCocina: 'EnPreparacion' })] });
-    pedidoEnElServidor(enCocina);
-
-    conSesion(permisosDeRol.mesero); // sin pedidos.cancelar: el botón ni aparece
-    await abrirPedido(enCocina);
-    expect(
-      within(enviado('1 × Lomo saltado')).queryByRole('button', { name: 'Quitar' }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('Quitar_plato_empezado_con_permiso_pide_el_motivo', async () => {
-    conSesion(permisosDeRol.administradorLocal);
-    cartaEnElServidor();
-    pedidoEnElServidor(pedido({ detalles: [detalle({ estadoCocina: 'EnPreparacion' })] }));
+    pedidoEnElServidor(pedido({ detalles: [detalle({ estadoCocina: 'Listo' })] }));
     const cuerpos = alEnviar(
       '/api/pedidos/pedido-12/detalles/det-1/cancelar',
       pedido({
@@ -264,19 +224,71 @@ describe('PA-06 Tomar pedido', () => {
     await abrirPedido();
 
     await usuario.click(
-      within(enviado('1 × Lomo saltado')).getByRole('button', { name: 'Quitar' }),
+      within(enviado('1 × Lomo saltado')).getByRole('button', { name: 'Anular' }),
     );
-    const dialogo = await screen.findByRole('alertdialog');
-    const confirmar = within(dialogo).getByRole('button', { name: 'Quitar plato' });
-    expect(confirmar).toBeDisabled();
+    const dialogo = await screen.findByRole('alertdialog', { name: '¿Anular 1 × Lomo saltado?' });
+    const confirmar = within(dialogo).getByRole('button', { name: 'Anular plato' });
     await usuario.type(
       within(dialogo).getByRole('textbox', { name: 'Motivo' }),
       '  Se fue el cliente ',
     );
+    expect(confirmar).toBeDisabled(); // falta decir si se preparó: no hay respuesta por defecto
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Sí, va a merma' }));
     await usuario.click(confirmar);
 
     expect(await screen.findByText('Motivo: Se fue el cliente')).toBeInTheDocument();
-    expect(cuerpos).toEqual([{ motivo: 'Se fue el cliente' }]);
+    expect(cuerpos).toEqual([{ motivo: 'Se fue el cliente', preparado: true }]);
+  });
+
+  it('Anular_un_plato_sin_preparar_lo_dice_y_exige_motivo', async () => {
+    conSesion(permisosDeRol.administradorLocal);
+    cartaEnElServidor();
+    pedidoEnElServidor(pedido());
+    const cuerpos = alEnviar(
+      '/api/pedidos/pedido-12/detalles/det-1/cancelar',
+      pedido({ detalles: [detalle({ estadoCocina: 'Cancelado' })] }),
+    );
+    await abrirPedido();
+
+    await usuario.click(
+      within(enviado('1 × Lomo saltado')).getByRole('button', { name: 'Anular' }),
+    );
+    const dialogo = await screen.findByRole('alertdialog');
+    await usuario.click(within(dialogo).getByRole('button', { name: 'No, vuelve al stock' }));
+    const confirmar = within(dialogo).getByRole('button', { name: 'Anular plato' });
+    await usuario.type(within(dialogo).getByRole('textbox', { name: 'Motivo' }), '   ');
+    expect(confirmar).toBeDisabled();
+    await usuario.type(within(dialogo).getByRole('textbox', { name: 'Motivo' }), 'Error de mesa');
+    await usuario.click(confirmar);
+
+    expect(await within(enviado('1 × Lomo saltado')).findByText('Cancelado')).toBeInTheDocument();
+    expect(cuerpos).toEqual([{ motivo: 'Error de mesa', preparado: false }]);
+  });
+
+  it('El_mozo_no_puede_anular_un_plato_enviado', async () => {
+    conSesion(permisosDeRol.mesero); // sin pedidos.anular_plato
+    cartaEnElServidor();
+    pedidoEnElServidor(pedido());
+    await abrirPedido();
+    expect(
+      within(enviado('1 × Lomo saltado')).queryByRole('button', { name: /Anular|Quitar/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('Un_plato_entregado_o_cancelado_ya_no_se_anula', async () => {
+    conSesion(permisosDeRol.administradorLocal);
+    cartaEnElServidor();
+    pedidoEnElServidor(
+      pedido({
+        detalles: [
+          detalle({ estadoCocina: 'Entregado' }),
+          detalle({ id: 'det-2', producto: 'Ceviche', estadoCocina: 'Cancelado' }),
+        ],
+      }),
+    );
+    await abrirPedido();
+    expect(enviado('1 × Ceviche')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Anular' })).not.toBeInTheDocument();
   });
 
   it('Pedir_la_cuenta_oculta_la_carta', async () => {

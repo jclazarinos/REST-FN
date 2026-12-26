@@ -34,6 +34,7 @@ export const GetApiLocalesResponse = zod
           codigoSunat: zod.string().nullable(),
           deliveryHabilitado: zod.boolean(),
           reservasHabilitadas: zod.boolean(),
+          pantallaCocina: zod.boolean(),
           activo: zod.boolean(),
           creadoEn: zod.iso.datetime({ offset: true }),
           actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
@@ -75,6 +76,12 @@ export const PostApiLocalesBody = zod
       .describe('Código de anexo SUNAT: 4 dígitos (p. ej. "0001").'),
     deliveryHabilitado: zod.boolean().optional(),
     reservasHabilitadas: zod.boolean().optional(),
+    pantallaCocina: zod
+      .boolean()
+      .optional()
+      .describe(
+        'RN-162: la cocina marca sus platos en pantalla. Apagada, la comanda solo se imprime y los platos nacen Listo; al\napagarla, los que estaban en cocina pasan a Listo.',
+      ),
     activo: zod
       .boolean()
       .optional()
@@ -95,6 +102,7 @@ export const PostApiLocalesResponse = zod
     codigoSunat: zod.string().nullable(),
     deliveryHabilitado: zod.boolean(),
     reservasHabilitadas: zod.boolean(),
+    pantallaCocina: zod.boolean(),
     activo: zod.boolean(),
     creadoEn: zod.iso.datetime({ offset: true }),
     actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
@@ -115,6 +123,7 @@ export const ObtenerLocalResponse = zod
     codigoSunat: zod.string().nullable(),
     deliveryHabilitado: zod.boolean(),
     reservasHabilitadas: zod.boolean(),
+    pantallaCocina: zod.boolean(),
     activo: zod.boolean(),
     creadoEn: zod.iso.datetime({ offset: true }),
     actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),
@@ -162,6 +171,12 @@ export const PutApiLocalesIdBody = zod.object({
     .describe('Código de anexo SUNAT: 4 dígitos (p. ej. "0001").'),
   deliveryHabilitado: zod.boolean().optional(),
   reservasHabilitadas: zod.boolean().optional(),
+  pantallaCocina: zod
+    .boolean()
+    .optional()
+    .describe(
+      'RN-162: la cocina marca sus platos en pantalla. Apagada, la comanda solo se imprime y los platos nacen Listo; al\napagarla, los que estaban en cocina pasan a Listo.',
+    ),
   activo: zod
     .boolean()
     .optional()
@@ -179,6 +194,7 @@ export const PutApiLocalesIdResponse = zod
     codigoSunat: zod.string().nullable(),
     deliveryHabilitado: zod.boolean(),
     reservasHabilitadas: zod.boolean(),
+    pantallaCocina: zod.boolean(),
     activo: zod.boolean(),
     creadoEn: zod.iso.datetime({ offset: true }),
     actualizadoEn: zod.iso.datetime({ offset: true }).nullable(),

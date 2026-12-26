@@ -18,6 +18,7 @@ export const Permisos = {
   PedidosCrear: 'pedidos.crear',
   PedidosVerTodos: 'pedidos.ver_todos',
   PedidosCancelar: 'pedidos.cancelar',
+  PedidosAnularPlato: 'pedidos.anular_plato',
   PedidosAplicarDescuento: 'pedidos.aplicar_descuento',
   // Cocina y delivery
   CocinaVer: 'cocina.ver',

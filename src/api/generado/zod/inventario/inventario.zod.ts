@@ -292,7 +292,7 @@ export const PostApiInventarioComprasResponseItem = zod
         'En qué se mide un insumo. Las cantidades van siempre en esta unidad (2 kg de carne = 2000 Gramo).',
       ),
     tipo: zod
-      .enum(['Compra', 'Venta', 'Merma', 'Ajuste'])
+      .enum(['Compra', 'Venta', 'Merma', 'Ajuste', 'Anulacion'])
       .describe('RN-155: por qué cambió el stock.'),
     cantidad: zod.number(),
     stockResultante: zod.number(),
@@ -337,7 +337,7 @@ export const PostApiInventarioMermasResponseItem = zod
         'En qué se mide un insumo. Las cantidades van siempre en esta unidad (2 kg de carne = 2000 Gramo).',
       ),
     tipo: zod
-      .enum(['Compra', 'Venta', 'Merma', 'Ajuste'])
+      .enum(['Compra', 'Venta', 'Merma', 'Ajuste', 'Anulacion'])
       .describe('RN-155: por qué cambió el stock.'),
     cantidad: zod.number(),
     stockResultante: zod.number(),
@@ -396,7 +396,7 @@ export const PostApiInventarioConteosResponseItem = zod
         'En qué se mide un insumo. Las cantidades van siempre en esta unidad (2 kg de carne = 2000 Gramo).',
       ),
     tipo: zod
-      .enum(['Compra', 'Venta', 'Merma', 'Ajuste'])
+      .enum(['Compra', 'Venta', 'Merma', 'Ajuste', 'Anulacion'])
       .describe('RN-155: por qué cambió el stock.'),
     cantidad: zod.number(),
     stockResultante: zod.number(),
@@ -419,7 +419,7 @@ export const getApiInventarioMovimientosQueryTamanoMax = 100;
 
 export const GetApiInventarioMovimientosQueryParams = zod.object({
   InsumoId: zod.uuid().optional(),
-  Tipo: zod.enum(['Compra', 'Venta', 'Merma', 'Ajuste']).optional(),
+  Tipo: zod.enum(['Compra', 'Venta', 'Merma', 'Ajuste', 'Anulacion']).optional(),
   Desde: zod.iso.date().optional(),
   Hasta: zod.iso.date().optional(),
   Pagina: zod
@@ -448,7 +448,7 @@ export const GetApiInventarioMovimientosResponse = zod
               'En qué se mide un insumo. Las cantidades van siempre en esta unidad (2 kg de carne = 2000 Gramo).',
             ),
           tipo: zod
-            .enum(['Compra', 'Venta', 'Merma', 'Ajuste'])
+            .enum(['Compra', 'Venta', 'Merma', 'Ajuste', 'Anulacion'])
             .describe('RN-155: por qué cambió el stock.'),
           cantidad: zod.number(),
           stockResultante: zod.number(),

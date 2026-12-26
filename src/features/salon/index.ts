@@ -11,5 +11,9 @@ export { PorEnviar } from './componentes/por-enviar';
 export { MesasLibres } from './componentes/mesas-libres';
 export { DialogoConfirmacion } from './componentes/dialogo-confirmacion';
 export { PlatosEnviados } from './componentes/platos-enviados';
+// La comanda impresa (PA-61): la impresora va en el armazón; Delivery también envía y reimprime.
+export { imprimirLoEnviado } from './comandas';
+export { ImpresoraDeComandas } from './componentes/impresora-de-comandas';
+export { ReimprimirComandas } from './componentes/reimprimir-comandas';
 // Las mesas del local (PA-34) se agrupan igual que en el plano.
 export { agruparPorZona } from './zonas';

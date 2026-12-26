@@ -3,13 +3,16 @@ import { Link } from 'react-router';
 import type { EntregaResumenDto } from '@/api/generado/modelos';
 import { formatearDia, formatearHora, formatearSoles } from '@/compartido/formato';
 import { Badge } from '@/components/ui/badge';
+import { usePantallaCocina } from '@/features/auth';
 import { ESTADO_COBRO, ESTADO_ENTREGA } from '../estados';
 
 /**
  * PA-20 · Un delivery del panel. Toda la tarjeta abre el detalle (el enlace del número la cubre con `after:`), salvo el
- * teléfono, que queda por encima y llama. Con la entrega Pendiente dice si ya puede salir (RN-75).
+ * teléfono, que queda por encima y llama. Con la entrega Pendiente dice si ya puede salir (RN-75);
+ * sin pantalla de cocina nadie lo sabe (RN-162) y queda en "Por despachar".
  */
 export function TarjetaDelivery({ entrega: e, hoy }: { entrega: EntregaResumenDto; hoy: string }) {
+  const pantallaCocina = usePantallaCocina();
   const entrega = ESTADO_ENTREGA[e.estado];
   const cobro = ESTADO_COBRO[e.estadoPedido];
   return (
@@ -31,7 +34,7 @@ export function TarjetaDelivery({ entrega: e, hoy }: { entrega: EntregaResumenDt
       </div>
 
       <div className="flex flex-wrap gap-1.5">
-        {e.estado !== 'Pendiente' ? (
+        {e.estado !== 'Pendiente' || !pantallaCocina ? (
           <Badge variant={entrega.variante}>{entrega.texto}</Badge>
         ) : e.platosEnCocina > 0 ? (
           <Badge variant="advertencia">

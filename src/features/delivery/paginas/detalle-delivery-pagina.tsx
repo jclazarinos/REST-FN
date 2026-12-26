@@ -22,7 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSesion, useTienePermiso } from '@/features/auth';
-import { DialogoConfirmacion, PlatosEnviados } from '@/features/salon';
+import { DialogoConfirmacion, PlatosEnviados, ReimprimirComandas } from '@/features/salon';
 import { DialogoCorregir } from '../componentes/dialogo-corregir';
 import { DialogoDespachar } from '../componentes/dialogo-despachar';
 import { useDetalle, useInvalidarDelivery } from '../consultas';
@@ -80,7 +80,7 @@ function Detalle({ pedidoId }: { pedidoId: string }) {
 type Dialogo = 'corregir' | 'despachar' | 'entregado' | 'fallido' | 'cobro' | 'cancelar';
 const SIN_ERROR_GLOBAL = { mutation: { meta: { errorEnPantalla: true } } } as const;
 /** Aquí los platos no se entregan uno por uno: salen todos al despachar (RN-76). */
-const SOLO_VER = { entregar: () => false, quitar: () => null };
+const SOLO_VER = { entregar: () => false, anular: () => false };
 const nada = () => undefined;
 
 function Contenido({ pedido, entrega }: { pedido: PedidoDto; entrega: EntregaDto }) {
@@ -159,8 +159,9 @@ function Contenido({ pedido, entrega }: { pedido: PedidoDto; entrega: EntregaDto
             permisos={SOLO_VER}
             ocupado={ocupado}
             onEntregar={nada}
-            onQuitar={nada}
+            onAnular={nada}
           />
+          <ReimprimirComandas pedido={pedido} />
           <dl className="space-y-1 rounded-lg border bg-card p-3 text-sm">
             {pedido.descuento > 0 && (
               <>
@@ -332,8 +333,8 @@ function Contenido({ pedido, entrega }: { pedido: PedidoDto; entrega: EntregaDto
         titulo={`¿Cancelar el delivery n.º ${pedido.numero}?`}
         descripcion={
           entrega.estado === 'Fallido'
-            ? 'No se entregó: se cancela el pedido y no se cobra.'
-            : 'Se cancelan todos sus platos y la entrega.'
+            ? 'No se entregó: se cancela el pedido, no se cobra y sus insumos se cuentan como merma.'
+            : 'Se cancelan todos sus platos y la entrega. Sus insumos se cuentan como merma.'
         }
         accion="Cancelar pedido"
         accionEnCurso="Cancelando…"

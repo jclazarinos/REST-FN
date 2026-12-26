@@ -1,13 +1,14 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { CartaDto } from '@/api/generado/modelos';
 import { config } from '@/compartido/config';
 import { iniciarSesion } from '@/features/auth';
 import { crearAuth, localPrincipal, permisosDeRol } from '@/test/datos';
 import { renderizarApp } from '@/test/renderizar';
 import { servidor } from '@/test/servidor';
+import { delivery } from '../datos-de-prueba';
 
 const url = (ruta: string) => `${config.apiUrl}${ruta}`;
 
@@ -36,6 +37,11 @@ function carta(agotado = false): CartaDto {
     ],
   };
 }
+
+/** Con pantalla de cocina los platos nacen Pendiente. */
+const enCocina = delivery({
+  detalles: delivery().detalles.map((d) => ({ ...d, estadoCocina: 'Pendiente' })),
+});
 
 function problema(status: number, cuerpo: object = {}) {
   return HttpResponse.json(
@@ -69,7 +75,7 @@ async function abrir({
       await delay(20);
       return (
         respuestas[Math.min(cuerpos.length, respuestas.length) - 1]?.() ??
-        HttpResponse.json({ id: 'pedido-9', numero: 9 }, { status: 201 })
+        HttpResponse.json(enCocina, { status: 201 })
       );
     }),
   );
@@ -121,6 +127,22 @@ describe('PA-21 Registrar delivery', () => {
       },
     ]);
     expect(router.state.location.pathname).toBe('/delivery/pedido-9'); // sin pedir confirmación de salida
+  });
+
+  it('Sin_pantalla_de_cocina_imprime_la_comanda', async () => {
+    // Sin pantalla el plato nace Listo (RN-162): así viene en la respuesta.
+    const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
+    await abrir({ respuestas: [() => HttpResponse.json(delivery(), { status: 201 })] });
+    await llenar();
+    await userEvent.click(boton());
+
+    const comanda = await screen.findByRole('article', {
+      name: 'Comanda del pedido n.º 9',
+      hidden: true,
+    });
+    expect(comanda).toHaveTextContent(/Delivery.*2 x.*Lomo saltado/);
+    expect(print).toHaveBeenCalledOnce();
+    print.mockRestore();
   });
 
   it('Datos_invalidos_no_se_envian', async () => {
