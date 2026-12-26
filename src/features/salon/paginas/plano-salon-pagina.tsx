@@ -2,8 +2,10 @@ import { ListOrdered, ShoppingBag } from 'lucide-react';
 import { Link } from 'react-router';
 import { useGetApiMesas } from '@/api/generado/endpoints/mesas/mesas';
 import type { MesaDto } from '@/api/generado/modelos';
+import { useSinCaja } from '@/compartido/caja-abierta';
 import { falloLaCarga } from '@/compartido/consulta';
 import { Permisos } from '@/compartido/permisos';
+import { AvisoSinCaja } from '@/components/aviso-sin-caja';
 import { EstadoDeError } from '@/components/estado-de-error';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,10 +18,13 @@ import { agruparPorZona } from '../zonas';
 /**
  * PA-05 · Ruta /salon. El plano del salón en UNA consulta: GET /api/mesas (CU-16) con el resumen del pedido activo de
  * cada mesa (RN-119), que llega en null si el pedido es de otro mesero y la sesión no tiene pedidos.ver_todos (RN-32).
+ * Sin caja abierta no se abren pedidos nuevos (RF-24): se desactivan las mesas libres y "Para llevar"; lo ya abierto sigue.
  * Se actualiza cada 15 s con la pestaña visible (RF-08). Tablet horizontal primero.
  */
 export function PlanoSalonPagina() {
   const puedeCrear = useTienePermiso(Permisos.PedidosCrear);
+  const operaCaja = useTienePermiso(Permisos.CajaOperar);
+  const sinCaja = useSinCaja({ habilitado: puedeCrear });
   const mesas = useGetApiMesas(undefined, { query: alDia(INTERVALO_PLANO) });
 
   return (
@@ -33,16 +38,24 @@ export function PlanoSalonPagina() {
               Pedidos de hoy
             </Link>
           </Button>
-          {puedeCrear && (
-            <Button asChild>
-              <Link to="/salon/para-llevar/nuevo">
+          {puedeCrear &&
+            (sinCaja ? (
+              <Button disabled>
                 <ShoppingBag aria-hidden />
                 Para llevar
-              </Link>
-            </Button>
-          )}
+              </Button>
+            ) : (
+              <Button asChild>
+                <Link to="/salon/para-llevar/nuevo">
+                  <ShoppingBag aria-hidden />
+                  Para llevar
+                </Link>
+              </Button>
+            ))}
         </div>
       </header>
+
+      {sinCaja && <AvisoSinCaja operaCaja={operaCaja} />}
 
       {mesas.isPending ? (
         <CuadriculaCargando />
@@ -53,7 +66,7 @@ export function PlanoSalonPagina() {
           Aún no hay mesas en este local.
         </p>
       ) : (
-        <Zonas mesas={mesas.data} puedeCrear={puedeCrear} />
+        <Zonas mesas={mesas.data} puedeCrear={puedeCrear && !sinCaja} />
       )}
     </main>
   );

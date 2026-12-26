@@ -98,3 +98,26 @@ export const GetApiReportesMeserosResponseItem = zod
   })
   .describe('CU-51: por quien abrió el pedido (en delivery, quien lo registró).');
 export const GetApiReportesMeserosResponse = zod.array(GetApiReportesMeserosResponseItem);
+
+/**
+ * @summary CU-69: por turno de caja, lo atendido (pedidos nacidos con él abierto) y lo cobrado. Los pedidos sin caja registrada
+van en una fila sin turno: las dos columnas suman el total de ventas.
+ */
+export const GetApiReportesCajasQueryParams = zod.object({
+  Desde: zod.iso.date().optional(),
+  Hasta: zod.iso.date().optional(),
+});
+
+export const GetApiReportesCajasResponseItem = zod
+  .object({
+    turnoId: zod.uuid().nullable(),
+    cajero: zod.string().nullable(),
+    abiertoEn: zod.iso.datetime({ offset: true }).nullable(),
+    pedidos: zod.int(),
+    atendido: zod.number(),
+    cobrado: zod.number(),
+  })
+  .describe(
+    'CU-69 y RN-153: un turno de caja en las ventas del rango. Atendido: total de los pedidos que nacieron con él abierto;\nCobrado: lo que entró en él, de cualquier pedido vendido. TurnoId, Cajero y AbiertoEn van null en la fila de los\npedidos sin caja registrada (anteriores a RN-153).',
+  );
+export const GetApiReportesCajasResponse = zod.array(GetApiReportesCajasResponseItem);

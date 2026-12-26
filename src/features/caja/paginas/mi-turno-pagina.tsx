@@ -7,6 +7,7 @@ import { Link } from 'react-router';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import {
+  getGetApiCajaEstadoQueryKey,
   usePostApiCajaTurnos,
   usePostApiCajaTurnosActualCerrar,
 } from '@/api/generado/endpoints/caja/caja';
@@ -35,14 +36,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { ZonaDeImpresion } from '@/components/zona-de-impresion';
 import { useSesion, useTienePermiso } from '@/features/auth';
-import { CobradoPorMetodo, Dato, ListaDeAjustes } from '../componentes/cuadre-del-turno';
+import { Atendido, CobradoPorMetodo, Dato, ListaDeAjustes } from '../componentes/cuadre-del-turno';
 import { TicketCierre } from '../componentes/ticket-cierre';
 import { describirDiferencia } from '../estados';
 import { claveTurnoActual, useTurnoActual } from '../turno';
 
 /**
  * PA-08 · Ruta /caja. Mi turno de caja: abrirlo (CU-29), ver lo cobrado por método y el efectivo esperado (CU-46) y
- * cerrarlo con el cuadre (CU-30), que se imprime en un ticket de 80 mm (RF-13). Sin turno no se cobra (RF-10).
+ * cerrarlo con el cuadre (CU-30), que se imprime en un ticket de 80 mm (RF-13). Sin turno no se cobra (RF-10). Lo atendido
+ * va aparte de lo cobrado (RF-25). La última caja no se cierra con pedidos sin cobrar (RN-154): el backend dice cuáles.
  */
 export function MiTurnoPagina() {
   const operaCaja = useTienePermiso(Permisos.CajaOperar);
@@ -99,6 +101,7 @@ function AbrirTurno() {
       {
         onSuccess: (turno) => {
           queryClient.setQueryData<TurnoDto | null>(claveTurnoActual(), turno);
+          void queryClient.invalidateQueries({ queryKey: getGetApiCajaEstadoQueryKey() });
           toast.success('Turno abierto.');
         },
         onError: (error) => {
@@ -178,6 +181,7 @@ function TurnoAbierto({ turno, onCerrado }: { turno: TurnoDto; onCerrado: (t: Tu
           />
         </dl>
         <CobradoPorMetodo turno={turno} />
+        <Atendido turno={turno} />
         <ListaDeAjustes
           titulo="Ajustes anotados en este turno"
           ayuda="No cambian tu efectivo esperado."
@@ -225,6 +229,7 @@ function CerrarTurno({ turno, onCerrado }: { turno: TurnoDto; onCerrado: (t: Tur
         onSuccess: (cerradoAhora) => {
           setPorConfirmar(null);
           queryClient.setQueryData<TurnoDto | null>(claveTurnoActual(), null);
+          void queryClient.invalidateQueries({ queryKey: getGetApiCajaEstadoQueryKey() });
           toast.success('Turno cerrado.');
           onCerrado(cerradoAhora);
         },
@@ -355,6 +360,7 @@ function TurnoCerrado({ turno, onAbrirOtro }: { turno: TurnoDto; onAbrirOtro: ()
         />
       </dl>
       <CobradoPorMetodo turno={turno} />
+      <Atendido turno={turno} />
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button size="lg" className="flex-1" onClick={imprimir}>
           <Printer aria-hidden />

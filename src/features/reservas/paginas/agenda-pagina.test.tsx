@@ -423,3 +423,22 @@ describe('PA-48 Registrar llegada', () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe('RF-24 Llegada sin caja abierta', () => {
+  it('Sin_caja_no_se_sienta_la_reserva', async () => {
+    conSesion();
+    enElServidor(reserva());
+    servidor.use(
+      http.get(urlMesas, () => HttpResponse.json([mesa(4)])),
+      http.get(`${config.apiUrl}/api/caja/estado`, () => HttpResponse.json({ abierta: false })),
+    );
+    renderizarApp('/reservas');
+    await userEvent.click(boton(await tarjeta(), 'Llegó')!);
+    const dialogo = await screen.findByRole('alertdialog', { name: 'Llegó Rosa Quispe' });
+
+    expect(await within(dialogo).findByText(/No hay caja abierta/)).toBeInTheDocument();
+    expect(
+      await within(dialogo).findByRole('button', { name: 'Sentar en la mesa 4' }),
+    ).toBeDisabled();
+  });
+});

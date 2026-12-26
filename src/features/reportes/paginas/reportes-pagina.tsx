@@ -4,6 +4,7 @@ import { hoyEnLima } from '@/compartido/formato';
 import { useAhora } from '@/compartido/reloj';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Cajas } from '../componentes/cajas';
 import { Meseros } from '../componentes/meseros';
 import { Productos } from '../componentes/productos';
 import { RangoFechas } from '../componentes/rango-fechas';
@@ -11,11 +12,11 @@ import { Resumen } from '../componentes/resumen';
 import { useActualizarReportes } from '../consultas';
 import { esRango, leerRango, problemaDelRango, type Rango } from '../rango';
 
-const VISTAS = ['resumen', 'productos', 'meseros'];
+const VISTAS = ['resumen', 'productos', 'meseros', 'cajas'];
 
 /**
  * Ruta /reportes (reportes.ver): las ventas del local de la sesión. El rango y la pestaña viven en la URL y el rango vale
- * para las tres. Sin fechas es "hoy", así un enlace guardado no se queda en un día viejo. Solo pide la pestaña abierta,
+ * para las cuatro. Sin fechas es "hoy", así un enlace guardado no se queda en un día viejo. Solo pide la pestaña abierta,
  * y nada si el rango no es válido.
  */
 export function ReportesPagina() {
@@ -47,6 +48,7 @@ export function ReportesPagina() {
           <TabsTrigger value="resumen">Resumen</TabsTrigger>
           <TabsTrigger value="productos">Productos</TabsTrigger>
           <TabsTrigger value="meseros">Meseros</TabsTrigger>
+          <TabsTrigger value="cajas">Cajas</TabsTrigger>
         </TabsList>
         <TabsContent value="resumen">{!problema && <Resumen rango={rango} />}</TabsContent>
         <TabsContent value="productos">
@@ -59,6 +61,7 @@ export function ReportesPagina() {
           )}
         </TabsContent>
         <TabsContent value="meseros">{!problema && <Meseros rango={rango} />}</TabsContent>
+        <TabsContent value="cajas">{!problema && <Cajas rango={rango} />}</TabsContent>
       </Tabs>
     </main>
   );

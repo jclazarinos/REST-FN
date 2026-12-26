@@ -745,3 +745,73 @@ describe('RF-08 Salón al día (comanda)', () => {
     expect(lecturas.total).toBe(2);
   });
 });
+
+describe('RF-24 Comanda sin caja abierta', () => {
+  const MOTIVO =
+    'No hay ninguna caja abierta en este local. Pide que abran caja para tomar pedidos.';
+
+  afterEach(() => vi.useRealTimers());
+
+  function estadoCaja(abierta: boolean) {
+    const s = { abierta, consultas: 0 };
+    servidor.use(
+      http.get(url('/api/caja/estado'), () => {
+        s.consultas++;
+        return HttpResponse.json({ abierta: s.abierta });
+      }),
+    );
+    return s;
+  }
+
+  it('Sin_caja_la_comanda_conserva_los_platos_y_se_reactiva', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    conSesion();
+    cartaEnElServidor();
+    const caja = estadoCaja(true);
+    await abrirMesaLibre();
+    await elegir('Lomo saltado');
+    expect(botonEnviar()).toBeEnabled();
+
+    caja.abierta = false;
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(await screen.findByText(/No hay caja abierta/)).toBeInTheDocument();
+    expect(botonEnviar()).toBeDisabled();
+    expect(porEnviar('Lomo saltado')).toBeInTheDocument();
+
+    caja.abierta = true;
+    await vi.advanceTimersByTimeAsync(15_000);
+    await waitFor(() => expect(botonEnviar()).toBeEnabled());
+    expect(porEnviar('Lomo saltado')).toBeInTheDocument();
+  });
+
+  it('Si_cierran_la_caja_al_enviar_el_422_actualiza_el_aviso', async () => {
+    conSesion();
+    cartaEnElServidor();
+    const caja = estadoCaja(true);
+    const cuerpos = alEnviar('/api/pedidos', problema(422, MOTIVO));
+    await abrirMesaLibre();
+    await elegir('Lomo saltado');
+    await waitFor(() => expect(caja.consultas).toBe(1));
+
+    caja.abierta = false;
+    await usuario.click(botonEnviar());
+
+    expect(await screen.findByText(/No hay caja abierta/)).toBeInTheDocument(); // sin esperar los 15 s
+    expect(cuerpos).toHaveLength(1);
+    expect(botonEnviar()).toBeDisabled();
+    expect(porEnviar('Lomo saltado')).toBeInTheDocument();
+  });
+
+  it('Un_pedido_ya_abierto_sigue_sin_consultar_la_caja', async () => {
+    conSesion();
+    cartaEnElServidor();
+    const caja = estadoCaja(false);
+    pedidoEnElServidor(pedido());
+    await abrirPedido();
+    await elegir('Lomo saltado');
+
+    expect(botonEnviar()).toBeEnabled();
+    expect(caja.consultas).toBe(0);
+    expect(screen.queryByText(/No hay caja abierta/)).not.toBeInTheDocument();
+  });
+});

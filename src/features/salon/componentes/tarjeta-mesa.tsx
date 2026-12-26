@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 
 interface Props {
   mesa: MesaDto;
-  /** pedidos.crear: puede abrir una comanda en una mesa libre. */
+  /** Puede abrir una comanda en una mesa libre: tiene pedidos.crear y hay caja abierta (RF-24). */
   puedeCrear: boolean;
 }
 

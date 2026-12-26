@@ -459,6 +459,36 @@
         }
       }
     },
+    "/api/caja/estado": {
+      "get": {
+        "tags": [
+          "Caja"
+        ],
+        "summary": "CU-68: si el local de la sesión tiene alguna caja abierta (RN-152: sin ella no se abren pedidos nuevos). Lo consulta\ncualquier sesión: el mesero no tiene caja.operar. No dice de quién es la caja ni cuánto hay.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstadoCajaDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/caja/turnos/actual": {
       "get": {
         "tags": [
@@ -504,7 +534,7 @@
         "tags": [
           "Caja"
         ],
-        "summary": "CU-30: cierra mi turno con el efectivo contado; guarda esperado (inicial + efectivo), declarado y diferencia.\nSin turno abierto: 404. Si se guarda un cobro a la vez: 409.",
+        "summary": "CU-30: cierra mi turno con el efectivo contado; guarda esperado (inicial + efectivo), declarado y diferencia.\nSin turno abierto: 404. Si se guarda un cobro a la vez: 409.\nSi es la última caja abierta del local y quedan pedidos sin cobrar: 422 (RN-154).",
         "requestBody": {
           "content": {
             "application/json": {
@@ -568,6 +598,16 @@
           },
           "409": {
             "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {
@@ -6222,6 +6262,67 @@
         }
       }
     },
+    "/api/reportes/cajas": {
+      "get": {
+        "tags": [
+          "Reportes"
+        ],
+        "summary": "CU-69: por turno de caja, lo atendido (pedidos nacidos con él abierto) y lo cobrado. Los pedidos sin caja registrada\nvan en una fila sin turno: las dos columnas suman el total de ventas.",
+        "parameters": [
+          {
+            "name": "Desde",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Hasta",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VentaCajaDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/reservas": {
       "get": {
         "tags": [
@@ -8592,6 +8693,49 @@
           }
         }
       },
+      "AtendidoDto": {
+        "required": [
+          "pedidos",
+          "cancelados",
+          "total",
+          "cobradoAqui",
+          "cobradoEnOtras",
+          "pendiente",
+          "cobradoDeOtros"
+        ],
+        "type": "object",
+        "properties": {
+          "pedidos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cancelados": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          },
+          "cobradoAqui": {
+            "type": "number",
+            "format": "double"
+          },
+          "cobradoEnOtras": {
+            "type": "number",
+            "format": "double"
+          },
+          "pendiente": {
+            "type": "number",
+            "format": "double"
+          },
+          "cobradoDeOtros": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "description": "RN-153: lo que se atendió con este turno abierto, aparte de lo que cobró. Pedidos cuenta también los Cancelados, que no\nsuman en Total. Total = CobradoAqui + CobradoEnOtras + Pendiente. CobradoDeOtros es lo que este turno cobró de pedidos\nnacidos en otra caja (o sin caja registrada): CobradoAqui + CobradoDeOtros = TotalCobrado. No cambia el cuadre (RN-44)."
+      },
       "AuthResponse": {
         "required": [
           "accessToken",
@@ -10221,6 +10365,18 @@
             "format": "date-time"
           }
         }
+      },
+      "EstadoCajaDto": {
+        "required": [
+          "abierta"
+        ],
+        "type": "object",
+        "properties": {
+          "abierta": {
+            "type": "boolean"
+          }
+        },
+        "description": "CU-68: solo sí o no. Lo ve cualquier sesión del local, así que no dice de quién es la caja ni cuánto tiene."
       },
       "EstadoCocina": {
         "enum": [
@@ -12734,7 +12890,8 @@
           "observaciones",
           "totalesPorMetodo",
           "ajustes",
-          "ajustesPosteriores"
+          "ajustesPosteriores",
+          "atendido"
         ],
         "type": "object",
         "properties": {
@@ -12812,6 +12969,9 @@
             "items": {
               "$ref": "#/components/schemas/AjusteDto"
             }
+          },
+          "atendido": {
+            "$ref": "#/components/schemas/AtendidoDto"
           }
         },
         "description": "El turno con lo cobrado por método (CU-46, CU-31 detalle)."
@@ -13011,6 +13171,52 @@
             }
           }
         }
+      },
+      "VentaCajaDto": {
+        "required": [
+          "turnoId",
+          "cajero",
+          "abiertoEn",
+          "pedidos",
+          "atendido",
+          "cobrado"
+        ],
+        "type": "object",
+        "properties": {
+          "turnoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "cajero": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "abiertoEn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "pedidos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "atendido": {
+            "type": "number",
+            "format": "double"
+          },
+          "cobrado": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "description": "CU-69 y RN-153: un turno de caja en las ventas del rango. Atendido: total de los pedidos que nacieron con él abierto;\nCobrado: lo que entró en él, de cualquier pedido vendido. TurnoId, Cajero y AbiertoEn van null en la fila de los\npedidos sin caja registrada (anteriores a RN-153)."
       },
       "VentaMeseroDto": {
         "required": [

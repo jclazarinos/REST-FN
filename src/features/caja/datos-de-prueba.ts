@@ -30,6 +30,15 @@ export function turno(cambios: Partial<TurnoDto> = {}): TurnoDto {
     ],
     ajustes: [],
     ajustesPosteriores: [],
+    atendido: {
+      pedidos: 6,
+      cancelados: 1,
+      total: 400,
+      cobradoAqui: 300.5,
+      cobradoEnOtras: 60,
+      pendiente: 39.5,
+      cobradoDeOtros: 50,
+    },
     ...cambios,
   };
 }

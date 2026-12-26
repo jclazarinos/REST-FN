@@ -123,3 +123,23 @@ describe('PA-39 Detalle de un cierre', () => {
     expect(await screen.findByRole('heading', { name: 'Turno de Ana Torres' })).toBeInTheDocument();
   });
 });
+
+/** El valor de una fila del bloque Atendido. */
+const atendido = (etiqueta: string) =>
+  within(screen.getByRole('region', { name: 'Atendido con esta caja' })).getByText(etiqueta, {
+    selector: 'dt',
+  }).nextElementSibling;
+
+describe('RF-25 Atendido y cobrado, por separado', () => {
+  it('Muestra_lo_atendido_aparte_de_lo_cobrado', async () => {
+    await abrir(cerrado());
+
+    expect(atendido('Pedidos')).toHaveTextContent('6 (1 cancelado)');
+    expect(atendido('Total atendido')).toHaveTextContent('S/ 400.00');
+    expect(atendido('Cobrado en esta caja')).toHaveTextContent('S/ 300.50');
+    expect(atendido('Cobrado en otras cajas')).toHaveTextContent('S/ 60.00');
+    expect(atendido('Pendiente de cobro')).toHaveTextContent('S/ 39.50');
+    expect(screen.getByText(/es de pedidos que no se abrieron/)).toHaveTextContent('S/ 50.00');
+    expect(dato('Total cobrado')).toHaveTextContent('S/ 350.50');
+  });
+});

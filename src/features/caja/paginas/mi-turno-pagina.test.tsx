@@ -190,6 +190,7 @@ describe('RF-13 Ticket de 80 mm', () => {
     expect(ticket).toHaveTextContent('CIERRE DE CAJA');
     expect(ticket).toHaveTextContent('Efectivo (3)S/ 120.50');
     expect(ticket).toHaveTextContent('DiferenciaCuadra');
+    expect(ticket).toHaveTextContent('Pedidos abiertos en el turno6');
     imprimir.mockRestore();
   });
 
@@ -234,5 +235,47 @@ describe('PA-16 Ajustes anotados en el turno', () => {
     expect(
       screen.queryByRole('region', { name: 'Ajustes anotados en este turno' }),
     ).not.toBeInTheDocument();
+  });
+});
+
+/** El valor de una fila del bloque Atendido. */
+const atendido = (etiqueta: string) =>
+  within(screen.getByRole('region', { name: 'Atendido con esta caja' })).getByText(etiqueta, {
+    selector: 'dt',
+  }).nextElementSibling;
+
+describe('RF-25 Atendido y cobrado, por separado', () => {
+  it('Muestra_lo_atendido_aparte_de_lo_cobrado', async () => {
+    conSesion();
+    turnoActual(turno());
+    renderizarApp('/caja');
+    await screen.findByRole('heading', { name: 'Turno abierto' });
+
+    expect(atendido('Pedidos')).toHaveTextContent('6 (1 cancelado)');
+    expect(atendido('Total atendido')).toHaveTextContent('S/ 400.00');
+    expect(atendido('Cobrado en esta caja')).toHaveTextContent('S/ 300.50');
+    expect(atendido('Cobrado en otras cajas')).toHaveTextContent('S/ 60.00');
+    expect(atendido('Pendiente de cobro')).toHaveTextContent('S/ 39.50');
+    expect(screen.getByText(/es de pedidos que no se abrieron/)).toHaveTextContent('S/ 50.00');
+    expect(screen.getByText('Efectivo esperado').nextSibling).toHaveTextContent('S/ 320.50');
+  });
+
+  it('Ultima_caja_con_pedidos_sin_cobrar_muestra_el_motivo', async () => {
+    conSesion();
+    turnoActual(turno());
+    const motivo =
+      'Es la última caja abierta del local y quedan 2 pedidos sin cobrar (#1 del 19/12, #2 del 19/12).';
+    alEnviar('/api/caja/turnos/actual/cerrar', problema(422, motivo));
+    renderizarApp('/caja');
+    await screen.findByRole('heading', { name: 'Turno abierto' });
+    await userEvent.type(screen.getByLabelText('Efectivo contado'), '320.5');
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar turno' }));
+    await userEvent.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Cerrar turno' }),
+    );
+
+    expect(await screen.findByText(motivo)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Turno abierto' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Efectivo contado')).toHaveValue('320.5');
   });
 });

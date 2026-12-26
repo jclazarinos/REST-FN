@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { AjusteDto } from './ajusteDto';
+import type { AtendidoDto } from './atendidoDto';
 import type { TotalPorMetodoDto } from './totalPorMetodoDto';
 
 /**
@@ -30,4 +31,5 @@ export interface TurnoDto {
   totalesPorMetodo: TotalPorMetodoDto[];
   ajustes: AjusteDto[];
   ajustesPosteriores: AjusteDto[];
+  atendido: AtendidoDto;
 }
