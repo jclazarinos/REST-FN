@@ -24,6 +24,7 @@ import type {
   AbrirTurnoRequest,
   CajeroDto,
   CerrarTurnoRequest,
+  EstadoCajaDto,
   GetApiCajaTurnosParams,
   ProblemDetails,
   ResultadoPaginadoOfTurnoResumenDto,
@@ -319,6 +320,145 @@ export function useGetApiCajaTurnos<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getGetApiCajaEstadoUrl = () => {
+  return `/api/caja/estado`;
+};
+
+/**
+ * @summary CU-68: si el local de la sesión tiene alguna caja abierta (RN-152: sin ella no se abren pedidos nuevos). Lo consulta
+cualquier sesión: el mesero no tiene caja.operar. No dice de quién es la caja ni cuánto hay.
+ */
+export const getApiCajaEstado = async (
+  options?: Parameters<typeof clienteHttp>[1],
+): Promise<EstadoCajaDto> => {
+  return clienteHttp<EstadoCajaDto>(getGetApiCajaEstadoUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetApiCajaEstadoQueryKey = () => {
+  const queryKey = [`/api/caja/estado`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getApiCajaEstado>>,
+    ErrorType<ProblemDetails>
+  >;
+};
+
+export const getGetApiCajaEstadoQueryOptions = <
+  TData = Awaited<ReturnType<typeof getApiCajaEstado>>,
+  TError = ErrorType<ProblemDetails>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiCajaEstado>>, TError, TData>>;
+  request?: SecondParameter<typeof clienteHttp>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetApiCajaEstadoQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiCajaEstado>>> = ({ signal }) =>
+    getApiCajaEstado({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getApiCajaEstado>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiCajaEstado>>, TError> };
+};
+
+export type GetApiCajaEstadoQueryResult = NonNullable<Awaited<ReturnType<typeof getApiCajaEstado>>>;
+export type GetApiCajaEstadoQueryError = ErrorType<ProblemDetails>;
+
+/**
+ * @summary CU-68: si el local de la sesión tiene alguna caja abierta (RN-152: sin ella no se abren pedidos nuevos). Lo consulta
+cualquier sesión: el mesero no tiene caja.operar. No dice de quién es la caja ni cuánto hay.
+ */
+export function useGetApiCajaEstado<
+  TData = Awaited<ReturnType<typeof getApiCajaEstado>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiCajaEstado>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiCajaEstado>>,
+          TError,
+          Awaited<ReturnType<typeof getApiCajaEstado>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiCajaEstado>>, TError>;
+};
+/**
+ * @summary CU-68: si el local de la sesión tiene alguna caja abierta (RN-152: sin ella no se abren pedidos nuevos). Lo consulta
+cualquier sesión: el mesero no tiene caja.operar. No dice de quién es la caja ni cuánto hay.
+ */
+export function useGetApiCajaEstado<
+  TData = Awaited<ReturnType<typeof getApiCajaEstado>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiCajaEstado>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiCajaEstado>>,
+          TError,
+          Awaited<ReturnType<typeof getApiCajaEstado>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiCajaEstado>>, TError>;
+};
+/**
+ * @summary CU-68: si el local de la sesión tiene alguna caja abierta (RN-152: sin ella no se abren pedidos nuevos). Lo consulta
+cualquier sesión: el mesero no tiene caja.operar. No dice de quién es la caja ni cuánto hay.
+ */
+export function useGetApiCajaEstado<
+  TData = Awaited<ReturnType<typeof getApiCajaEstado>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiCajaEstado>>, TError, TData>>;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiCajaEstado>>, TError>;
+};
+/**
+ * @summary CU-68: si el local de la sesión tiene alguna caja abierta (RN-152: sin ella no se abren pedidos nuevos). Lo consulta
+cualquier sesión: el mesero no tiene caja.operar. No dice de quién es la caja ni cuánto hay.
+ */
+export function useGetApiCajaEstado<
+  TData = Awaited<ReturnType<typeof getApiCajaEstado>>,
+  TError = ErrorType<ProblemDetails>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiCajaEstado>>, TError, TData>>;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiCajaEstado>>, TError>;
+} {
+  const queryOptions = getGetApiCajaEstadoQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiCajaEstado>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getGetApiCajaTurnosActualUrl = () => {
   return `/api/caja/turnos/actual`;
 };
@@ -464,6 +604,7 @@ export const getPostApiCajaTurnosActualCerrarUrl = () => {
 /**
  * @summary CU-30: cierra mi turno con el efectivo contado; guarda esperado (inicial + efectivo), declarado y diferencia.
 Sin turno abierto: 404. Si se guarda un cobro a la vez: 409.
+Si es la última caja abierta del local y quedan pedidos sin cobrar: 422 (RN-154).
  */
 export const postApiCajaTurnosActualCerrar = async (
   cerrarTurnoRequest: CerrarTurnoRequest,
@@ -528,6 +669,7 @@ export type PostApiCajaTurnosActualCerrarMutationVariables = { data: BodyType<Ce
 /**
  * @summary CU-30: cierra mi turno con el efectivo contado; guarda esperado (inicial + efectivo), declarado y diferencia.
 Sin turno abierto: 404. Si se guarda un cobro a la vez: 409.
+Si es la última caja abierta del local y quedan pedidos sin cobrar: 422 (RN-154).
  */
 export const usePostApiCajaTurnosActualCerrar = <
   TError = ErrorType<ValidationProblemDetails | ProblemDetails>,

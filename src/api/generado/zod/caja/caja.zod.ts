@@ -91,6 +91,19 @@ export const PostApiCajaTurnosResponse = zod
           'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
         ),
     ),
+    atendido: zod
+      .object({
+        pedidos: zod.int(),
+        cancelados: zod.int(),
+        total: zod.number(),
+        cobradoAqui: zod.number(),
+        cobradoEnOtras: zod.number(),
+        pendiente: zod.number(),
+        cobradoDeOtros: zod.number(),
+      })
+      .describe(
+        'RN-153: lo que se atendió con este turno abierto, aparte de lo que cobró. Pedidos cuenta también los Cancelados, que no\nsuman en Total. Total = CobradoAqui + CobradoEnOtras + Pendiente. CobradoDeOtros es lo que este turno cobró de pedidos\nnacidos en otra caja (o sin caja registrada): CobradoAqui + CobradoDeOtros = TotalCobrado. No cambia el cuadre (RN-44).',
+      ),
   })
   .describe('El turno con lo cobrado por método (CU-46, CU-31 detalle).');
 
@@ -147,6 +160,18 @@ export const GetApiCajaTurnosResponse = zod
     totalPaginas: zod.int().optional(),
   })
   .describe('Respuesta estándar de todos los listados paginados.');
+
+/**
+ * @summary CU-68: si el local de la sesión tiene alguna caja abierta (RN-152: sin ella no se abren pedidos nuevos). Lo consulta
+cualquier sesión: el mesero no tiene caja.operar. No dice de quién es la caja ni cuánto hay.
+ */
+export const GetApiCajaEstadoResponse = zod
+  .object({
+    abierta: zod.boolean(),
+  })
+  .describe(
+    'CU-68: solo sí o no. Lo ve cualquier sesión del local, así que no dice de quién es la caja ni cuánto tiene.',
+  );
 
 /**
  * @summary CU-46: mi turno abierto, con lo cobrado por método y el efectivo esperado hasta ahora. Sin turno: 404.
@@ -218,12 +243,26 @@ export const GetApiCajaTurnosActualResponse = zod
           'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
         ),
     ),
+    atendido: zod
+      .object({
+        pedidos: zod.int(),
+        cancelados: zod.int(),
+        total: zod.number(),
+        cobradoAqui: zod.number(),
+        cobradoEnOtras: zod.number(),
+        pendiente: zod.number(),
+        cobradoDeOtros: zod.number(),
+      })
+      .describe(
+        'RN-153: lo que se atendió con este turno abierto, aparte de lo que cobró. Pedidos cuenta también los Cancelados, que no\nsuman en Total. Total = CobradoAqui + CobradoEnOtras + Pendiente. CobradoDeOtros es lo que este turno cobró de pedidos\nnacidos en otra caja (o sin caja registrada): CobradoAqui + CobradoDeOtros = TotalCobrado. No cambia el cuadre (RN-44).',
+      ),
   })
   .describe('El turno con lo cobrado por método (CU-46, CU-31 detalle).');
 
 /**
  * @summary CU-30: cierra mi turno con el efectivo contado; guarda esperado (inicial + efectivo), declarado y diferencia.
 Sin turno abierto: 404. Si se guarda un cobro a la vez: 409.
+Si es la última caja abierta del local y quedan pedidos sin cobrar: 422 (RN-154).
  */
 export const postApiCajaTurnosActualCerrarBodyMontoDeclaradoMin = 0;
 export const postApiCajaTurnosActualCerrarBodyMontoDeclaradoMax = 99999999.99;
@@ -313,6 +352,19 @@ export const PostApiCajaTurnosActualCerrarResponse = zod
           'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
         ),
     ),
+    atendido: zod
+      .object({
+        pedidos: zod.int(),
+        cancelados: zod.int(),
+        total: zod.number(),
+        cobradoAqui: zod.number(),
+        cobradoEnOtras: zod.number(),
+        pendiente: zod.number(),
+        cobradoDeOtros: zod.number(),
+      })
+      .describe(
+        'RN-153: lo que se atendió con este turno abierto, aparte de lo que cobró. Pedidos cuenta también los Cancelados, que no\nsuman en Total. Total = CobradoAqui + CobradoEnOtras + Pendiente. CobradoDeOtros es lo que este turno cobró de pedidos\nnacidos en otra caja (o sin caja registrada): CobradoAqui + CobradoDeOtros = TotalCobrado. No cambia el cuadre (RN-44).',
+      ),
   })
   .describe('El turno con lo cobrado por método (CU-46, CU-31 detalle).');
 
@@ -401,5 +453,18 @@ export const ObtenerTurnoResponse = zod
           'CU-64: un ajuste de método. En TurnoDto.Ajustes, los anotados en ese turno (no cambian su esperado ni sus totales,\nRN-132); en AjustesPosteriores, los que se hicieron después sobre pagos de ese turno ya cerrado (explican su diferencia).',
         ),
     ),
+    atendido: zod
+      .object({
+        pedidos: zod.int(),
+        cancelados: zod.int(),
+        total: zod.number(),
+        cobradoAqui: zod.number(),
+        cobradoEnOtras: zod.number(),
+        pendiente: zod.number(),
+        cobradoDeOtros: zod.number(),
+      })
+      .describe(
+        'RN-153: lo que se atendió con este turno abierto, aparte de lo que cobró. Pedidos cuenta también los Cancelados, que no\nsuman en Total. Total = CobradoAqui + CobradoEnOtras + Pendiente. CobradoDeOtros es lo que este turno cobró de pedidos\nnacidos en otra caja (o sin caja registrada): CobradoAqui + CobradoDeOtros = TotalCobrado. No cambia el cuadre (RN-44).',
+      ),
   })
   .describe('El turno con lo cobrado por método (CU-46, CU-31 detalle).');

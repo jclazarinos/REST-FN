@@ -18,12 +18,14 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  GetApiReportesCajasParams,
   GetApiReportesMeserosParams,
   GetApiReportesProductosParams,
   GetApiReportesVentasParams,
   ProblemDetails,
   ResumenVentasDto,
   ValidationProblemDetails,
+  VentaCajaDto,
   VentaMeseroDto,
   VentaProductoDto,
 } from '../../modelos';
@@ -520,6 +522,177 @@ export function useGetApiReportesMeseros<
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiReportesMeseros>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetApiReportesCajasUrl = (params?: GetApiReportesCajasParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/reportes/cajas?${stringifiedParams}`
+    : `/api/reportes/cajas`;
+};
+
+/**
+ * @summary CU-69: por turno de caja, lo atendido (pedidos nacidos con él abierto) y lo cobrado. Los pedidos sin caja registrada
+van en una fila sin turno: las dos columnas suman el total de ventas.
+ */
+export const getApiReportesCajas = async (
+  params?: GetApiReportesCajasParams,
+  options?: Parameters<typeof clienteHttp>[1],
+): Promise<VentaCajaDto[]> => {
+  return clienteHttp<VentaCajaDto[]>(getGetApiReportesCajasUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetApiReportesCajasQueryKey = (params?: GetApiReportesCajasParams) => {
+  const queryKey = [`/api/reportes/cajas`, ...(params ? [params] : [])] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getApiReportesCajas>>,
+    ErrorType<ValidationProblemDetails | ProblemDetails>
+  >;
+};
+
+export const getGetApiReportesCajasQueryOptions = <
+  TData = Awaited<ReturnType<typeof getApiReportesCajas>>,
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+>(
+  params?: GetApiReportesCajasParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getApiReportesCajas>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetApiReportesCajasQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiReportesCajas>>> = ({ signal }) =>
+    getApiReportesCajas(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getApiReportesCajas>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiReportesCajas>>, TError> };
+};
+
+export type GetApiReportesCajasQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getApiReportesCajas>>
+>;
+export type GetApiReportesCajasQueryError = ErrorType<ValidationProblemDetails | ProblemDetails>;
+
+/**
+ * @summary CU-69: por turno de caja, lo atendido (pedidos nacidos con él abierto) y lo cobrado. Los pedidos sin caja registrada
+van en una fila sin turno: las dos columnas suman el total de ventas.
+ */
+export function useGetApiReportesCajas<
+  TData = Awaited<ReturnType<typeof getApiReportesCajas>>,
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+>(
+  params: undefined | GetApiReportesCajasParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getApiReportesCajas>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiReportesCajas>>,
+          TError,
+          Awaited<ReturnType<typeof getApiReportesCajas>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiReportesCajas>>, TError>;
+};
+/**
+ * @summary CU-69: por turno de caja, lo atendido (pedidos nacidos con él abierto) y lo cobrado. Los pedidos sin caja registrada
+van en una fila sin turno: las dos columnas suman el total de ventas.
+ */
+export function useGetApiReportesCajas<
+  TData = Awaited<ReturnType<typeof getApiReportesCajas>>,
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+>(
+  params?: GetApiReportesCajasParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getApiReportesCajas>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiReportesCajas>>,
+          TError,
+          Awaited<ReturnType<typeof getApiReportesCajas>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiReportesCajas>>, TError>;
+};
+/**
+ * @summary CU-69: por turno de caja, lo atendido (pedidos nacidos con él abierto) y lo cobrado. Los pedidos sin caja registrada
+van en una fila sin turno: las dos columnas suman el total de ventas.
+ */
+export function useGetApiReportesCajas<
+  TData = Awaited<ReturnType<typeof getApiReportesCajas>>,
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+>(
+  params?: GetApiReportesCajasParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getApiReportesCajas>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiReportesCajas>>, TError>;
+};
+/**
+ * @summary CU-69: por turno de caja, lo atendido (pedidos nacidos con él abierto) y lo cobrado. Los pedidos sin caja registrada
+van en una fila sin turno: las dos columnas suman el total de ventas.
+ */
+export function useGetApiReportesCajas<
+  TData = Awaited<ReturnType<typeof getApiReportesCajas>>,
+  TError = ErrorType<ValidationProblemDetails | ProblemDetails>,
+>(
+  params?: GetApiReportesCajasParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getApiReportesCajas>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof clienteHttp>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiReportesCajas>>, TError>;
+} {
+  const queryOptions = getGetApiReportesCajasQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getApiReportesCajas>>, TError>;
   };
 
   return withQueryKey(query, queryOptions.queryKey);

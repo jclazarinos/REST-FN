@@ -1,5 +1,6 @@
 import { keepPreviousData, useIsFetching, useQueryClient, type Query } from '@tanstack/react-query';
 import {
+  useGetApiReportesCajas,
   useGetApiReportesMeseros,
   useGetApiReportesProductos,
   useGetApiReportesVentas,
@@ -23,6 +24,9 @@ export const useVentasPorProducto = (rango: Rango, top: number) =>
 /** CU-51. */
 export const useVentasPorMesero = (rango: Rango) =>
   useGetApiReportesMeseros(fechas(rango), opciones);
+
+/** CU-69. */
+export const useVentasPorCaja = (rango: Rango) => useGetApiReportesCajas(fechas(rango), opciones);
 
 const esReporte = { predicate: (q: Query) => String(q.queryKey[0]).startsWith('/api/reportes/') };
 

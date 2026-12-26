@@ -1,7 +1,7 @@
 import { focusManager } from '@tanstack/react-query';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MesaDto } from '@/api/generado/modelos';
 import { config } from '@/compartido/config';
@@ -228,5 +228,102 @@ describe('RF-08 Salón al día', () => {
 
     focusManager.setFocused(true); // vuelve a la pestaña: se pide en el acto
     await vi.waitFor(() => expect(llamadas.total).toBe(2));
+  });
+});
+
+describe('RF-24 Sin caja abierta', () => {
+  const estadoCaja = (responder: () => Response) =>
+    servidor.use(http.get(`${config.apiUrl}/api/caja/estado`, responder));
+
+  afterEach(() => vi.useRealTimers());
+
+  it('Sin_caja_no_se_abren_mesas_libres_ni_para_llevar', async () => {
+    conSesion();
+    mesasEnElServidor([mesa(1), mesaOcupada(2)]);
+    estadoCaja(() => HttpResponse.json({ abierta: false }));
+    renderizarApp('/salon');
+
+    expect(await screen.findByText(/No hay caja abierta.*Avisa a caja/)).toBeInTheDocument();
+    expect(await screen.findByText('Mesa 1')).toBeInTheDocument();
+    expect(tarjeta(1)).not.toHaveAttribute('href');
+    expect(tarjeta(2)).toHaveAttribute('href'); // lo ya abierto sigue
+    expect(screen.getByRole('button', { name: 'Para llevar' })).toBeDisabled();
+    expect(screen.queryByRole('link', { name: 'Para llevar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Abrir turno' })).not.toBeInTheDocument();
+  });
+
+  it('Quien_opera_caja_puede_ir_a_abrirla', async () => {
+    conSesion(permisosDeRol.cajero);
+    mesasEnElServidor([mesa(1)]);
+    estadoCaja(() => HttpResponse.json({ abierta: false }));
+    renderizarApp('/salon');
+
+    expect(await screen.findByRole('link', { name: 'Abrir turno' })).toHaveAttribute(
+      'href',
+      '/caja',
+    );
+    expect(screen.queryByText(/Avisa a caja/)).not.toBeInTheDocument();
+  });
+
+  it('Al_abrir_una_caja_el_plano_se_reactiva_solo', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    conSesion();
+    mesasEnElServidor([mesa(1)]);
+    let abierta = false;
+    estadoCaja(() => HttpResponse.json({ abierta }));
+    renderizarApp('/salon');
+    await screen.findByText(/No hay caja abierta/);
+
+    abierta = true;
+    await vi.advanceTimersByTimeAsync(15_000);
+
+    expect(await screen.findByRole('link', { name: 'Para llevar' })).toBeInTheDocument();
+    expect(tarjeta(1)).toHaveAttribute('href', '/salon/mesas/mesa-1/nuevo');
+    expect(screen.queryByText(/No hay caja abierta/)).not.toBeInTheDocument();
+  });
+
+  it('Si_el_estado_falla_no_bloquea', async () => {
+    conSesion();
+    mesasEnElServidor([mesa(1)]);
+    let consultas = 0;
+    estadoCaja(() => {
+      consultas++;
+      return new HttpResponse(null, { status: 500 });
+    });
+    renderizarApp('/salon');
+
+    await screen.findByText('Mesa 1');
+    await vi.waitFor(() => expect(consultas).toBeGreaterThan(0));
+    expect(tarjeta(1)).toHaveAttribute('href', '/salon/mesas/mesa-1/nuevo');
+    expect(screen.getByRole('link', { name: 'Para llevar' })).toBeInTheDocument();
+    expect(screen.queryByText(/No hay caja abierta/)).not.toBeInTheDocument();
+  });
+
+  it('Mientras_carga_el_estado_no_bloquea', async () => {
+    conSesion();
+    mesasEnElServidor([mesa(1)]);
+    servidor.use(http.get(`${config.apiUrl}/api/caja/estado`, () => delay('infinite')));
+    renderizarApp('/salon');
+
+    await screen.findByText('Mesa 1');
+    expect(tarjeta(1)).toHaveAttribute('href', '/salon/mesas/mesa-1/nuevo');
+    expect(screen.queryByText(/No hay caja abierta/)).not.toBeInTheDocument();
+  });
+
+  it('Si_deja_de_responder_tras_decir_sin_caja_tampoco_bloquea', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    conSesion();
+    mesasEnElServidor([mesa(1)]);
+    let caida = false;
+    estadoCaja(() =>
+      caida ? new HttpResponse(null, { status: 500 }) : HttpResponse.json({ abierta: false }),
+    );
+    renderizarApp('/salon');
+    await screen.findByText(/No hay caja abierta/);
+
+    caida = true;
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(await screen.findByRole('link', { name: 'Para llevar' })).toBeInTheDocument();
+    expect(tarjeta(1)).toHaveAttribute('href', '/salon/mesas/mesa-1/nuevo');
   });
 });

@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ZonaDeImpresion } from '@/components/zona-de-impresion';
 import { useSesion } from '@/features/auth';
-import { CobradoPorMetodo, Dato, ListaDeAjustes } from '../componentes/cuadre-del-turno';
+import { Atendido, CobradoPorMetodo, Dato, ListaDeAjustes } from '../componentes/cuadre-del-turno';
 import { ErrorDeDetalle, PaginaDeDetalle } from '../componentes/pagina-de-detalle';
 import { TicketCierre } from '../componentes/ticket-cierre';
 import { describirDiferencia } from '../estados';
@@ -78,6 +78,7 @@ function Cierre({ turno }: { turno: TurnoDto }) {
           )}
         </dl>
         <CobradoPorMetodo turno={turno} />
+        <Atendido turno={turno} />
         {turno.observaciones && (
           <div className="text-sm">
             <h2 className="font-medium">Observaciones</h2>
