@@ -196,7 +196,9 @@ describe('PA-55 Inventario', () => {
     await escribir('Nombre', 'Lomo');
     await tocar('Guardar');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Cargar el insumo actual' }));
+    const cargar = await screen.findByRole('button', { name: 'Cargar el insumo actual' });
+    expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled(); // no se pisa el cambio ajeno
+    await userEvent.click(cargar);
     expect(screen.getByLabelText('Nombre')).toHaveValue('Carne de res');
     rechazar = false;
     await tocar('Guardar');

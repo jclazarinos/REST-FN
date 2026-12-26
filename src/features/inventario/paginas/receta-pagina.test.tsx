@@ -91,7 +91,9 @@ describe('PA-56 Receta', () => {
     });
     await userEvent.type(cantidad('Carne'), '0');
     await userEvent.click(guardar());
-    await userEvent.click(await screen.findByRole('button', { name: 'Cargar la receta actual' }));
+    const cargar = await screen.findByRole('button', { name: 'Cargar la receta actual' });
+    expect(guardar()).toBeDisabled(); // no se pisa el cambio ajeno
+    await userEvent.click(cargar);
     expect(cantidad('Carne')).toHaveValue('250');
     choca = false;
     await userEvent.type(cantidad('Carne'), '.5');
