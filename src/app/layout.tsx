@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useSalir, useSesion } from '@/features/auth';
+import { ImpresoraDeComandas } from '@/features/salon';
 import { useSeccionesVisibles, type Seccion } from './secciones';
 
 /** En la barra inferior caben 5 ítems táctiles; con más, 4 + "Más". */
@@ -36,6 +37,7 @@ export function Layout() {
         </div>
       </div>
       <BarraInferior />
+      <ImpresoraDeComandas />
     </div>
   );
 }

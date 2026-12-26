@@ -18,6 +18,7 @@ export interface LocalDto {
   codigoSunat: string | null;
   deliveryHabilitado: boolean;
   reservasHabilitadas: boolean;
+  pantallaCocina: boolean;
   activo: boolean;
   creadoEn: string;
   /** @nullable */

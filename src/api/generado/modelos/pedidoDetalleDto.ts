@@ -6,6 +6,10 @@
  */
 import type { EstadoCocina } from './estadoCocina';
 
+/**
+ * EnviadoEn es el mismo en todos los platos de un envío: con él y RequiereCocina la caja o el mozo imprimen su comanda.
+ * RequiereCocina es de la carta (una gaseosa no va en la comanda), tenga o no el local pantalla de cocina (RN-162).
+ */
 export interface PedidoDetalleDto {
   id: string;
   productoId: string;
@@ -18,4 +22,6 @@ export interface PedidoDetalleDto {
   estadoCocina: EstadoCocina;
   /** @nullable */
   motivoCancelacion: string | null;
+  requiereCocina: boolean;
+  enviadoEn: string;
 }

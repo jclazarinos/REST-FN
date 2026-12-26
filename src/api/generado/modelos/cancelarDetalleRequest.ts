@@ -6,14 +6,15 @@
  */
 
 /**
- * CU-42. El motivo es opcional en la forma: si el plato sigue Pendiente no hace falta;
- * si cocina ya lo empezó, lo exige la regla de negocio (RN-71, 422).
+ * CU-42 y RN-161. Preparado dice si la comida se perdió (merma) o vuelve al stock. bool? + [Required]: sin el "?", olvidarlo
+ * llegaría como false y devolvería al stock comida que ya se cocinó.
  */
 export interface CancelarDetalleRequest {
   /**
    * @minLength 0
    * @maxLength 200
-   * @nullable
    */
-  motivo?: string | null;
+  motivo: string;
+  /** @nullable */
+  preparado: boolean | null;
 }

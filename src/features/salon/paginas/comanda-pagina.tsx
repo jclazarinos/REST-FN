@@ -31,11 +31,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useTienePermiso } from '@/features/auth';
 import { useAgotados } from '../agotados';
 import { aDetalles, useBorrador, type Borrador } from '../borrador';
+import { imprimirLoEnviado } from '../comandas';
 import { CartaDelDia } from '../componentes/carta-del-dia';
+import { DialogoAnularPlato } from '../componentes/dialogo-anular-plato';
 import { DialogoCambiarMesa } from '../componentes/dialogo-cambiar-mesa';
 import { DialogoConfirmacion } from '../componentes/dialogo-confirmacion';
 import { PlatosEnviados, type PermisosDelPlato } from '../componentes/platos-enviados';
 import { PorEnviar } from '../componentes/por-enviar';
+import { ReimprimirComandas } from '../componentes/reimprimir-comandas';
 import { alDia, INTERVALO_PEDIDO, useInvalidarSalon } from '../consultas';
 import { useErroresDelPedido, type Accion } from '../errores-pedido';
 import { ESTADO_PEDIDO } from '../estados';
@@ -45,6 +48,7 @@ import { ESTADO_PEDIDO } from '../estados';
  *  - /salon/mesas/{mesaId}/nuevo y /salon/para-llevar/nuevo: comanda en borrador, sin pedido (RF-07).
  *    Sin caja abierta conserva los platos y no se puede enviar (RF-24); se reactiva sola.
  *  - /salon/pedidos/{pedidoId}: el pedido, que se actualiza cada 10 s (RF-08).
+ * Al enviar sale la comanda por la etiquetera, si el local no tiene pantalla de cocina (PA-61, RN-162).
  * La `key` reinicia el estado (el borrador) al pasar de un pedido a otro.
  */
 export function ComandaPagina() {
@@ -63,13 +67,14 @@ type Dialogo =
   | { tipo: 'pedir-cuenta' }
   | { tipo: 'cancelar-pedido' }
   | { tipo: 'cambiar-mesa' }
-  | { tipo: 'quitar'; detalle: PedidoDetalleDto; conMotivo: boolean };
+  | { tipo: 'anular'; detalle: PedidoDetalleDto };
 
 function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const puedeCrear = useTienePermiso(Permisos.PedidosCrear);
   const puedeCancelar = useTienePermiso(Permisos.PedidosCancelar);
+  const puedeAnular = useTienePermiso(Permisos.PedidosAnularPlato);
   const operaCaja = useTienePermiso(Permisos.CajaOperar);
   const sinCaja = useSinCaja({ habilitado: !pedidoId }); // solo al abrir: un pedido ya abierto sigue igual
   const borrador = useBorrador();
@@ -90,7 +95,7 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
   const entregar = usePostApiPedidosIdDetallesDetalleIdEntregar({
     mutation: { meta: { errorEnPantalla: true } },
   });
-  const quitar = usePostApiPedidosIdDetallesDetalleIdCancelar({
+  const anular = usePostApiPedidosIdDetallesDetalleIdCancelar({
     mutation: { meta: { errorEnPantalla: true } },
   });
   const pedirCuenta = usePostApiPedidosIdPedirCuenta({
@@ -98,7 +103,7 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
   });
   const reabrir = usePostApiPedidosIdReabrir({ mutation: { meta: { errorEnPantalla: true } } });
   const cancelar = usePostApiPedidosIdCancelar({ mutation: { meta: { errorEnPantalla: true } } });
-  const ocupado = [crear, agregar, entregar, quitar, pedirCuenta, reabrir, cancelar].some(
+  const ocupado = [crear, agregar, entregar, anular, pedirCuenta, reabrir, cancelar].some(
     (m) => m.isPending,
   );
 
@@ -135,6 +140,7 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
             borrador.vaciar(); // antes de navegar: el aviso de salida ya no tiene nada que proteger
             toast.success(`Pedido n.º ${creado.numero} enviado a cocina.`);
             navigate(`/salon/pedidos/${creado.id}`, { replace: true });
+            imprimirLoEnviado(creado);
           },
           onError: (e) => fallo(e, 'crear', true),
         },
@@ -147,6 +153,7 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
             guardado(actualizado);
             borrador.vaciar();
             toast.success('Platos enviados a cocina.');
+            imprimirLoEnviado(actualizado);
           },
           onError: (e) => fallo(e, 'modificar', true),
         },
@@ -206,14 +213,8 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
 
   const permisosDelPlato: PermisosDelPlato = {
     entregar: (d) => puedeCrear && activo && d.estadoCocina === 'Listo',
-    quitar: (d) => {
-      if (!activo) return null;
-      if (d.estadoCocina === 'Pendiente' && (puedeCrear || puedeCancelar)) return 'sin-motivo';
-      if ((d.estadoCocina === 'EnPreparacion' || d.estadoCocina === 'Listo') && puedeCancelar) {
-        return 'con-motivo';
-      }
-      return null;
-    },
+    anular: (d) =>
+      puedeAnular && activo && d.estadoCocina !== 'Entregado' && d.estadoCocina !== 'Cancelado',
   };
 
   const titulo = datos
@@ -242,15 +243,10 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
               { onSuccess: guardado, onError: (e) => fallo(e, 'modificar') },
             )
           }
-          onQuitar={(d) =>
-            setDialogo({
-              tipo: 'quitar',
-              detalle: d,
-              conMotivo: permisosDelPlato.quitar(d) === 'con-motivo',
-            })
-          }
+          onAnular={(d) => setDialogo({ tipo: 'anular', detalle: d })}
         />
       )}
+      {datos && <ReimprimirComandas pedido={datos} />}
 
       {editable && <PorEnviar borrador={borrador} agotados={agotados} deshabilitado={ocupado} />}
 
@@ -443,10 +439,24 @@ function Comanda({ pedidoId, mesaId }: { pedidoId?: string; mesaId?: string }) {
               },
             )
           }
-          onQuitar={(detalle, motivo) =>
-            quitar.mutate(
-              { id: datos.id, detalleId: detalle.id, data: { motivo: motivo ?? null } },
-              { onSuccess: guardado, onError: (e) => fallo(e, 'modificar') },
+        />
+      )}
+      {datos && (
+        <DialogoAnularPlato
+          detalle={dialogo?.tipo === 'anular' ? dialogo.detalle : null}
+          pendiente={ocupado}
+          onCerrar={() => setDialogo(null)}
+          onAnular={(motivo, preparado) =>
+            dialogo?.tipo === 'anular' &&
+            anular.mutate(
+              { id: datos.id, detalleId: dialogo.detalle.id, data: { motivo, preparado } },
+              {
+                onSuccess: (p) => {
+                  guardado(p);
+                  toast.success('Plato anulado.');
+                },
+                onError: (e) => fallo(e, 'modificar'),
+              },
             )
           }
         />
@@ -540,7 +550,6 @@ interface DialogosProps {
   onCerrar: () => void;
   onPedirCuenta: () => void;
   onCancelarPedido: (motivo: string) => void;
-  onQuitar: (detalle: PedidoDetalleDto, motivo?: string) => void;
 }
 
 function Dialogos({
@@ -550,7 +559,6 @@ function Dialogos({
   onCerrar,
   onPedirCuenta,
   onCancelarPedido,
-  onQuitar,
 }: DialogosProps) {
   return (
     <>
@@ -568,33 +576,13 @@ function Dialogos({
         abierto={dialogo?.tipo === 'cancelar-pedido'}
         onCerrar={onCerrar}
         titulo={`¿Cancelar el pedido n.º ${pedido.numero}?`}
-        descripcion="Se cancelan todos sus platos y la mesa queda libre."
+        descripcion={`Se cancelan todos sus platos y sus insumos se cuentan como merma.${pedido.mesaNumero === null ? '' : ' La mesa queda libre.'}`}
         accion="Cancelar pedido"
         accionEnCurso="Cancelando…"
         destructiva
         conMotivo
         pendiente={pendiente}
         onConfirmar={(motivo) => onCancelarPedido(motivo!)}
-      />
-      <DialogoConfirmacion
-        abierto={dialogo?.tipo === 'quitar'}
-        onCerrar={onCerrar}
-        titulo={
-          dialogo?.tipo === 'quitar'
-            ? `¿Quitar ${dialogo.detalle.cantidad} × ${dialogo.detalle.producto}?`
-            : ''
-        }
-        descripcion={
-          dialogo?.tipo === 'quitar' && dialogo.conMotivo
-            ? 'Cocina ya empezó este plato.'
-            : 'Aún no se empieza en cocina.'
-        }
-        accion="Quitar plato"
-        accionEnCurso="Quitando…"
-        destructiva
-        conMotivo={dialogo?.tipo === 'quitar' && dialogo.conMotivo}
-        pendiente={pendiente}
-        onConfirmar={(motivo) => dialogo?.tipo === 'quitar' && onQuitar(dialogo.detalle, motivo)}
       />
     </>
   );

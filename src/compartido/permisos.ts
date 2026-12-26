@@ -18,6 +18,7 @@ export const Permisos = {
   PedidosCrear: 'pedidos.crear',
   PedidosVerTodos: 'pedidos.ver_todos',
   PedidosCancelar: 'pedidos.cancelar',
+  PedidosAnularPlato: 'pedidos.anular_plato',
   PedidosAplicarDescuento: 'pedidos.aplicar_descuento',
   // Cocina y delivery
   CocinaVer: 'cocina.ver',
@@ -38,6 +39,9 @@ export const Permisos = {
   PromocionesGestionar: 'promociones.gestionar',
   PromocionesAplicar: 'promociones.aplicar',
   ReservasGestionar: 'reservas.gestionar',
+  // Inventario
+  InsumosGestionar: 'insumos.gestionar',
+  InventarioOperar: 'inventario.operar',
 } as const;
 
 export type Permiso = (typeof Permisos)[keyof typeof Permisos];

@@ -134,19 +134,25 @@ export const PostApiPedidosResponse = zod
     total: zod.number(),
     creadoEn: zod.iso.datetime({ offset: true }),
     detalles: zod.array(
-      zod.object({
-        id: zod.uuid(),
-        productoId: zod.uuid(),
-        producto: zod.string(),
-        cantidad: zod.int(),
-        precioUnitario: zod.number(),
-        importe: zod.number(),
-        nota: zod.string().nullable(),
-        estadoCocina: zod
-          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
-          .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
-        motivoCancelacion: zod.string().nullable(),
-      }),
+      zod
+        .object({
+          id: zod.uuid(),
+          productoId: zod.uuid(),
+          producto: zod.string(),
+          cantidad: zod.int(),
+          precioUnitario: zod.number(),
+          importe: zod.number(),
+          nota: zod.string().nullable(),
+          estadoCocina: zod
+            .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
+            .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
+          motivoCancelacion: zod.string().nullable(),
+          requiereCocina: zod.boolean(),
+          enviadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'EnviadoEn es el mismo en todos los platos de un envío: con él y RequiereCocina la caja o el mozo imprimen su comanda.\nRequiereCocina es de la carta (una gaseosa no va en la comanda), tenga o no el local pantalla de cocina (RN-162).',
+        ),
     ),
     entrega: zod.union([
       zod.null(),
@@ -239,19 +245,25 @@ export const ObtenerPedidoResponse = zod
     total: zod.number(),
     creadoEn: zod.iso.datetime({ offset: true }),
     detalles: zod.array(
-      zod.object({
-        id: zod.uuid(),
-        productoId: zod.uuid(),
-        producto: zod.string(),
-        cantidad: zod.int(),
-        precioUnitario: zod.number(),
-        importe: zod.number(),
-        nota: zod.string().nullable(),
-        estadoCocina: zod
-          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
-          .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
-        motivoCancelacion: zod.string().nullable(),
-      }),
+      zod
+        .object({
+          id: zod.uuid(),
+          productoId: zod.uuid(),
+          producto: zod.string(),
+          cantidad: zod.int(),
+          precioUnitario: zod.number(),
+          importe: zod.number(),
+          nota: zod.string().nullable(),
+          estadoCocina: zod
+            .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
+            .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
+          motivoCancelacion: zod.string().nullable(),
+          requiereCocina: zod.boolean(),
+          enviadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'EnviadoEn es el mismo en todos los platos de un envío: con él y RequiereCocina la caja o el mozo imprimen su comanda.\nRequiereCocina es de la carta (una gaseosa no va en la comanda), tenga o no el local pantalla de cocina (RN-162).',
+        ),
     ),
     entrega: zod.union([
       zod.null(),
@@ -380,19 +392,25 @@ export const PostApiPedidosIdDetallesResponse = zod
     total: zod.number(),
     creadoEn: zod.iso.datetime({ offset: true }),
     detalles: zod.array(
-      zod.object({
-        id: zod.uuid(),
-        productoId: zod.uuid(),
-        producto: zod.string(),
-        cantidad: zod.int(),
-        precioUnitario: zod.number(),
-        importe: zod.number(),
-        nota: zod.string().nullable(),
-        estadoCocina: zod
-          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
-          .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
-        motivoCancelacion: zod.string().nullable(),
-      }),
+      zod
+        .object({
+          id: zod.uuid(),
+          productoId: zod.uuid(),
+          producto: zod.string(),
+          cantidad: zod.int(),
+          precioUnitario: zod.number(),
+          importe: zod.number(),
+          nota: zod.string().nullable(),
+          estadoCocina: zod
+            .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
+            .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
+          motivoCancelacion: zod.string().nullable(),
+          requiereCocina: zod.boolean(),
+          enviadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'EnviadoEn es el mismo en todos los platos de un envío: con él y RequiereCocina la caja o el mozo imprimen su comanda.\nRequiereCocina es de la carta (una gaseosa no va en la comanda), tenga o no el local pantalla de cocina (RN-162).',
+        ),
     ),
     entrega: zod.union([
       zod.null(),
@@ -485,19 +503,25 @@ export const PostApiPedidosIdPedirCuentaResponse = zod
     total: zod.number(),
     creadoEn: zod.iso.datetime({ offset: true }),
     detalles: zod.array(
-      zod.object({
-        id: zod.uuid(),
-        productoId: zod.uuid(),
-        producto: zod.string(),
-        cantidad: zod.int(),
-        precioUnitario: zod.number(),
-        importe: zod.number(),
-        nota: zod.string().nullable(),
-        estadoCocina: zod
-          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
-          .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
-        motivoCancelacion: zod.string().nullable(),
-      }),
+      zod
+        .object({
+          id: zod.uuid(),
+          productoId: zod.uuid(),
+          producto: zod.string(),
+          cantidad: zod.int(),
+          precioUnitario: zod.number(),
+          importe: zod.number(),
+          nota: zod.string().nullable(),
+          estadoCocina: zod
+            .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
+            .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
+          motivoCancelacion: zod.string().nullable(),
+          requiereCocina: zod.boolean(),
+          enviadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'EnviadoEn es el mismo en todos los platos de un envío: con él y RequiereCocina la caja o el mozo imprimen su comanda.\nRequiereCocina es de la carta (una gaseosa no va en la comanda), tenga o no el local pantalla de cocina (RN-162).',
+        ),
     ),
     entrega: zod.union([
       zod.null(),
@@ -591,19 +615,25 @@ export const PostApiPedidosIdReabrirResponse = zod
     total: zod.number(),
     creadoEn: zod.iso.datetime({ offset: true }),
     detalles: zod.array(
-      zod.object({
-        id: zod.uuid(),
-        productoId: zod.uuid(),
-        producto: zod.string(),
-        cantidad: zod.int(),
-        precioUnitario: zod.number(),
-        importe: zod.number(),
-        nota: zod.string().nullable(),
-        estadoCocina: zod
-          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
-          .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
-        motivoCancelacion: zod.string().nullable(),
-      }),
+      zod
+        .object({
+          id: zod.uuid(),
+          productoId: zod.uuid(),
+          producto: zod.string(),
+          cantidad: zod.int(),
+          precioUnitario: zod.number(),
+          importe: zod.number(),
+          nota: zod.string().nullable(),
+          estadoCocina: zod
+            .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
+            .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
+          motivoCancelacion: zod.string().nullable(),
+          requiereCocina: zod.boolean(),
+          enviadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'EnviadoEn es el mismo en todos los platos de un envío: con él y RequiereCocina la caja o el mozo imprimen su comanda.\nRequiereCocina es de la carta (una gaseosa no va en la comanda), tenga o no el local pantalla de cocina (RN-162).',
+        ),
     ),
     entrega: zod.union([
       zod.null(),
@@ -703,19 +733,25 @@ export const PutApiPedidosIdMesaResponse = zod
     total: zod.number(),
     creadoEn: zod.iso.datetime({ offset: true }),
     detalles: zod.array(
-      zod.object({
-        id: zod.uuid(),
-        productoId: zod.uuid(),
-        producto: zod.string(),
-        cantidad: zod.int(),
-        precioUnitario: zod.number(),
-        importe: zod.number(),
-        nota: zod.string().nullable(),
-        estadoCocina: zod
-          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
-          .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
-        motivoCancelacion: zod.string().nullable(),
-      }),
+      zod
+        .object({
+          id: zod.uuid(),
+          productoId: zod.uuid(),
+          producto: zod.string(),
+          cantidad: zod.int(),
+          precioUnitario: zod.number(),
+          importe: zod.number(),
+          nota: zod.string().nullable(),
+          estadoCocina: zod
+            .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
+            .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
+          motivoCancelacion: zod.string().nullable(),
+          requiereCocina: zod.boolean(),
+          enviadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'EnviadoEn es el mismo en todos los platos de un envío: con él y RequiereCocina la caja o el mozo imprimen su comanda.\nRequiereCocina es de la carta (una gaseosa no va en la comanda), tenga o no el local pantalla de cocina (RN-162).',
+        ),
     ),
     entrega: zod.union([
       zod.null(),
@@ -783,8 +819,8 @@ export const PutApiPedidosIdMesaResponse = zod
   );
 
 /**
- * @summary CU-21: Abierto o PorCobrar → Cancelado, con motivo obligatorio (400). Cancela los platos no entregados
-y libera la mesa. Si ya está Pagado o Cancelado: 422.
+ * @summary CU-21: Abierto o PorCobrar → Cancelado, con motivo obligatorio (400). Cancela los platos no entregados,
+libera la mesa y pasa a merma los insumos de todos sus platos (RN-161). Si ya está Pagado o Cancelado: 422.
  */
 export const PostApiPedidosIdCancelarParams = zod.object({
   id: zod.uuid(),
@@ -823,19 +859,25 @@ export const PostApiPedidosIdCancelarResponse = zod
     total: zod.number(),
     creadoEn: zod.iso.datetime({ offset: true }),
     detalles: zod.array(
-      zod.object({
-        id: zod.uuid(),
-        productoId: zod.uuid(),
-        producto: zod.string(),
-        cantidad: zod.int(),
-        precioUnitario: zod.number(),
-        importe: zod.number(),
-        nota: zod.string().nullable(),
-        estadoCocina: zod
-          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
-          .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
-        motivoCancelacion: zod.string().nullable(),
-      }),
+      zod
+        .object({
+          id: zod.uuid(),
+          productoId: zod.uuid(),
+          producto: zod.string(),
+          cantidad: zod.int(),
+          precioUnitario: zod.number(),
+          importe: zod.number(),
+          nota: zod.string().nullable(),
+          estadoCocina: zod
+            .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
+            .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
+          motivoCancelacion: zod.string().nullable(),
+          requiereCocina: zod.boolean(),
+          enviadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'EnviadoEn es el mismo en todos los platos de un envío: con él y RequiereCocina la caja o el mozo imprimen su comanda.\nRequiereCocina es de la carta (una gaseosa no va en la comanda), tenga o no el local pantalla de cocina (RN-162).',
+        ),
     ),
     entrega: zod.union([
       zod.null(),
@@ -903,32 +945,28 @@ export const PostApiPedidosIdCancelarResponse = zod
   );
 
 /**
- * @summary CU-42: quita un plato. Pendiente: basta pedidos.crear y no pide motivo. EnPreparacion o Listo: exige
-pedidos.cancelar (403) y motivo (422). Entregado o ya cancelado: 422. El cuerpo puede ir vacío.
-El permiso depende del estado del plato, por eso lo decide el servicio y no una policy.
+ * @summary CU-42 y RN-161: anula un plato enviado, con motivo y diciendo si ya se preparó. Preparado: sus insumos pasan a merma;
+si no, vuelven al stock. Entregado o ya cancelado: 422.
  */
 export const PostApiPedidosIdDetallesDetalleIdCancelarParams = zod.object({
   id: zod.uuid(),
   detalleId: zod.uuid(),
 });
 
-export const postApiPedidosIdDetallesDetalleIdCancelarBodyTwoMotivoMin = 0;
-export const postApiPedidosIdDetallesDetalleIdCancelarBodyTwoMotivoMax = 200;
+export const postApiPedidosIdDetallesDetalleIdCancelarBodyMotivoMin = 0;
+export const postApiPedidosIdDetallesDetalleIdCancelarBodyMotivoMax = 200;
 
-export const PostApiPedidosIdDetallesDetalleIdCancelarBody = zod.union([
-  zod.null(),
-  zod
-    .object({
-      motivo: zod
-        .string()
-        .min(postApiPedidosIdDetallesDetalleIdCancelarBodyTwoMotivoMin)
-        .max(postApiPedidosIdDetallesDetalleIdCancelarBodyTwoMotivoMax)
-        .nullish(),
-    })
-    .describe(
-      'CU-42. El motivo es opcional en la forma: si el plato sigue Pendiente no hace falta;\nsi cocina ya lo empezó, lo exige la regla de negocio (RN-71, 422).',
-    ),
-]);
+export const PostApiPedidosIdDetallesDetalleIdCancelarBody = zod
+  .object({
+    motivo: zod
+      .string()
+      .min(postApiPedidosIdDetallesDetalleIdCancelarBodyMotivoMin)
+      .max(postApiPedidosIdDetallesDetalleIdCancelarBodyMotivoMax),
+    preparado: zod.boolean().nullable(),
+  })
+  .describe(
+    'CU-42 y RN-161. Preparado dice si la comida se perdió (merma) o vuelve al stock. bool? + [Required]: sin el "?", olvidarlo\nllegaría como false y devolvería al stock comida que ya se cocinó.',
+  );
 
 export const PostApiPedidosIdDetallesDetalleIdCancelarResponse = zod
   .object({
@@ -949,19 +987,25 @@ export const PostApiPedidosIdDetallesDetalleIdCancelarResponse = zod
     total: zod.number(),
     creadoEn: zod.iso.datetime({ offset: true }),
     detalles: zod.array(
-      zod.object({
-        id: zod.uuid(),
-        productoId: zod.uuid(),
-        producto: zod.string(),
-        cantidad: zod.int(),
-        precioUnitario: zod.number(),
-        importe: zod.number(),
-        nota: zod.string().nullable(),
-        estadoCocina: zod
-          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
-          .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
-        motivoCancelacion: zod.string().nullable(),
-      }),
+      zod
+        .object({
+          id: zod.uuid(),
+          productoId: zod.uuid(),
+          producto: zod.string(),
+          cantidad: zod.int(),
+          precioUnitario: zod.number(),
+          importe: zod.number(),
+          nota: zod.string().nullable(),
+          estadoCocina: zod
+            .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
+            .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
+          motivoCancelacion: zod.string().nullable(),
+          requiereCocina: zod.boolean(),
+          enviadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'EnviadoEn es el mismo en todos los platos de un envío: con él y RequiereCocina la caja o el mozo imprimen su comanda.\nRequiereCocina es de la carta (una gaseosa no va en la comanda), tenga o no el local pantalla de cocina (RN-162).',
+        ),
     ),
     entrega: zod.union([
       zod.null(),
@@ -1055,19 +1099,25 @@ export const PostApiPedidosIdDetallesDetalleIdEntregarResponse = zod
     total: zod.number(),
     creadoEn: zod.iso.datetime({ offset: true }),
     detalles: zod.array(
-      zod.object({
-        id: zod.uuid(),
-        productoId: zod.uuid(),
-        producto: zod.string(),
-        cantidad: zod.int(),
-        precioUnitario: zod.number(),
-        importe: zod.number(),
-        nota: zod.string().nullable(),
-        estadoCocina: zod
-          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
-          .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
-        motivoCancelacion: zod.string().nullable(),
-      }),
+      zod
+        .object({
+          id: zod.uuid(),
+          productoId: zod.uuid(),
+          producto: zod.string(),
+          cantidad: zod.int(),
+          precioUnitario: zod.number(),
+          importe: zod.number(),
+          nota: zod.string().nullable(),
+          estadoCocina: zod
+            .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
+            .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
+          motivoCancelacion: zod.string().nullable(),
+          requiereCocina: zod.boolean(),
+          enviadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'EnviadoEn es el mismo en todos los platos de un envío: con él y RequiereCocina la caja o el mozo imprimen su comanda.\nRequiereCocina es de la carta (una gaseosa no va en la comanda), tenga o no el local pantalla de cocina (RN-162).',
+        ),
     ),
     entrega: zod.union([
       zod.null(),
@@ -1175,19 +1225,25 @@ export const PutApiPedidosIdDescuentoResponse = zod
     total: zod.number(),
     creadoEn: zod.iso.datetime({ offset: true }),
     detalles: zod.array(
-      zod.object({
-        id: zod.uuid(),
-        productoId: zod.uuid(),
-        producto: zod.string(),
-        cantidad: zod.int(),
-        precioUnitario: zod.number(),
-        importe: zod.number(),
-        nota: zod.string().nullable(),
-        estadoCocina: zod
-          .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
-          .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
-        motivoCancelacion: zod.string().nullable(),
-      }),
+      zod
+        .object({
+          id: zod.uuid(),
+          productoId: zod.uuid(),
+          producto: zod.string(),
+          cantidad: zod.int(),
+          precioUnitario: zod.number(),
+          importe: zod.number(),
+          nota: zod.string().nullable(),
+          estadoCocina: zod
+            .enum(['Pendiente', 'EnPreparacion', 'Listo', 'Entregado', 'Cancelado'])
+            .describe('Pendiente → EnPreparacion → Listo → Entregado · Cancelado.'),
+          motivoCancelacion: zod.string().nullable(),
+          requiereCocina: zod.boolean(),
+          enviadoEn: zod.iso.datetime({ offset: true }),
+        })
+        .describe(
+          'EnviadoEn es el mismo en todos los platos de un envío: con él y RequiereCocina la caja o el mozo imprimen su comanda.\nRequiereCocina es de la carta (una gaseosa no va en la comanda), tenga o no el local pantalla de cocina (RN-162).',
+        ),
     ),
     entrega: zod.union([
       zod.null(),

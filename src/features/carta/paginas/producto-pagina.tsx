@@ -5,9 +5,11 @@ import { ErrorApi } from '@/api/error-api';
 import { useObtenerProducto } from '@/api/generado/endpoints/productos/productos';
 import type { ProductoDetalleDto } from '@/api/generado/modelos';
 import { falloLaCarga } from '@/compartido/consulta';
+import { Permisos } from '@/compartido/permisos';
 import { EstadoDeError } from '@/components/estado-de-error';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useTienePermiso } from '@/features/auth';
 import { FormularioProducto } from '../componentes/formulario-producto';
 import { LocalesDelProducto } from '../componentes/locales-del-producto';
 import { useCategorias } from '../consultas';
@@ -30,6 +32,8 @@ function EditarProducto({ productoId }: { productoId: string }) {
   const producto = useObtenerProducto(productoId, {
     query: { gcTime: 0, staleTime: 0, refetchOnWindowFocus: false },
   });
+
+  const armaRecetas = useTienePermiso(Permisos.InsumosGestionar);
 
   if (producto.isPending) {
     return (
@@ -62,8 +66,26 @@ function EditarProducto({ productoId }: { productoId: string }) {
   return (
     <Pagina titulo={producto.data.nombre}>
       <ConCategorias producto={producto.data} />
+      {armaRecetas && <EnlaceReceta productoId={productoId} />}
       <LocalesDelProducto producto={producto.data} />
     </Pagina>
+  );
+}
+
+/** PA-56: la receta vive en Inventario; desde aquí solo se llega a ella. */
+function EnlaceReceta({ productoId }: { productoId: string }) {
+  return (
+    <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-6">
+      <div className="min-w-0">
+        <h2 className="text-lg font-medium">Receta</h2>
+        <p className="text-sm text-muted-foreground">
+          Los insumos que gasta al venderse, para descontarlos del inventario.
+        </p>
+      </div>
+      <Button asChild variant="outline">
+        <Link to={`/carta/productos/${productoId}/receta`}>Ver la receta</Link>
+      </Button>
+    </section>
   );
 }
 

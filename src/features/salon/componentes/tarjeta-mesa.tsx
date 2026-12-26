@@ -4,6 +4,7 @@ import type { MesaDto } from '@/api/generado/modelos';
 import { contarPersonas, formatearHora, formatearSoles } from '@/compartido/formato';
 import { cn } from '@/compartido/utils';
 import { Badge } from '@/components/ui/badge';
+import { usePantallaCocina } from '@/features/auth';
 
 interface Props {
   mesa: MesaDto;
@@ -14,12 +15,13 @@ interface Props {
 /**
  * Una mesa del plano (PA-05): tarjeta grande (≥ 96 px, toda tocable) con número, capacidad y estado en texto + color.
  *  - Libre (borde) → comanda en borrador (RF-07), si puede crear.
- *  - Ocupada con su pedido visible (marino claro): n.º, mesero, total y platos listos → entra al pedido.
+ *  - Ocupada con su pedido visible (marino claro): n.º, mesero, total y platos listos (con pantalla de cocina, RN-162) → entra al pedido.
  *  - Cuenta pedida (advertencia) → entra al pedido.
  *  - Reserva próxima (RN-146): un aviso con la hora y las personas, también si está ocupada. No impide abrir la mesa.
  *  - Ocupada sin resumen (RN-32: es de otro mesero y no tiene pedidos.ver_todos) → "otro mesero", no se abre.
  */
 export function TarjetaMesa({ mesa, puedeCrear }: Props) {
+  const pantallaCocina = usePantallaCocina();
   const pedido = mesa.pedidoActivo;
   const libre = mesa.pedidoActivoId === null;
   const ajena = !libre && pedido === null;
@@ -59,7 +61,7 @@ export function TarjetaMesa({ mesa, puedeCrear }: Props) {
         {ajena && <Badge variant="apagado">Ocupada · otro mesero</Badge>}
         {pedido && !cuentaPedida && <Badge variant="default">Ocupada</Badge>}
         {cuentaPedida && <Badge variant="advertencia">Cuenta pedida</Badge>}
-        {pedido && pedido.platosListos > 0 && (
+        {pantallaCocina && pedido && pedido.platosListos > 0 && (
           <Badge variant="exito">
             <ChefHat aria-hidden />
             Platos listos: {pedido.platosListos}

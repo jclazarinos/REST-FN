@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MesaDto } from '@/api/generado/modelos';
 import { config } from '@/compartido/config';
 import { iniciarSesion } from '@/features/auth';
-import { crearAuth, permisosDeRol } from '@/test/datos';
+import { crearAuth, localPrincipal, permisosDeRol } from '@/test/datos';
 import { renderizarApp } from '@/test/renderizar';
 import { servidor } from '@/test/servidor';
 import { mesa, mesaAjena, mesaOcupada } from '../datos-de-prueba';
@@ -71,6 +71,16 @@ describe('PA-05 Plano del salón', () => {
     expect(tarjeta(1)).toHaveAttribute('href', '/salon/mesas/mesa-1/nuevo'); // avisa, no bloquea (RN-146)
     expect(within(tarjeta(2)).getByText('Reservada 20:00 · 1 persona')).toBeInTheDocument();
     expect(tarjeta(3)).not.toHaveTextContent('Reservada');
+  });
+
+  it('Sin_pantalla_de_cocina_no_dice_platos_listos', async () => {
+    iniciarSesion(crearAuth({ local: { ...localPrincipal, pantallaCocina: false } }));
+    mesasEnElServidor([mesaOcupada(2, { platosListos: 2 })]);
+    renderizarApp('/salon');
+
+    await screen.findByText('Mesa 2');
+    expect(within(tarjeta(2)).getByText('Ocupada')).toBeInTheDocument();
+    expect(tarjeta(2)).not.toHaveTextContent('Platos listos');
   });
 
   it('Las_mesas_se_agrupan_por_zona', async () => {

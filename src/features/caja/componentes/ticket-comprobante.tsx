@@ -1,7 +1,7 @@
 import type { ComprobanteDto, EmisorDto } from '@/api/generado/modelos';
 import { formatearFechaHora, formatearSoles } from '@/compartido/formato';
 import { TEXTO_SUNAT, TITULO_COMPROBANTE } from '../estados';
-import { CentroTicket, FilaTicket, SeparadorTicket } from './ticket';
+import { CentroTicket, FilaTicket, SeparadorTicket } from '@/components/ticket';
 
 /**
  * RF-13 · Ticket de 80 mm de un comprobante (CU-33). Arriba, el emisor tal como se copió al emitir (RN-127): nombre

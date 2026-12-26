@@ -6,6 +6,7 @@ export const localPrincipal: LocalDisponibleDto = {
   rol: 'Mesero',
   deliveryHabilitado: true,
   reservasHabilitadas: true,
+  pantallaCocina: true, // al revés que en la realidad (RN-162): casi todos los tests usan la cola de cocina
 };
 
 export const localMiraflores: LocalDisponibleDto = {
@@ -14,6 +15,7 @@ export const localMiraflores: LocalDisponibleDto = {
   rol: 'Cajero',
   deliveryHabilitado: false,
   reservasHabilitadas: false,
+  pantallaCocina: true,
 };
 
 /** Respuesta de login/refresh de ejemplo: una persona con un solo local (ya elegido). */
@@ -51,6 +53,7 @@ export const permisosDeRol = {
     'pedidos.crear',
     'pedidos.ver_todos',
     'pedidos.cancelar',
+    'pedidos.anular_plato',
     'pedidos.aplicar_descuento',
     'cocina.ver',
     'cocina.actualizar',
@@ -66,12 +69,14 @@ export const permisosDeRol = {
     'clientes.gestionar',
     'promociones.aplicar',
     'reservas.gestionar',
+    'inventario.operar',
   ],
   mesero: ['pedidos.crear', 'cuentas.dividir', 'cocina.ver'],
   cocinero: ['cocina.ver', 'cocina.actualizar', 'carta.disponibilidad'],
   cajero: [
     'pedidos.crear',
     'pedidos.ver_todos',
+    'pedidos.anular_plato',
     'delivery.gestionar',
     'caja.operar',
     'pagos.registrar',

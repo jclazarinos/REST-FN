@@ -141,3 +141,11 @@ export function suscribirSesion(oyente: () => void): () => void {
 export function useSesion(): Sesion | null {
   return useSyncExternalStore(suscribirSesion, sesionActual, sesionActual);
 }
+
+/**
+ * RN-162: el local de la sesión tiene pantalla de cocina. Apagada (lo normal), la comanda solo se imprime y nadie marca
+ * platos listos. Solo decide qué se muestra; se pone al día al renovar la sesión.
+ */
+export function usePantallaCocina(): boolean {
+  return useSesion()?.local?.pantallaCocina ?? false;
+}

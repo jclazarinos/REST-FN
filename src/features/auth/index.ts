@@ -16,6 +16,7 @@ export {
   reiniciarSesionDePrueba,
   sesionActual,
   suscribirSesion,
+  usePantallaCocina,
   useSesion,
   type Sesion,
 } from './sesion';

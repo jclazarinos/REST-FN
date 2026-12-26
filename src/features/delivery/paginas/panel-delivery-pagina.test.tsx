@@ -19,11 +19,11 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-function conSesion({ deliveryHabilitado = true } = {}) {
+function conSesion({ deliveryHabilitado = true, pantallaCocina = true } = {}) {
   iniciarSesion(
     crearAuth({
       permisos: permisosDeRol.cajero,
-      local: { ...localPrincipal, deliveryHabilitado },
+      local: { ...localPrincipal, deliveryHabilitado, pantallaCocina },
     }),
   );
 }
@@ -65,6 +65,14 @@ describe('PA-20 Panel de delivery', () => {
       { Estado: 'Pendiente', Pagina: '1', Tamano: '100' },
       { Estado: 'EnCamino', Pagina: '1', Tamano: '100' },
     ]);
+  });
+
+  it('Sin_pantalla_de_cocina_queda_por_despachar', async () => {
+    conSesion({ pantallaCocina: false });
+    enElServidor([resumen(7)]);
+    renderizarApp('/delivery');
+
+    expect(within(await tarjeta(7)).getByText('Por despachar')).toBeInTheDocument();
   });
 
   it('Lo_mas_antiguo_va_primero', async () => {

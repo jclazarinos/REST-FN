@@ -1,7 +1,7 @@
 import type { TurnoDto } from '@/api/generado/modelos';
 import { formatearFechaHora, formatearSoles } from '@/compartido/formato';
 import { describirDiferencia, TEXTO_METODO } from '../estados';
-import { CentroTicket, FilaTicket, SeparadorTicket } from './ticket';
+import { CentroTicket, FilaTicket, SeparadorTicket } from '@/components/ticket';
 
 /** RF-13 · Ticket de 80 mm del cierre de turno (CU-30). */
 export function TicketCierre({ turno, local }: { turno: TurnoDto; local: string }) {

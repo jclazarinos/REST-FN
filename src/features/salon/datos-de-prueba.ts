@@ -91,6 +91,8 @@ export function detalle(cambios: Partial<PedidoDetalleDto> = {}): PedidoDetalleD
     nota: null,
     estadoCocina: 'Pendiente',
     motivoCancelacion: null,
+    requiereCocina: true,
+    enviadoEn: '2026-12-19T18:05:00Z',
     ...cambios,
   };
 }

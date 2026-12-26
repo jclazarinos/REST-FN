@@ -84,6 +84,7 @@ describe('PA-02 Elegir local', () => {
         rol: null,
         deliveryHabilitado: false,
         reservasHabilitadas: false,
+        pantallaCocina: false,
       },
     ];
     iniciarSesion(

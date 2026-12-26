@@ -56,6 +56,8 @@ export function delivery(
         nota: null,
         estadoCocina: 'Listo',
         motivoCancelacion: null,
+        requiereCocina: true,
+        enviadoEn: '2026-12-19T18:05:00Z',
       },
     ],
     cliente: null,
